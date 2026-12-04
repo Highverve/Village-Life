@@ -494,6 +494,7 @@ final class Reactions {
             case "HIDE_AND_SEEK" -> "play hide and seek";
             case "REMEDY" -> "give them a remedy";
             case "SERVICE" -> "give them community service";
+            case "JAIL" -> "take them to jail";
             case "COMMISSION" -> "take their order for a house";
             case "CHARTER" -> "sell them a village charter";
             case "BUILD" -> "have the village build that";
@@ -526,6 +527,7 @@ final class Reactions {
             case "playing" -> "you're already in the middle of a game";
             case "already_confessed" -> "you already heard their confession today; once a day is enough";
             case "nothing_owed" -> "they don't actually owe the village anything";
+            case "no_cell" -> "every jail cell is taken (or the village has none), so there's nowhere to put them";
             case "not_elder" -> "only the village elder deals in houses";
             case "none_for_sale" -> "there's no empty house of that kind for sale right now";
             case "low_standing" -> "the village doesn't trust them enough for that yet";

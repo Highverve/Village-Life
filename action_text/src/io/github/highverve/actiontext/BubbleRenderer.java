@@ -37,6 +37,15 @@ public final class BubbleRenderer {
         }
         Minecraft mc = Minecraft.getInstance();
         float partial = event.getPartialTick();
+        if (Overlay.on()) {
+            Vec3 cam = mc.gameRenderer.getMainCamera().getPosition();
+            Vec3 at = anchor(entity, partial);
+            if (Visibility.clear(entity.level(), cam, entity.getEyePosition(partial), null, null)
+                    || Visibility.clear(entity.level(), cam, at, null, null)) {
+                Overlay.queue(at, bubble, Math.sqrt(entity.distanceToSqr(cam)), false);
+            }
+            return;
+        }
         PoseStack pose = event.getPoseStack();
         double nameOffset = entity.shouldShowName() ? 0.48 : 0.0;
         int light = Settings.get().fullBright ? LightTexture.FULL_BRIGHT : event.getPackedLight();
@@ -111,6 +120,13 @@ public final class BubbleRenderer {
             }
             double nameOffset = mob.shouldShowName() ? 0.48 : 0.0;
             Vec3 at = mob.getPosition(partial).add(0, mob.getBbHeight() + 0.5 + nameOffset, 0);
+            if (Overlay.on()) {
+                if (Visibility.clear(mob.level(), cam, mob.getEyePosition(partial), null, null)
+                        || Visibility.clear(mob.level(), cam, at, null, null)) {
+                    Overlay.queue(at, bubble, Math.sqrt(mob.distanceToSqr(cam)), mob.getId() == Tracker.focusId());
+                }
+                return false;
+            }
             boolean front = Settings.get().textInFront && (Visibility.clear(mob.level(), cam, mob.getEyePosition(partial), null, null)
                     || Visibility.clear(mob.level(), cam, at, null, null));
             pose.pushPose();
@@ -173,6 +189,20 @@ public final class BubbleRenderer {
         return cfg.panel && cfg.panelOpacity > 0 && !bubble.block && !text.isBlank();
     }
 
+    /** Drawing on the screen (see Overlay): GUI pixels per block where the bubble is; 0 in the world. */
+    private static float SCREEN;
+
+    /** A bubble flat on the screen, at the pose's origin (its anchor), sized as it would look at that distance. */
+    static void drawOnScreen(PoseStack pose, MultiBufferSource buffers, Bubble bubble, float partial, double dist,
+            float perBlock) {
+        SCREEN = perBlock;
+        try {
+            draw(pose, buffers, bubble, partial, LightTexture.FULL_BRIGHT, false, dist);
+        } finally {
+            SCREEN = 0;
+        }
+    }
+
     /** How far toward the focus panel opacity the bubble being drawn is (0..1). */
     private static float PANEL_BOOST;
 
@@ -223,8 +253,9 @@ public final class BubbleRenderer {
             return;
         }
         int color = (a << 24) | panelRgb();
-        VertexConsumer vc = buffers.getBuffer(front ? RenderType.textBackgroundSeeThrough() : RenderType.textBackground());
-        float z = 0.01f;
+        VertexConsumer vc = buffers.getBuffer(SCREEN > 0 ? RenderType.gui()
+                : front ? RenderType.textBackgroundSeeThrough() : RenderType.textBackground());
+        float z = SCREEN > 0 ? 0f : 0.01f;
         float[][] rows = cornerRows();
         float top = y0, bottom = y1;
         for (float[] row : rows) {
@@ -276,9 +307,14 @@ public final class BubbleRenderer {
         int total = lines.size() * lh;
 
         pose.pushPose();
-        pose.translate(0.0, bubble.lift(partial), 0.0);
-        pose.scale(base, -base, base);
+        if (SCREEN > 0) {
+            pose.scale(base * SCREEN, base * SCREEN, 1f); // the lift is already in where it was placed
+        } else {
+            pose.translate(0.0, bubble.lift(partial), 0.0);
+            pose.scale(base, -base, base);
+        }
         Matrix4f matrix = pose.last().pose();
+        Matrix4f textMatrix = SCREEN > 0 ? new Matrix4f(matrix).translate(0, 0, 0.1f) : matrix;
         int black = alpha << 24;
         int white = (alpha << 24) | 0xFFFFFF;
         if (wantsPanel(bubble, text)) {
@@ -294,7 +330,10 @@ public final class BubbleRenderer {
             float x = -font.width(seq) / 2f;
             float y = i * lh - total;
             // Shadow first, then the text drawn with polygon offset so it always sits in front of its shadow.
-            if (front) {
+            if (SCREEN > 0) {
+                font.drawInBatch(sh, x + 1f, y + 1f, black, false, textMatrix, buffers, Font.DisplayMode.NORMAL, 0, light);
+                font.drawInBatch(seq, x, y, white, false, textMatrix, buffers, Font.DisplayMode.NORMAL, 0, light);
+            } else if (front) {
                 font.drawInBatch(sh, x + 1f, y + 1f, black, false, matrix, buffers, Font.DisplayMode.SEE_THROUGH, 0, light);
                 font.drawInBatch(seq, x, y, white, false, matrix, buffers, Font.DisplayMode.SEE_THROUGH, 0, light);
             } else {

@@ -169,6 +169,11 @@ public final class VillageLifeApi {
     }
 
     /** A guard assigns community service. Null, or: cannot, nothing_owed. */
+    /** [JAIL] from a guard: the player serves their fine in a cell. Null, or: nothing_owed, no_cell. */
+    public static String jailMe(Mob guard, ServerPlayer p) {
+        return Jails.surrender(guard, p);
+    }
+
     public static String service(Mob mob, ServerPlayer p) {
         return Service.assign(mob, p);
     }

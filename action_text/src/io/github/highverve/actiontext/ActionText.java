@@ -43,6 +43,9 @@ public final class ActionText {
                 BlockBubbles::render);
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, RenderLevelStageEvent.class,
                 BubbleRenderer::renderMissed);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, RenderLevelStageEvent.class, Overlay::capture);
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false,
+                net.neoforged.neoforge.client.event.RenderGuiEvent.Pre.class, Overlay::render);
     }
 
     private static void onTick() {

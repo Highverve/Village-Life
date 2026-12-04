@@ -247,10 +247,52 @@ final class Talk {
             said = "Hello.";
         }
         remember(msg);
+        if (Life.isGuard(target) && JAIL_ASK.matcher(said.toLowerCase(Locale.ROOT)).find() && askJail(target, p, said)) {
+            return; // a guard asked to take them to jail, and did
+        }
         if (VillageLifeApi.voteAsked(target.getUUID(), mc.player.getUUID())) {
             VoteSpeech.answer(target.getUUID(), said); // they asked the Elder for a vote: this may be the answer
         }
         say(target, p, said, null);
+    }
+
+    /** Asking a guard to be jailed (to serve a fine as time) is done at once, not left to the model. */
+    private static final Pattern JAIL_ASK = Pattern.compile("\\b(jail me|send me to (jail|a cell|prison)|take me to (jail|a cell|prison)"
+            + "|put me in (jail|a cell|prison)|throw me in (jail|a cell|prison)|lock me up|imprison me|arrest me"
+            + "|serve (my|the) (time|sentence|fine)|do (my|the) time|(go|going) to (jail|prison)|(rather|prefer) (go to )?(jail|prison)"
+            + "|i'?ll (take|serve) (the )?(jail|time))\\b");
+
+    private static final String[] JAIL_OK = {"Right. Come with me.", "Fine. This way, then.", "As you like. Off to a cell.",
+            "Hmph. Into the cell with you.", "Your choice. Walk with me."};
+
+    /** The guard takes them to a cell (true), or can't (false: the model answers, knowing why). */
+    private static boolean askJail(Mob guard, Persona p, String said) {
+        Minecraft mc = Minecraft.getInstance();
+        var srv = mc.getSingleplayerServer();
+        if (srv == null || mc.player == null) {
+            return false;
+        }
+        UUID pid = mc.player.getUUID(), gid = guard.getUUID();
+        String why;
+        try {
+            why = srv.submit(() -> {
+                var sp = srv.getPlayerList().getPlayer(pid);
+                Entity g = sp == null ? null : sp.serverLevel().getEntity(gid);
+                return g instanceof Mob gm ? VillageLifeApi.jailMe(gm, sp) : "no_cell";
+            }).get(2, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (Exception ex) {
+            return false;
+        }
+        if (why != null) {
+            VillageVoices.LOG.info("[village_voices] {} couldn't take them to jail: {}", p.name, why);
+            return false;
+        }
+        log(Component.literal("[You → " + p.name + "] ").withStyle(ChatFormatting.GRAY)
+                .append(Component.literal(said).withStyle(ChatFormatting.WHITE)), VoicesSettings.get().aiChatLog);
+        String line = JAIL_OK[RNG.nextInt(JAIL_OK.length)];
+        ActionTextApi.say(guard, line);
+        logReply(p.name, line);
+        return true;
     }
 
     private static void remember(String msg) {

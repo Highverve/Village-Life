@@ -669,7 +669,7 @@ final class Jails {
                 || p.getHealth() - e.getNewDamage() > 2f) {
             return;
         }
-        if (arrest(p.serverLevel(), p, m)) {
+        if (arrest(p.serverLevel(), p, m, false)) {
             e.setNewDamage(0);
         }
     }
@@ -691,7 +691,31 @@ final class Jails {
         return any;
     }
 
-    private static boolean arrest(ServerLevel level, ServerPlayer p, Mob by) {
+    /**
+     * [JAIL] from a guard: a player who'd rather serve their fine than pay it is taken to a cell, straight to serving
+     * their time. Null when done, or why not: nothing_owed, no_cell.
+     */
+    static String surrender(Mob guard, ServerPlayer p) {
+        if (!(guard.level() instanceof ServerLevel level) || !LifeSettings.get().jails) {
+            return "no_cell";
+        }
+        if (held(p)) {
+            return null;
+        }
+        if (Crimes.owed(level, guard.blockPosition(), p) <= 0) {
+            return "nothing_owed";
+        }
+        return arrest(level, p, guard, true) ? null : "no_cell";
+    }
+
+    /** Whether there's a free cell for a player in the village near this guard (for what the guard can offer). */
+    static boolean cellFor(ServerLevel level, BlockPos near) {
+        BlockPos bell = Crimes.bell(level, near, 96);
+        Book b = bell == null ? null : LifeState.data.jails.get(Builds.vkey(level, Crimes.main(level, bell)));
+        return b != null && freeCell(level, b, true) != null;
+    }
+
+    private static boolean arrest(ServerLevel level, ServerPlayer p, Mob by, boolean asked) {
         BlockPos bell = Crimes.bell(level, p.blockPosition(), 96);
         if (bell == null) {
             bell = Crimes.bell(level, by.blockPosition(), 96);
@@ -719,9 +743,10 @@ final class Jails {
         c.name = p.getName().getString();
         c.kind = "player";
         c.since = now;
-        c.stage = 0;
-        c.due = now + 300 + RNG.nextInt(301); // 15 to 30 seconds
+        c.stage = asked ? 3 : 0; // asked to go: straight to serving their time
+        c.due = asked ? now + 400 + RNG.nextInt(401) : now + 300 + RNG.nextInt(301); // 15 to 30 seconds
         c.guard = "";
+        c.hour = -1;
         index();
         HELD.put(p.getUUID(), key(vk, c));
         LifeState.save();
@@ -730,6 +755,15 @@ final class Jails {
             confiscate(level, main, b, p);
         }
         String place = Standing.placeName(level, main);
+        if (asked) {
+            int hours = Crimes.owed(level, c.room(), p);
+            Works.say(p, Msg.b(by.getName().getString()) + " takes you to " + Msg.g("jail") + " in " + Msg.b(place) + " to "
+                    + Msg.g("serve your time") + ": " + Msg.g(hours + (hours == 1 ? " hour" : " hours"))
+                    + ", one for each emerald.\n~~Guards will look in now and then. Pay what's left any time with @jail pay.~~",
+                    ChatFormatting.GOLD);
+            VillageLife.LOG.info("[village_life] {} asked to serve their fine in jail in {}", c.name, place);
+            return true;
+        }
         Works.say(p, "You're beaten down and thrown in " + Msg.g("jail") + " in " + Msg.b(place)
                 + ".\n~~A guard will be along to read out your fines.~~", ChatFormatting.GOLD);
         Rumors.add(level, main, p, "was thrown in jail in");

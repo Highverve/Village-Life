@@ -34,7 +34,7 @@ final class Life {
     }
 
     private static final Pattern TAG = Pattern.compile(
-            "\\[\\s*(FOLLOW|STAY|GO[_ ]?HOME|HOME|STOP|GUIDE|PRICE|GIVE[_ ]?BACK|PAY|HAND[_ ]?OVER|LEND|INTRODUCE|SELL|MOOD|CALL[_ ]?(?:THE[_ ]?)?GUARDS?|CONFESS(?:ION)?|ABSOLVE|CORRECT|HIDE[_ ]?(?:AND|N|&)?[_ ]?SEEK|VERDICT|REMEDY|SERVICE|COMMISSION|CHARTER|TITLE|BUILD|BUY[_ ]?HOUSE|SELL[_ ]?HOUSE)\\s*(?::\\s*([^\\]]*))?\\]",
+            "\\[\\s*(FOLLOW|STAY|GO[_ ]?HOME|HOME|STOP|GUIDE|PRICE|GIVE[_ ]?BACK|PAY|HAND[_ ]?OVER|LEND|INTRODUCE|SELL|MOOD|CALL[_ ]?(?:THE[_ ]?)?GUARDS?|CONFESS(?:ION)?|ABSOLVE|CORRECT|HIDE[_ ]?(?:AND|N|&)?[_ ]?SEEK|VERDICT|REMEDY|SERVICE|JAIL|COMMISSION|CHARTER|TITLE|BUILD|BUY[_ ]?HOUSE|SELL[_ ]?HOUSE)\\s*(?::\\s*([^\\]]*))?\\]",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern ANY_TAG = Pattern.compile("\\s*\\[[^\\]]{0,60}\\]\\s*");
 
@@ -211,6 +211,9 @@ final class Life {
         }
         if (guard && s.status().contains("[SERVICE]")) {
             sb.append("[SERVICE] assign the community service you offered, once they agree to do it\n");
+        }
+        if (guard && s.status().contains("[JAIL]")) {
+            sb.append("[JAIL] take them to a jail cell to serve their fine as time, once they ask or agree to go\n");
         }
         if (s.gifts()) {
             sb.append("[GIVE_BACK:item] hand back something they gave you")
@@ -474,6 +477,7 @@ final class Life {
                     case "VERDICT" -> why = VillageLifeApi.verdict(m, p, a.arg());
                     case "REMEDY" -> why = VillageLifeApi.remedy(m, p);
                     case "SERVICE" -> why = VillageLifeApi.service(m, p);
+                    case "JAIL" -> why = VillageLifeApi.jailMe(m, p);
                     case "COMMISSION" -> why = VillageLifeApi.commission(m, p, a.arg());
                     case "CHARTER" -> why = VillageLifeApi.charter(m, p);
                     case "TITLE" -> why = VillageLifeApi.title(m, p, a.arg());

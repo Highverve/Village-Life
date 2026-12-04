@@ -151,11 +151,17 @@ public final class BlockBubbles {
             Entry e = me.getValue();
             boolean front = Settings.get().textInFront && mc.level != null
                     && Visibility.clear(mc.level, cam, new Vec3(e.x, e.y, e.z), me.getKey(), me.getKey().below());
+            double dist = Math.sqrt(cam.distanceToSqr(e.x, e.y, e.z));
+            e.bubble.block = true;
+            if (Overlay.on()) {
+                if (mc.level != null && Visibility.clear(mc.level, cam, new Vec3(e.x, e.y, e.z), me.getKey(), me.getKey().below())) {
+                    Overlay.queue(new Vec3(e.x, e.y, e.z), e.bubble, dist, false);
+                }
+                continue;
+            }
             pose.pushPose();
             pose.translate(e.x - cam.x, e.y - cam.y, e.z - cam.z);
             pose.mulPose(event.getCamera().rotation());
-            double dist = Math.sqrt(cam.distanceToSqr(e.x, e.y, e.z));
-            e.bubble.block = true;
             BubbleRenderer.draw(pose, buffers, e.bubble, partial, LightTexture.FULL_BRIGHT, front, dist);
             pose.popPose();
         }

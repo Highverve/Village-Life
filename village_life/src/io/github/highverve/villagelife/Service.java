@@ -286,9 +286,14 @@ final class Service {
                     + " you can offer community service: " + describe(pick(level, bell, p)) + ". It would take "
                     + LifeSettings.get().serviceValue + " emeralds off the bill. Only once they agree, add [SERVICE].";
         }
+        int fine = c.fine;
+        String jail = fine > 0 && LifeSettings.get().jails && Jails.cellFor(level, mob.blockPosition())
+                ? " Or, if " + n + " would rather go to jail than pay, you can take them to a cell to serve their time: an hour"
+                        + " for each emerald, " + fine + (fine == 1 ? " hour" : " hours") + ". Only once they ask or agree, add [JAIL]."
+                : "";
         return "If " + n + " can't or won't pay, or asks to work it off, you can offer community service: "
                 + describe(pick(level, bell, p)) + ". It would take " + LifeSettings.get().serviceValue
                 + " emeralds off their fine" + (bill > 0 ? " (anything left over goes off their repair bill)" : "") + (Crimes.banished(c, level.getGameTime()) ? " and half a day off the banishment" : "")
-                + ". Only once they agree, add [SERVICE].";
+                + ". Only once they agree, add [SERVICE]." + jail;
     }
 }
