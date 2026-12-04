@@ -8,6 +8,38 @@ Three interlinked NeoForge mods for Minecraft 1.21.1.
 | **Village Life** | `village_life/` | Villages that grow, build, hold votes, keep records, and defend themselves, with a Ledger to manage it all. |
 | **Village Voices** | `village_voices/` | Conversations and reactions for villagers. Needs Action Text and Village Life. |
 
+## Requirements
+
+All three need **Minecraft 1.21.1** and **NeoForge 21.1** or newer.
+
+### Action Text (client only)
+
+- No other mods needed.
+- It has speech-bubble lines for many mods (Naturalist, Mowzie's Mobs, Friends & Foes, Guard Villagers, Aether and more). They're only used when those mods are installed.
+
+### Village Life (client and server)
+
+- No other mods are required.
+- Recommended:
+  - **[Guard Villagers](https://modrinth.com/mod/guard-villagers)**. The village's guards (patrols, arrests, jails and target hunting) are Guard Villagers' guards. Without it, iron golems are the village's only defenders.
+  - **Action Text** and **Village Voices**, so villagers speak their reactions.
+- Optional:
+  - **[Jade](https://modrinth.com/mod/jade)** shows your regard with a villager or guard, and a village's name, population and your standing when you look at its bell.
+  - **[Waystones](https://modrinth.com/mod/waystones)** names a village after the waystone that stands in it.
+- Recognised when installed:
+  - **Towns and Towers**, **Oh The Biomes We've Gone** and **Biomes O' Plenty** villages and building styles.
+  - **Friends & Foes** and **Golem Overhaul** golems.
+
+### Village Voices (client only, singleplayer)
+
+- Requires **Action Text** and **Village Life**.
+- Needs a **local AI model server** for conversations, using an OpenAI-compatible API:
+  - **[LM Studio](https://lmstudio.ai)** is the default, at `http://127.0.0.1:1234/v1`. Ollama (`http://127.0.0.1:11434/v1`), llama.cpp and similar servers also work.
+  - The default model setting is a model loaded under the id `action-text`. It's tuned for **Qwen3 8B**: replies get Qwen3's `/no_think` switch.
+  - Settings are in `config/village_voices/settings.json`: `aiUrl`, `aiModel`, `aiNoThink`, `aiStartCommand` and others.
+  - On Windows with LM Studio, the mod can write `config/action_text/start-ai.ps1`. That script starts the server and loads the model on the CPU, so it doesn't compete with Minecraft for the GPU.
+- Without a model server, the scripted lines (greetings, crowd chatter, reactions) still work. Only the AI conversations are off.
+
 ## Building
 
 The mods build with plain `javac` against the libraries the vanilla launcher installs, without Gradle.
