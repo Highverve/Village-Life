@@ -14,6 +14,12 @@ Vanilla villages are plain. When I find one, I look through the chests, check tr
 
 Every village keeps a ledger that can be accessed by right-clicking the bell.
 
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/92b3fb3d-b04d-4169-99d1-a8f44e08cfac" width="30%" />
+  <img src="https://github.com/user-attachments/assets/832fb415-2acd-4a06-93c3-5c6242ed0f67" width="30%" />
+  <img src="https://github.com/user-attachments/assets/49aef4ae-fa7f-4617-b315-124ece23168a" width="30%" />
+</p>
+
 - **Overview.** See the village at a glance: its Elder, its population, your rank and standing, and how many beds and workstations are free. Send everyone home, or call the whole village to the bell.
 - **Villagers.** Every resident and guard, with their job, title and how much they like you. Call one over, or open their page to see their health, what they're doing and their family. Listen to their requests and find items they've lost.
 - **Allies.** Pay emeralds to grow the village: new villagers, guards, golems, livestock, cats, a hive of bees or a wandering trader. With the Rallying Flag, you can mark where newcomers arrive, where the livestock pen is and where golems are built.
@@ -22,11 +28,7 @@ Every village keeps a ledger that can be accessed by right-clicking the bell.
   - **Targets:** choose mobs for guards and golems to kill on sight, from monsters to a nuisance animal, with their loot going to the village's supplies. Villagers may vote to add or drop targets.
   - **Jail:** golems and guards beat lawbreakers down into a cell instead of killing them. Pay your fines, serve them as time or be banished. Escape, if you can! Monsters can be captured, who await their fate on Trial Day.
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/92b3fb3d-b04d-4169-99d1-a8f44e08cfac" width="30%" />
-  <img src="https://github.com/user-attachments/assets/832fb415-2acd-4a06-93c3-5c6242ed0f67" width="30%" />
-  <img src="https://github.com/user-attachments/assets/49aef4ae-fa7f-4617-b315-124ece23168a" width="30%" />
-</p>
+<img width="1560" height="160" alt="tools-banner" src="https://github.com/user-attachments/assets/7a6620e4-8b4b-44c9-808c-e3cccff90870" />
   
 - **Politics.** Start as a Stranger, become a Resident, rise to be the Advisor, or oust the Elder and take over.
   - **Laws:** the Elder sets the trade tax, fines, the work curfew and where guards keep watch at night.
