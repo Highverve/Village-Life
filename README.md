@@ -1,8 +1,12 @@
-# Village Life
+<p align="center">
+<img width="550" height="199" alt="Villages" src="https://github.com/user-attachments/assets/29f04824-8ea1-4147-b19c-8f62cd5ea08c" />
+</p>
 
-[![A walled desert city at dawn, made with Village Life]](https://github.com/user-attachments/assets/6018274a-9f61-4c82-a168-18b991742958)
+# Villages: Rebuilt
 
-Vanilla villages are plain. When I find one, I look through the chests, check trades, then leave. No consequences, no incentives. Village Life changes that.
+[![A walled desert city at dawn, made with Villages: Rebuilt]](https://github.com/user-attachments/assets/6018274a-9f61-4c82-a168-18b991742958)
+
+Vanilla villages are plain. When I find one, I look through the chests, check trades, then leave. No consequences, no incentives. Villages: Rebuilt changes that.
 
 -----
 
@@ -51,8 +55,8 @@ Three interlinked NeoForge mods for Minecraft 1.21.1.
 | Mod                | Folder            | What it does                                                                                                |
 | ------------------ | ----------------- | ----------------------------------------------------------------------------------------------------------- |
 | **Action Text**    | `action_text/`    | Speech bubbles over mobs and blocks, with scripted lines for vanilla and many popular mods.                 |
-| **Village Life**   | `village_life/`   | Villages that grow, build, hold votes, keep records, and defend themselves, with a Ledger to manage it all. |
-| **Village Voices** | `village_voices/` | Conversations and reactions for villagers. Needs Action Text and Village Life.                              |
+| **Villages: Rebuilt**   | `village_life/`   | Villages that grow, build, hold votes, keep records, and defend themselves, with a Ledger to manage it all. |
+| **Village Voices** | `village_voices/` | Conversations and reactions for villagers. Needs Action Text and Villages: Rebuilt.                              |
 
 ## Requirements
 
@@ -63,7 +67,7 @@ All three need **Minecraft 1.21.1** and **NeoForge 21.1** or newer.
 - No other mods needed.
 - It has speech-bubble lines for many mods (Naturalist, Mowzie's Mobs, Friends & Foes, Guard Villagers, Aether and more). They're only used when those mods are installed.
 
-### Village Life (client and server)
+### Villages: Rebuilt (client and server)
 
 - No other mods are required.
 - Recommended:
@@ -78,7 +82,7 @@ All three need **Minecraft 1.21.1** and **NeoForge 21.1** or newer.
 
 ### Village Voices (client only, singleplayer)
 
-- Requires **Action Text** and **Village Life**.
+- Requires **Action Text** and **Village: Rebuilt**.
 - Needs a **local AI model server** for conversations, using an OpenAI-compatible API:
   - **[LM Studio](https://lmstudio.ai)** is the default, at `http://127.0.0.1:1234/v1`. Ollama (`http://127.0.0.1:11434/v1`), llama.cpp and similar servers also work.
   - The default model setting is a model loaded under the id `action-text`. It's tuned for **Qwen3 8B**: replies get Qwen3's `/no_think` switch.
@@ -88,7 +92,7 @@ All three need **Minecraft 1.21.1** and **NeoForge 21.1** or newer.
 
 ### Recommended companions
 
-None of these are required, but village life plays best with them:
+None of these are required, but Villages: Rebuilt plays best with them:
 
 - **Better Days** for longer days, so villagers have time to work, build, gather and hold their events. Twice as long is a good fit: set `daySpeed = 0.5` in `config/betterdays-common.toml`. Longer nights are optional (`nightSpeed = 0.5` doubles them, `0.6667` makes them half again as long).
 - **Enhanced Celestials 2** (Core and Default Lunar Events), plus add-ons like **Horde Moon 2**, **Spider Moon 2** and **Ender Moon 2**, for lunar events that bring harder nights, giving the guards, militia and night watch something to face.
@@ -103,9 +107,9 @@ Requirements:
 - Windows with Git Bash
 - A Java 21 JDK (set `JAVA_HOME`, or `JDK` to its `bin` folder)
 - NeoForge 21.1.267 installed through the vanilla launcher, so its libraries are in `%APPDATA%\.minecraft\libraries`
-- For Village Life: Jade and Waystones jars in a mods folder (`%APPDATA%\.minecraft-neoforge\mods` by default)
+- For Villages: Rebuilt: Jade and Waystones jars in a mods folder (`%APPDATA%\.minecraft-neoforge\mods` by default)
 
-Build Action Text and Village Life before Village Voices, which compiles against them:
+Build Action Text and Villages: Rebuilt before Village Voices, which compiles against them:
 
 ```bash
 (cd action_text && ./build.sh)
