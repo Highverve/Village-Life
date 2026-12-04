@@ -41,9 +41,44 @@ final class Crimes {
     // ---------------------------------------------------------------- records
 
     static BlockPos bell(ServerLevel level, BlockPos near, int radius) {
-        Optional<BlockPos> b = level.getPoiManager().findClosest(h -> h.is(PoiTypes.MEETING), near, radius,
-                PoiManager.Occupancy.ANY);
+        Optional<BlockPos> b = level.getPoiManager().findClosest(h -> h.is(PoiTypes.MEETING), p -> inhabited(level, p),
+                near, radius, PoiManager.Occupancy.ANY);
         return b.map(at -> main(level, at)).orElse(null);
+    }
+
+    /** Whether a bell is a village's, and for how long that answer holds (game time). */
+    private static final java.util.Map<String, long[]> INHABITED = new java.util.HashMap<>();
+
+    /**
+     * Whether a bell belongs to a village: one founded by a player, one with villagers or guards about, or one the
+     * world built as a village (even if its people are gone) that illagers haven't made their camp. A bell in a
+     * pillager camp or a ruin on its own isn't anyone's village: no calendar, no jail, no records.
+     */
+    static boolean inhabited(ServerLevel level, BlockPos bell) {
+        String k = level.dimension().location() + "|" + bell.asLong();
+        long now = level.getGameTime();
+        long[] c = INHABITED.get(k);
+        if (c != null && c[1] > now) {
+            return c[0] == 1;
+        }
+        boolean yes;
+        if (Settlements.near(level, bell.getX() + 0.5, bell.getZ() + 0.5, 0) != null) {
+            yes = true;
+        } else if (!level.hasChunkAt(bell)) {
+            yes = c != null ? c[0] == 1 : village(level, bell) != null; // can't look: go by what was seen
+        } else {
+            net.minecraft.world.phys.AABB area = new net.minecraft.world.phys.AABB(bell).inflate(48, 24, 48);
+            yes = !level.getEntitiesOfClass(Mob.class, area,
+                    m -> m.isAlive() && (m instanceof Villager || GuardCompat.isGuard(m))).isEmpty()
+                    || village(level, bell) != null && level.getEntitiesOfClass(
+                            net.minecraft.world.entity.raid.Raider.class, area,
+                            r -> r.isAlive() && !r.hasActiveRaid()).isEmpty();
+        }
+        if (INHABITED.size() > 2000) {
+            INHABITED.clear();
+        }
+        INHABITED.put(k, new long[] {yes ? 1 : 0, now + 200});
+        return yes;
     }
 
     private static final java.util.Map<String, BlockPos> MAIN = new java.util.HashMap<>();

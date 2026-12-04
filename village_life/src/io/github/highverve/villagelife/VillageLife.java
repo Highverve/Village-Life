@@ -167,6 +167,8 @@ public final class VillageLife {
             timed("Votes.tick", () -> Votes.tick(e.getServer()));
             timed("Expeditions.tick", () -> Expeditions.tick(e.getServer()));
             timed("Signs.tick", () -> Signs.tick(e.getServer()));
+            timed("Standing.waystoneTick", () -> Standing.waystoneTick(e.getServer()));
+            timed("Builds.palisadeTick", () -> Builds.palisadeTick(e.getServer()));
             timed("LifeState.flushTick", () -> LifeState.flushTick(e.getServer()));
         });
         bus.addListener(EventPriority.NORMAL, false, ServerStartedEvent.class, LifeState::onServerStarted);

@@ -18,8 +18,54 @@ final class Standing {
         if (s != null) {
             return s.name;
         }
+        String have = names().get(Builds.vkey(level, Crimes.main(level, bell)));
+        if (have != null) {
+            return have; // named once (from its waystone, or given): its waystones may since be "North <name>"
+        }
         String n = WaystoneCompat.nameNear(level, bell.getX(), bell.getZ(), 128);
         return n != null ? n : given(level, bell);
+    }
+
+    /**
+     * A village's waystones named for where they stand: a world village takes its waystone's name as its own (kept),
+     * then each of its generated waystones nobody has found yet becomes "<name> Square" by the bell or
+     * "North-East <name>" out toward the edge. Done once per village, the first time a player comes near.
+     */
+    static void waystoneTick(net.minecraft.server.MinecraftServer srv) {
+        if (srv.getTickCount() % 100 != 37 || !net.neoforged.fml.ModList.get().isLoaded("waystones")) {
+            return;
+        }
+        if (LifeState.data.waystonesNamed == null) {
+            LifeState.data.waystonesNamed = new java.util.HashSet<>();
+        }
+        java.util.List<net.minecraft.server.level.ServerPlayer> players = srv.getPlayerList().getPlayers();
+        for (net.minecraft.server.level.ServerPlayer p : players) {
+            ServerLevel level = p.serverLevel();
+            BlockPos main = Crimes.bell(level, p.blockPosition(), 96);
+            if (main == null) {
+                continue;
+            }
+            String k = Builds.vkey(level, main);
+            if (LifeState.data.waystonesNamed.contains(k)) {
+                continue;
+            }
+            LifeState.data.waystonesNamed.add(k);
+            if (Settlements.near(level, main.getX() + 0.5, main.getZ() + 0.5, 0) == null) {
+                String name = names().get(k);
+                if (name == null) {
+                    name = WaystoneCompat.nameNear(level, main.getX(), main.getZ(), 128);
+                    if (name == null) {
+                        name = given(level, main);
+                    } else {
+                        names().put(k, name);
+                        VillageLife.LOG.info("[village_life] The village at {} takes its waystone's name, {}",
+                                main.toShortString(), name);
+                    }
+                }
+                WaystoneCompat.nameFor(level, main, name, players);
+            }
+            LifeState.save();
+        }
     }
 
     /**

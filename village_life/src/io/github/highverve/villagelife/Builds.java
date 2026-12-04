@@ -210,6 +210,7 @@ final class Builds {
 
     static void clear() {
         HOLD.clear();
+        RAISING.clear();
         STEPS.clear();
         WORK.clear();
         BLOCKING.clear();
@@ -3932,11 +3933,47 @@ final class Builds {
             LifeState.save();
             return;
         }
-        int placed = 0;
+        // raising: one column a second (see palisadeTick), for as long as these 10 s checks keep passing
+        RAISING.put(dim + "|" + bell.asLong(), new Raising(level.dimension(), st, bell.immutable(), level.getGameTime()));
+    }
+
+    private record Raising(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim,
+            Settlements.Settlement st, BlockPos bell, long seen) {
+    }
+
+    /** Villages raising a palisade right now, as last confirmed by palisade(). */
+    private static final java.util.Map<String, Raising> RAISING = new java.util.HashMap<>();
+
+    /** Every second: each village raising its palisade puts up its next column. */
+    static void palisadeTick(net.minecraft.server.MinecraftServer srv) {
+        if (srv.getTickCount() % 20 != 0 || RAISING.isEmpty()) {
+            return;
+        }
+        var it = RAISING.values().iterator();
+        while (it.hasNext()) {
+            Raising r = it.next();
+            ServerLevel level = srv.getLevel(r.dim());
+            if (level == null || r.st().wallDone || level.getGameTime() - r.seen() > 260) {
+                it.remove(); // finished, or no longer confirmed (turned off, night, rain, nobody near)
+                continue;
+            }
+            long tod = level.getDayTime() % 24000L;
+            if (tod < 1000 || tod > 11000 || level.isRaining() || !level.hasChunkAt(r.bell())) {
+                continue;
+            }
+            raiseStep(level, r.st(), r.bell());
+            if (r.st().wallDone) {
+                it.remove();
+            }
+        }
+    }
+
+    private static void raiseStep(ServerLevel level, Settlements.Settlement st, BlockPos bell) {
+        int placed = 0, looked = 0;
         boolean lobe = raisingLobe(st);
         int[] lb = lobe ? lobes(st).get(lobes(st).size() - 1) : null;
         List<int[]> raising = building(st, bell);
-        while (st.wallAt < raising.size() && placed < 12) {
+        while (st.wallAt < raising.size() && placed < 1 && looked++ < 64) {
             int[] c = raising.get(st.wallAt);
             if (!level.hasChunkAt(new BlockPos(c[0], 0, c[1]))) {
                 break; // wait for that land to be loaded

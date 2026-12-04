@@ -321,8 +321,8 @@ public final class VillageLifeApi {
         if (s != null) {
             return s.name;
         }
-        String n = WaystoneCompat.nameNear(level, x, z, radius);
-        return n != null ? n : Standing.givenNear(level, x, z, radius);
+        String n = Standing.givenNear(level, x, z, radius); // kept names first: waystones may be "North <name>" now
+        return n != null ? n : WaystoneCompat.nameNear(level, x, z, radius);
     }
 
     /** Hands back gifts matching {@code what} (blank = all). Returns the names given back. */

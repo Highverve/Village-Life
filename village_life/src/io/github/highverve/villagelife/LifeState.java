@@ -102,6 +102,8 @@ final class LifeState {
         java.util.Map<String, Signs.Village> signs = new java.util.HashMap<>();
         /** Names given to the world's own villages that have no waystone to name them, by main bell. */
         java.util.Map<String, String> villageNames = new java.util.HashMap<>();
+        /** World villages whose waystones have been named for where they stand (by main bell). */
+        java.util.Set<String> waystonesNamed = new java.util.HashSet<>();
         /** The day each world village's store was last stocked (village#kind). */
         java.util.Map<String, Long> hoard = new java.util.HashMap<>();
         /** Stolen goods owed back (village|player#kind@time). */

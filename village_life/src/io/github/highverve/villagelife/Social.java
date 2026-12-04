@@ -120,6 +120,12 @@ final class Social {
         return null;
     }
 
+    /** What a villager hands over in a trade between neighbours: their goods, or an emerald (a modded trade, say). */
+    private static Item tradeGoods(Villager v) {
+        Item g = goods(v);
+        return g != null ? g : Items.EMERALD;
+    }
+
     // ---- ticking
 
     static void tick(MinecraftServer srv) {
@@ -351,7 +357,7 @@ final class Social {
             b.getLookControl().setLookAt(a);
             a.swing(InteractionHand.MAIN_HAND);
             b.swing(InteractionHand.MAIN_HAND);
-            Item ga = goods(a), gb = goods(b);
+            Item ga = tradeGoods(a), gb = tradeGoods(b);
             level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(ga)), b.getX(), b.getEyeY() - 0.2,
                     b.getZ(), 5, 0.15, 0.1, 0.15, 0.03);
             level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(gb)), a.getX(), a.getEyeY() - 0.2,

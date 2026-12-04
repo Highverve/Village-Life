@@ -281,51 +281,99 @@ final class Jails {
         return best.defaultBlockState();
     }
 
-    private record Site(int ox, int oz, boolean alongX, int y0, double score) {
+    /** A spot for one cell: its 4x4 corner, its floor height, how good it is (lower is better). */
+    private record Site(int ox, int oz, int y0, double score) {
     }
 
-    /** Three cells in a row: 10 blocks long and 4 wide (shared bars between them). */
-    private static Site site(ServerLevel level, BlockPos main, int cx, int cz, boolean alongX, Settlements.Settlement wall) {
-        int w = alongX ? 10 : 4, d = alongX ? 4 : 10;
-        int ox = cx - w / 2, oz = cz - d / 2;
-        if (!level.hasChunkAt(new BlockPos(ox - 3, 0, oz - 3)) || !level.hasChunkAt(new BlockPos(ox + w + 3, 0, oz + d + 3))
-                || !level.hasChunkAt(new BlockPos(ox - 3, 0, oz + d + 3)) || !level.hasChunkAt(new BlockPos(ox + w + 3, 0, oz - 3))) {
+    /** Most blocks a cell may clear (plants, a tree's trunk and leaves, a hump of earth) to fit. */
+    private static final int CLEAR_MAX = 8;
+
+    /** Why spots were turned down, for the log when none fits: unloaded, palisade, footprint, overhead, slope, border, taken. */
+    private static final int[] WHY = new int[7];
+    private static final Set<String> TOLD_NO_SITE = new HashSet<>();
+
+    /** Something built at the top of the ground here: a wall, fence, workstation, or a block standing on it. */
+    private static boolean built(ServerLevel level, BlockPos g, BlockState gs) {
+        if (gs.hasBlockEntity() || gs.is(BlockTags.FENCES) || gs.is(BlockTags.WALLS) || gs.is(BlockTags.FENCE_GATES)
+                || !gs.isCollisionShapeFullBlock(level, g) && !gs.is(BlockTags.LOGS)) {
+            return true;
+        }
+        BlockState up = level.getBlockState(g.above());
+        return !open(up) && !soft(up);
+    }
+
+    /** What a cell may clear away: plants, trees, snow, natural earth and stone. */
+    private static boolean soft(BlockState s) {
+        return open(s) || s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || ground(s) || s.is(Blocks.SNOW)
+                || s.is(Blocks.PUMPKIN) || s.is(Blocks.MELON) || s.is(Blocks.CACTUS) || s.is(Blocks.SUGAR_CANE)
+                || s.is(Blocks.BAMBOO) || s.is(Blocks.MOSS_CARPET) || s.is(Blocks.VINE);
+    }
+
+    /** One cell: 4x4 (a 2x2 room inside bars), on natural ground or close to it. */
+    private static Site site(ServerLevel level, BlockPos main, int ox, int oz, Settlements.Settlement wall, List<Cell> taken) {
+        if (!level.hasChunkAt(new BlockPos(ox - 2, 0, oz - 2)) || !level.hasChunkAt(new BlockPos(ox + 5, 0, oz + 5))
+                || !level.hasChunkAt(new BlockPos(ox - 2, 0, oz + 5)) || !level.hasChunkAt(new BlockPos(ox + 5, 0, oz - 2))) {
+            WHY[0]++;
             return null;
         }
+        for (Cell c : taken) {
+            // keep a block of ground between cells (a cell's 4x4 starts one before its room)
+            if (ox <= c.x + 3 && ox + 3 >= c.x - 2 && oz <= c.z + 3 && oz + 3 >= c.z - 2) {
+                WHY[6]++;
+                return null;
+            }
+        }
         if (wall != null && wall.wallR > 0) {
-            for (int[] k : new int[][] {{ox, oz}, {ox + w, oz}, {ox, oz + d}, {ox + w, oz + d}}) {
-                double r = Math.sqrt(Math.pow(k[0] - wall.x, 2) + Math.pow(k[1] - wall.z, 2));
-                if (r > wall.wallR - 5) {
+            for (int[] k : new int[][] {{ox, oz}, {ox + 3, oz}, {ox, oz + 3}, {ox + 3, oz + 3}}) {
+                if (Math.hypot(k[0] - wall.x, k[1] - wall.z) > wall.wallR - 5) {
+                    WHY[1]++;
                     return null; // inside the palisade, and clear of it
                 }
             }
         }
         int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
-        for (int x = ox; x < ox + w; x++) {
-            for (int z = oz; z < oz + d; z++) {
+        for (int x = ox; x < ox + 4; x++) {
+            for (int z = oz; z < oz + 4; z++) {
                 BlockPos g = Builds.groundAtPublic(level, x, z);
                 BlockState gs = level.getBlockState(g);
                 if (!gs.getFluidState().isEmpty() || !ground(gs) || Builds.isRoad(level, g) || Builds.inside(level, g)
                         || Palisades.colY(level, main, x, z) != Integer.MIN_VALUE) {
+                    WHY[2]++;
                     return null;
-                }
-                for (int k = 1; k <= 5; k++) {
-                    if (!open(level.getBlockState(g.above(k)))) {
-                        return null; // a tree or something overhead
-                    }
                 }
                 lo = Math.min(lo, g.getY());
                 hi = Math.max(hi, g.getY());
             }
         }
-        if (hi - lo > 1 || Math.abs(hi - main.getY()) > 12) {
+        if (hi - lo > 2 || Math.abs(hi - main.getY()) > 12) {
+            WHY[4]++;
             return null;
         }
-        // room round it: nothing built within two blocks, and the land not falling away; a street alongside is good
+        int y0 = lo + (hi - lo + 1) / 2; // the floor: humps cut down, hollows made up
+        int clear = 0;
+        for (int x = ox; x < ox + 4; x++) {
+            for (int z = oz; z < oz + 4; z++) {
+                for (int y = y0 + 1; y <= y0 + 5; y++) {
+                    BlockState s = level.getBlockState(new BlockPos(x, y, z));
+                    if (s.isAir() || s.is(BlockTags.REPLACEABLE)) {
+                        continue;
+                    }
+                    if (!soft(s) || s.hasBlockEntity() || !s.getFluidState().isEmpty()) {
+                        WHY[3]++;
+                        return null; // something built overhead
+                    }
+                    if (!open(s) && ++clear > CLEAR_MAX) {
+                        WHY[3]++;
+                        return null;
+                    }
+                }
+            }
+        }
+        // a block of room round it: nothing built there, and the land not falling away; a street alongside is good
         int road = 0;
-        for (int x = ox - 2; x < ox + w + 2; x++) {
-            for (int z = oz - 2; z < oz + d + 2; z++) {
-                if (x >= ox && x < ox + w && z >= oz && z < oz + d) {
+        for (int x = ox - 1; x <= ox + 4; x++) {
+            for (int z = oz - 1; z <= oz + 4; z++) {
+                if (x >= ox && x < ox + 4 && z >= oz && z < oz + 4) {
                     continue;
                 }
                 BlockPos g = Builds.groundAtPublic(level, x, z);
@@ -334,98 +382,197 @@ final class Jails {
                     continue;
                 }
                 BlockState gs = level.getBlockState(g);
-                if (Math.abs(g.getY() - hi) > 2 || !gs.getFluidState().isEmpty() && g.getY() >= hi || !ground(gs) && !gs.is(Blocks.FARMLAND)
-                        || Builds.inside(level, g) || gs.is(Blocks.FARMLAND)) {
+                if (Math.abs(g.getY() - y0) > 2 || !gs.getFluidState().isEmpty() && g.getY() >= y0 || gs.is(Blocks.FARMLAND)
+                        || Builds.inside(level, g) || built(level, g, gs)) {
+                    WHY[5]++;
                     return null;
                 }
             }
         }
-        double dist = Math.sqrt(Math.pow(ox + w / 2.0 - main.getX(), 2) + Math.pow(oz + d / 2.0 - main.getZ(), 2));
-        double score = (hi - lo) * 2 + Math.abs(dist - 32) * 0.25 - Math.min(road, 6) * 2;
-        return new Site(ox, oz, alongX, hi, score);
+        double dist = Math.hypot(ox + 2 - main.getX(), oz + 2 - main.getZ());
+        double near = 0;
+        for (Cell c : taken) {
+            if (c.auto) {
+                near = near == 0 ? Math.hypot(ox + 1 - c.x, oz + 1 - c.z) : Math.min(near, Math.hypot(ox + 1 - c.x, oz + 1 - c.z));
+            }
+        }
+        double score = (hi - lo) * 1.5 + clear * 0.5 + Math.abs(dist - 30) * 0.2 - Math.min(road, 4) * 1.5 + near * 0.6;
+        return new Site(ox, oz, y0, score);
     }
 
-    /** Puts up the village's three cells, if there's a spot for them. */
+    /**
+     * Anything alive caught where a new cell went up (a hay golem dozing there, a cat) is moved out to the nearest safe
+     * ground round it: something firm underfoot, room to stand, no water, and not in any cell.
+     */
+    private static void evict(ServerLevel level, Site s, List<Cell> cells) {
+        AABB box = new AABB(s.ox(), s.y0() - 1, s.oz(), s.ox() + 4, s.y0() + 6, s.oz() + 4);
+        List<LivingEntity> caught = level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive);
+        if (caught.isEmpty()) {
+            return;
+        }
+        BlockPos spot = null;
+        double bd = Double.MAX_VALUE;
+        double cx = s.ox() + 2, cz = s.oz() + 2;
+        for (int r = 1; r <= 5 && spot == null; r++) {
+            for (int x = s.ox() - r; x <= s.ox() + 3 + r; x++) {
+                for (int z = s.oz() - r; z <= s.oz() + 3 + r; z++) {
+                    if (x > s.ox() - r && x < s.ox() + 3 + r && z > s.oz() - r && z < s.oz() + 3 + r) {
+                        continue; // only this ring
+                    }
+                    boolean inCell = false;
+                    for (Cell c : cells) {
+                        inCell |= x >= c.x - 1 && x <= c.x + 2 && z >= c.z - 1 && z <= c.z + 2;
+                    }
+                    if (inCell) {
+                        continue;
+                    }
+                    BlockPos g = Builds.groundAtPublic(level, x, z);
+                    BlockPos feet = g.above();
+                    BlockState under = level.getBlockState(g);
+                    if (!under.isFaceSturdy(level, g, net.minecraft.core.Direction.UP) || !under.getFluidState().isEmpty()
+                            || Math.abs(feet.getY() - (s.y0() + 1)) > 3) {
+                        continue;
+                    }
+                    boolean room = true;
+                    for (int k = 0; k <= 1; k++) {
+                        BlockPos q = feet.above(k);
+                        BlockState qs = level.getBlockState(q);
+                        room &= qs.getCollisionShape(level, q).isEmpty() && qs.getFluidState().isEmpty();
+                    }
+                    double d = (x + 0.5 - cx) * (x + 0.5 - cx) + (z + 0.5 - cz) * (z + 0.5 - cz);
+                    if (room && d < bd) {
+                        bd = d;
+                        spot = feet;
+                    }
+                }
+            }
+        }
+        if (spot == null) {
+            VillageLife.LOG.warn("[village_life] Nowhere safe to move {} out of the new cell at {},{},{}", caught.size(),
+                    s.ox(), s.y0(), s.oz());
+            return;
+        }
+        for (LivingEntity e : caught) {
+            e.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+            if (e instanceof Mob m) {
+                m.getNavigation().stop();
+            }
+            VillageLife.LOG.info("[village_life] Moved {} out of the way of a new jail cell, to {}", e.getName().getString(),
+                    spot.toShortString());
+        }
+    }
+
+    /** The best spot for one more cell, or null. */
+    private static Site bestSite(ServerLevel level, BlockPos main, Settlements.Settlement wall, List<Cell> taken, int reach) {
+        Site best = null;
+        for (int r = 18; r <= reach; r += 3) {
+            int steps = 32;
+            for (int a = 0; a < steps; a++) {
+                double ang = a * 2 * Math.PI / steps + r * 0.37;
+                int ox = main.getX() + (int) Math.round(Math.cos(ang) * r) - 2;
+                int oz = main.getZ() + (int) Math.round(Math.sin(ang) * r) - 2;
+                Site s = site(level, main, ox, oz, wall, taken);
+                if (s != null && (best == null || s.score < best.score)) {
+                    best = s;
+                }
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Puts up the village's cells: three of them, each where a 4x4 patch can be had (clearing a few plants, a tree or a
+     * hump of earth if need be), near one another. Whatever fits goes up now; the rest is tried again later.
+     */
     private static boolean build(ServerLevel level, BlockPos main, Book b) {
         Settlements.Settlement wall = Settlements.wall(level, main);
-        Site best = null;
-        for (int r = 22; r <= 42; r += 2) {
-            for (int a = 0; a < 32; a++) {
-                double ang = a * Math.PI / 16 + r * 0.37;
-                int cx = main.getX() + (int) Math.round(Math.cos(ang) * r), cz = main.getZ() + (int) Math.round(Math.sin(ang) * r);
-                for (boolean ax : new boolean[] {true, false}) {
-                    Site s = site(level, main, cx, cz, ax, wall);
-                    if (s != null && (best == null || s.score < best.score)) {
-                        best = s;
-                    }
-                }
-            }
+        int reach = wall != null && wall.wallR > 0 ? Math.max(42, Math.min(60, wall.wallR - 7)) : 42;
+        long own = b.cells.stream().filter(c -> c.auto).count();
+        boolean anyReserved = b.cells.stream().anyMatch(c -> c.reserved);
+        BlockState mat = b.block.isEmpty() ? material(level, main)
+                : BuiltInRegistries.BLOCK.get(ResourceLocation.parse(b.block)).defaultBlockState();
+        if (mat.isAir()) {
+            mat = material(level, main);
         }
-        if (best == null) {
-            return false;
-        }
-        BlockState mat = material(level, main);
-        int w = best.alongX ? 10 : 4, d = best.alongX ? 4 : 10, y0 = best.y0;
-        List<BlockPos> bars = new ArrayList<>();
+        java.util.Arrays.fill(WHY, 0);
         List<Cell> made = new ArrayList<>();
-        for (int i = 0; i < 3; i++) {
+        List<BlockPos> bars = new ArrayList<>();
+        while (own + made.size() < 3) {
+            List<Cell> taken = new ArrayList<>(b.cells);
+            taken.addAll(made);
+            Site s = bestSite(level, main, wall, taken, reach);
+            if (s == null) {
+                break;
+            }
             Cell c = new Cell();
-            c.x = best.alongX ? best.ox + 1 + 3 * i : best.ox + 1;
-            c.z = best.alongX ? best.oz + 1 : best.oz + 1 + 3 * i;
-            c.y = y0 + 1;
+            c.x = s.ox() + 1;
+            c.z = s.oz() + 1;
+            c.y = s.y0() + 1;
             c.auto = true;
-            c.reserved = i == 1;
+            c.reserved = !anyReserved && own + made.size() == 1; // the second cell is kept for players
+            anyReserved |= c.reserved;
             made.add(c);
-        }
-        for (int x = best.ox; x < best.ox + w; x++) {
-            for (int z = best.oz; z < best.oz + d; z++) {
-                BlockPos g = Builds.groundAtPublic(level, x, z);
-                for (int y = g.getY() + 1; y < y0; y++) {
-                    level.setBlock(new BlockPos(x, y, z), mat, 3); // the lower ground made up
-                }
-                level.setBlock(new BlockPos(x, y0, z), mat, 3);
-                for (int y = y0 + 1; y <= y0 + 5; y++) {
-                    level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
-                }
-                boolean room = false;
-                for (Cell c : made) {
-                    room |= x >= c.x && x <= c.x + 1 && z >= c.z && z <= c.z + 1;
-                }
-                if (room) {
-                    level.setBlock(new BlockPos(x, y0 + 3, z), mat, 3);
-                } else {
-                    for (int y = y0 + 1; y <= y0 + 3; y++) {
-                        BlockPos q = new BlockPos(x, y, z);
-                        level.setBlock(q, Blocks.IRON_BARS.defaultBlockState(), 3);
-                        bars.add(q);
+            for (int x = s.ox(); x < s.ox() + 4; x++) {
+                for (int z = s.oz(); z < s.oz() + 4; z++) {
+                    BlockPos g = Builds.groundAtPublic(level, x, z);
+                    for (int y = g.getY() + 1; y < s.y0(); y++) {
+                        level.setBlock(new BlockPos(x, y, z), mat, 3); // the hollows made up
+                    }
+                    level.setBlock(new BlockPos(x, s.y0(), z), mat, 3);
+                    for (int y = s.y0() + 1; y <= s.y0() + 5; y++) {
+                        level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+                    }
+                    boolean room = x >= c.x && x <= c.x + 1 && z >= c.z && z <= c.z + 1;
+                    if (room) {
+                        level.setBlock(new BlockPos(x, s.y0() + 3, z), mat, 3);
+                    } else {
+                        for (int y = s.y0() + 1; y <= s.y0() + 3; y++) {
+                            BlockPos q = new BlockPos(x, y, z);
+                            level.setBlock(q, Blocks.IRON_BARS.defaultBlockState(), 3);
+                            bars.add(q);
+                        }
                     }
                 }
             }
+            List<Cell> all = new ArrayList<>(b.cells);
+            all.addAll(made);
+            evict(level, s, all);
         }
         for (BlockPos q : bars) {
             level.setBlock(q, Block.updateFromNeighbourShapes(level.getBlockState(q), level, q), 3);
         }
+        String place = Standing.placeName(level, main);
+        if (made.isEmpty()) {
+            if (TOLD_NO_SITE.add(Builds.vkey(level, main))) {
+                VillageLife.LOG.info("[village_life] No spot for a jail cell yet in {} (18-{} blocks out). Turned down for:"
+                        + " unloaded {}, palisade {}, footprint not natural ground {}, overhead {}, slope {}, border built on {},"
+                        + " too near a cell {}", place, reach, WHY[0], WHY[1], WHY[2], WHY[3], WHY[4], WHY[5], WHY[6]);
+            }
+            return false;
+        }
         b.cells.addAll(made);
         b.block = BuiltInRegistries.BLOCK.getKey(mat.getBlock()).toString();
-        b.made = true;
+        b.made = own + made.size() >= 3;
         LifeState.save();
-        String place = Standing.placeName(level, main);
-        int far = (int) Math.round(Math.sqrt(main.distSqr(new BlockPos(best.ox + w / 2, y0, best.oz + d / 2))));
-        VillageLife.LOG.info("[village_life] {} put up its jail at {},{},{} ({} blocks from the bell, {})", place,
-                best.ox, y0, best.oz, far, b.block);
+        for (Cell c : made) {
+            VillageLife.LOG.info("[village_life] {} put up a jail cell at {},{},{} ({} blocks from the bell, {})", place,
+                    c.x, c.y, c.z, (int) Math.round(Math.sqrt(main.distSqr(c.room()))), b.block);
+        }
+        int far = (int) Math.round(Math.sqrt(main.distSqr(made.get(0).room())));
+        String what = made.size() == 1 ? "a jail cell" : made.size() + " jail cells";
         for (ServerPlayer p : level.players()) {
             if (p.distanceToSqr(main.getX(), main.getY(), main.getZ()) < 128 * 128) {
-                Works.say(p, Msg.b(place) + " has put up a " + Msg.g("jail") + ": three cells, " + Msg.g(far + " blocks")
-                        + " from the bell. ~~See it on the Ledger's Threats page.~~", ChatFormatting.GOLD);
+                Works.say(p, Msg.b(place) + " has put up " + Msg.g(what) + ", about " + Msg.g(far + " blocks")
+                        + " from the bell. ~~See the jail on the Ledger's Threats page.~~", ChatFormatting.GOLD);
             }
         }
-        return true;
+        return b.made;
     }
 
     /** The village's own cells, put back as they were where something's knocked out (explosions, break-outs). */
     private static void mend(ServerLevel level, Book b) {
-        if (!b.made || b.block.isEmpty()) {
-            return;
+        if (b.block.isEmpty()) {
+            return; // no cells of its own yet
         }
         Block mat = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(b.block));
         if (mat == Blocks.AIR) {
