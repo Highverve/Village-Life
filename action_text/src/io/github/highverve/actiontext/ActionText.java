@@ -46,6 +46,8 @@ public final class ActionText {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, RenderLevelStageEvent.class, Overlay::capture);
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false,
                 net.neoforged.neoforge.client.event.RenderGuiEvent.Pre.class, Overlay::render);
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false,
+                net.neoforged.neoforge.client.event.RenderFrameEvent.Post.class, Overlay::afterFrame);
     }
 
     private static void onTick() {

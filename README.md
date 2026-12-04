@@ -1,5 +1,7 @@
 # Village Life
 
+[![A walled desert city at dawn, made with Village Life (click to watch the clip)](media/desert-city.jpg)](media/desert-city.webm)
+
 Three interlinked NeoForge mods for Minecraft 1.21.1.
 
 | Mod | Folder | What it does |

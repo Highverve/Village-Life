@@ -86,15 +86,43 @@ final class Overlay {
 
     /** Under the HUD: the far bubbles first, the near ones over them, the one in focus last of all. */
     static void render(RenderGuiEvent.Pre e) {
+        if (Minecraft.getInstance().options.hideGui) {
+            return; // with the HUD hidden (F1), see afterFrame
+        }
+        draw(e.getGuiGraphics());
+    }
+
+    /**
+     * F1 hides the HUD, and with it the GUI pass: then (if bubblesWithF1) the bubbles are drawn once the frame is done,
+     * under the same flat projection the GUI uses. For filming without the HUD but with the talk.
+     */
+    static void afterFrame(net.neoforged.neoforge.client.event.RenderFrameEvent.Post e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!mc.options.hideGui || mc.screen != null || !Settings.get().bubblesWithF1 || !ready || QUEUE.isEmpty()) {
+            return;
+        }
+        var w = mc.getWindow();
+        org.joml.Matrix4f ortho = new org.joml.Matrix4f().setOrtho(0f, (float) (w.getWidth() / w.getGuiScale()),
+                (float) (w.getHeight() / w.getGuiScale()), 0f, 1000f, net.neoforged.neoforge.client.ClientHooks.getGuiFarPlane());
+        RenderSystem.setProjectionMatrix(ortho, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
+        org.joml.Matrix4fStack mv = RenderSystem.getModelViewStack();
+        mv.pushMatrix();
+        mv.translation(0f, 0f, 10000f - net.neoforged.neoforge.client.ClientHooks.getGuiFarPlane());
+        RenderSystem.applyModelViewMatrix();
+        RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+        try {
+            draw(new GuiGraphics(mc, mc.renderBuffers().bufferSource()));
+        } finally {
+            mv.popMatrix();
+            RenderSystem.applyModelViewMatrix();
+        }
+    }
+
+    private static void draw(GuiGraphics g) {
         if (!ready || QUEUE.isEmpty() || !Settings.get().enabled) {
             return;
         }
         ready = false;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui) {
-            return;
-        }
-        GuiGraphics g = e.getGuiGraphics();
         int gw = g.guiWidth(), gh = g.guiHeight();
         List<Item> items = new ArrayList<>(QUEUE);
         items.sort((a, b) -> a.focus() != b.focus() ? (a.focus() ? 1 : -1) : Double.compare(b.dist(), a.dist()));

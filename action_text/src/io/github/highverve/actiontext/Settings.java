@@ -32,6 +32,8 @@ public final class Settings {
     public boolean textInFront = true;
     /** With a shader pack on (Iris), draw bubbles flat on the screen over each speaker, out of the shader's light and fog. */
     public boolean overlayWithShaders = true;
+    /** Keep those on-screen bubbles when F1 hides the HUD (for filming). */
+    public boolean bubblesWithF1 = true;
     /** Shrink long lines (AI replies) a little and wrap them wider. */
     public boolean shrinkLongText = true;
     /** Smallest size multiplier for long lines. */
