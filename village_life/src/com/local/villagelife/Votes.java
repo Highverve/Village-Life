@@ -1,0 +1,1144 @@
+package com.local.villagelife;
+
+import com.local.villagelife.ui.Net;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Village votes. One a day at most, at 4pm (2pm while a threat keeps everyone in early), never on Remembrance Day or
+ * Founders' Day. Each is called by one proposer (a villager, the evening before, or a player from the Votes page) and
+ * may bundle up to three items of one kind: a law change, an ally to recruit, a building, banishing a villager,
+ * demoting or electing a player, or giving a villager a title. The grown villagers and guards gather at the bell (not
+ * those fighting for their lives) and vote on each item in turn, aloud: the proposer first, the elder last. Each weighs
+ * what the village needs, who's asking, who it's about, and their own leanings. Players at the bell vote with
+ * "@vote yes" or "@vote no". When a player is Elder, a villager wanting a vote asks them in person that evening.
+ */
+final class Votes {
+    private Votes() {
+    }
+
+    static final class Item {
+        String kind = "", arg = "", label = "", subject = "", subjectName = "";
+        int yes, no;
+        String result = "";
+    }
+
+    static final class Proposal {
+        String by = "", byName = "";
+        boolean byPlayer;
+        String kind = "";
+        List<Item> items = new ArrayList<>();
+        long day;
+        /** "asking" (the Elder hasn't answered yet) or "scheduled". */
+        String state = "scheduled";
+        long askedDay = -1;
+    }
+
+    static final class Book {
+        Proposal next;
+        List<String> past = new ArrayList<>();
+        long lastAskDay = -1;
+    }
+
+    private static final class Session {
+        String vk;
+        BlockPos bell;
+        Proposal pr;
+        int idx = -1;
+        long itemStart;
+        List<Mob> voters = new ArrayList<>();
+        int spoken;
+        Map<UUID, Integer> cast = new HashMap<>();
+        long thinkingUntil;
+        boolean announced;
+    }
+
+    private static final Map<String, Session> LIVE = new HashMap<>();
+    /** Players at a vote now (read from the chat box, so kept where any thread can see it). */
+    private static volatile Set<UUID> nearVote = Set.of();
+    /** Villagers asking a player Elder for tomorrow's vote: villager -> player. */
+    private static final Map<UUID, UUID> ASKING = new ConcurrentHashMap<>();
+
+    static final int MAX_ITEMS = 3;
+    private static final int ITEM_TICKS = 600;
+    private static final String TRAITS = "village_life_traits";
+    private static final String[] TRAIT_NAMES = {"cautious", "frugal", "loyal", "kind", "bold", "stern"};
+
+    static void clear() {
+        LIVE.clear();
+        ASKING.clear();
+        nearVote = Set.of();
+    }
+
+    private static Map<String, Book> all() {
+        return LifeState.data.votes;
+    }
+
+    static Book book(ServerLevel level, BlockPos bell) {
+        Book b = all().computeIfAbsent(Builds.vkey(level, Crimes.main(level, bell)), k -> new Book());
+        if (b.past == null) {
+            b.past = new ArrayList<>();
+        }
+        return b;
+    }
+
+    static long voteTime(ServerLevel level, BlockPos bell) {
+        return Threats.active(level, bell) ? 7600 : 10000;
+    }
+
+    private static boolean holiday(ServerLevel level) {
+        String k = Calendar.today(level);
+        return Calendar.REMEMBRANCE.equals(k) || Calendar.FOUNDERS.equals(k);
+    }
+
+    // ---------------------------------------------------------------- items
+
+    static Item item(String kind, String arg, String subject, String subjectName, String label) {
+        Item it = new Item();
+        it.kind = kind;
+        it.arg = arg;
+        it.subject = subject == null ? "" : subject;
+        it.subjectName = subjectName == null ? "" : subjectName;
+        it.label = label;
+        return it;
+    }
+
+    private static final String[] FINE_NAMES = {"lenient", "standard", "harsh"};
+    private static final String[] CURFEW_NAMES = {"4pm", "5:30pm", "6:30pm"};
+
+    /** The law changes there are from where the laws stand now. */
+    private static List<Item> lawItems(ServerLevel level, BlockPos bell) {
+        Laws.Book l = Laws.of(level, bell);
+        List<Item> out = new ArrayList<>();
+        if (l.tax < 20) {
+            out.add(item("law", "tax+", null, null, "Raise the tax to " + (l.tax + 5) + "%"));
+        }
+        if (l.tax > 0) {
+            out.add(item("law", "tax-", null, null, "Lower the tax to " + (l.tax - 5) + "%"));
+        }
+        if (l.fines < 2) {
+            out.add(item("law", "fines+", null, null, "Make fines " + FINE_NAMES[l.fines + 1]));
+        }
+        if (l.fines > 0) {
+            out.add(item("law", "fines-", null, null, "Make fines " + FINE_NAMES[l.fines - 1]));
+        }
+        if (l.curfew > 0) {
+            out.add(item("law", "curfew-", null, null, "Bring the curfew forward to " + CURFEW_NAMES[l.curfew - 1]));
+        }
+        if (l.curfew < 2) {
+            out.add(item("law", "curfew+", null, null, "Push the curfew back to " + CURFEW_NAMES[l.curfew + 1]));
+        }
+        out.add(l.posture == 0 ? item("law", "posture1", null, null, "Have the guards hold the bell at night")
+                : item("law", "posture0", null, null, "Let the guards roam at night"));
+        return out;
+    }
+
+    private static final String[][] ALLIES = {{"golem", "minecraft:iron_golem", "an Iron Golem"},
+            {"golem", "minecraft:snow_golem", "a Snow Golem"}, {"guard", "", "a Guard"}, {"villager", "", "a Villager"}};
+
+    private static List<Item> allyItems() {
+        List<Item> out = new ArrayList<>();
+        for (String[] a : ALLIES) {
+            out.add(item("ally", a[0] + "|" + a[1], null, a[2], "Recruit " + a[2]));
+        }
+        return out;
+    }
+
+    private static List<Item> buildItems() {
+        return List.of(item("build", "home", null, null, "Build a house"), item("build", "farm", null, null, "Build a farm"),
+                item("build", "job", null, null, "Build a workplace"));
+    }
+
+    static String kindName(String kind) {
+        return switch (kind) {
+            case "law" -> "change the laws";
+            case "ally" -> "recruit";
+            case "build" -> "build";
+            case "banish" -> "banish";
+            case "demote" -> "demote";
+            case "elect" -> "elect an Elder";
+            case "title" -> "give titles";
+            case "pardon" -> "pardon prisoners";
+            case "target" -> "add targets";
+            case "untarget" -> "drop targets";
+            default -> kind;
+        };
+    }
+
+    // ---------------------------------------------------------------- judging
+
+    private static Set<String> traits(Mob m) {
+        var d = m.getPersistentData();
+        if (!d.contains(TRAITS)) {
+            java.util.Random r = new java.util.Random(m.getUUID().getLeastSignificantBits());
+            List<String> pool = new ArrayList<>(List.of(TRAIT_NAMES));
+            Collections.shuffle(pool, r);
+            d.putString(TRAITS, String.join(",", pool.subList(0, 1 + r.nextInt(2))));
+        }
+        return new HashSet<>(List.of(d.getString(TRAITS).split(",")));
+    }
+
+    private static int bond(Mob a, Mob b) {
+        if (a == null || b == null || a == b) {
+            return 0;
+        }
+        if (Family.parentIds(a).contains(b.getUUID()) || Family.parentIds(b).contains(a.getUUID())) {
+            return 2;
+        }
+        String k = Bonds.kind(a, b);
+        return k == null ? 0 : k.equals("partner") ? 2 : k.equals("friend") ? 1 : k.equals("rival") ? -1 : 0;
+    }
+
+    private static int free(ServerLevel level, BlockPos bell) {
+        int folk = Laws.folk(level, bell).size();
+        long beds = level.getPoiManager().getCountInRange(h -> h.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME),
+                Crimes.main(level, bell), 64, net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY);
+        return (int) beds - folk;
+    }
+
+    /** What the village needs this, from -60 (it can't, or mustn't) to about +35. */
+    private static int need(ServerLevel level, BlockPos bell, Item it) {
+        boolean threat = Threats.active(level, bell);
+        long coins = Treasury.balance(level, bell);
+        return switch (it.kind) {
+            case "law" -> switch (it.arg) {
+                case "tax+" -> coins < 20 ? 20 : -15;
+                case "tax-" -> coins > 100 ? 15 : -5;
+                case "fines+" -> -5;
+                case "fines-" -> 5;
+                case "curfew-" -> threat ? 25 : -10;
+                case "curfew+" -> threat ? -25 : 5;
+                case "posture1" -> threat ? 25 : -10;
+                case "posture0" -> threat ? -20 : 10;
+                default -> 0;
+            };
+            case "ally" -> {
+                String[] a = it.arg.split("\\|", 2);
+                yield Recruits.voteNeed(level, bell, a[0], a.length > 1 ? a[1] : "");
+            }
+            case "build" -> switch (it.arg) {
+                case "home" -> free(level, bell) <= 0 ? 25 : -5;
+                default -> 10;
+            };
+            case "banish" -> -20;
+            case "title" -> 5;
+            case "pardon" -> Jails.pardonNeed(level, bell, it.subject);
+            case "target" -> Targets.voteNeed(level, bell, it.arg, true);
+            case "untarget" -> Targets.voteNeed(level, bell, it.arg, false);
+            default -> 0;
+        };
+    }
+
+    private static ServerPlayer player(ServerLevel level, String id) {
+        try {
+            return level.getServer().getPlayerList().getPlayer(UUID.fromString(id));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static Mob mob(ServerLevel level, String id) {
+        try {
+            return level.getEntity(UUID.fromString(id)) instanceof Mob m ? m : null;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** How this villager (or guard) votes on the item. */
+    private static boolean judge(ServerLevel level, BlockPos bell, Mob v, Proposal pr, Item it) {
+        String me = v.getUUID().toString();
+        if (!pr.byPlayer && pr.by.equals(me)) {
+            return true;
+        }
+        double s = need(level, bell, it);
+        // who's asking
+        if (pr.byPlayer) {
+            ServerPlayer p = player(level, pr.by);
+            if (p != null) {
+                s += Regard.get(v, p) * 0.3;
+                if (Rank.atLeast(level, bell, p, Rank.ELDER) && traits(v).contains("loyal")) {
+                    s += 15;
+                }
+            }
+        } else {
+            s += bond(v, mob(level, pr.by)) * 12;
+        }
+        // who it's about
+        switch (it.kind) {
+            case "banish", "title" -> {
+                if (it.subject.equals(me)) {
+                    return it.kind.equals("title");
+                }
+                int b = bond(v, mob(level, it.subject));
+                s += it.kind.equals("banish") ? (b > 0 ? -40 : b < 0 ? 20 : 0) : (b > 0 ? 15 : b < 0 ? -15 : 0);
+            }
+            case "demote", "elect" -> {
+                ServerPlayer sub = player(level, it.subject);
+                int r = sub == null ? 0 : Regard.get(v, sub);
+                s += it.kind.equals("demote") ? -r * 0.6 : r * 0.6 - 15;
+                if (it.kind.equals("elect") && v == Elder.elder(level, bell)) {
+                    s -= 20;
+                }
+            }
+            default -> {
+            }
+        }
+        // their own leanings
+        for (String t : traits(v)) {
+            s += switch (t) {
+                case "cautious" -> it.kind.equals("law") ? -8 : it.kind.equals("banish") ? -10
+                        : it.kind.equals("ally") || it.kind.equals("build") ? -5 : 0;
+                case "frugal" -> it.arg.equals("tax+") ? -20 : it.arg.equals("tax-") ? 15 : it.kind.equals("ally") ? -15 : 0;
+                case "kind" -> it.kind.equals("banish") ? -25 : it.kind.equals("pardon") ? 12 : it.kind.equals("target") ? -8
+                        : it.kind.equals("untarget") ? 6
+                        : it.arg.equals("fines+") || it.kind.equals("demote") ? -10 : 0;
+                case "bold" -> it.kind.equals("ally") ? 12 : it.kind.equals("build") ? 10 : it.arg.equals("posture1") ? 10 : 0;
+                case "stern" -> it.arg.equals("fines+") ? 15 : it.kind.equals("banish") ? 10 : it.arg.equals("curfew-") ? 8
+                        : it.kind.equals("pardon") ? -15 : it.kind.equals("target") ? 8 : it.kind.equals("untarget") ? -6 : 0;
+                case "loyal" -> !pr.byPlayer && Elder.elder(level, bell) != null
+                        && pr.by.equals(Elder.elder(level, bell).getUUID().toString()) ? 15 : 0;
+                default -> 0;
+            };
+        }
+        // and a little of their mood that day
+        long seed = v.getUUID().getMostSignificantBits() ^ (level.getDayTime() / 24000L) * 31 ^ it.label.hashCode();
+        s += new java.util.Random(seed).nextInt(21) - 10;
+        return s > 0;
+    }
+
+    // ---------------------------------------------------------------- effects
+
+    private static void apply(ServerLevel level, BlockPos bell, Proposal pr, Item it) {
+        String place = Standing.placeName(level, bell);
+        switch (it.kind) {
+            case "law" -> {
+                Laws.Book l = Laws.of(level, bell);
+                switch (it.arg) {
+                    case "tax+" -> l.tax = Math.min(20, l.tax + 5);
+                    case "tax-" -> l.tax = Math.max(0, l.tax - 5);
+                    case "fines+" -> l.fines = Math.min(2, l.fines + 1);
+                    case "fines-" -> l.fines = Math.max(0, l.fines - 1);
+                    case "curfew-" -> l.curfew = Math.max(0, l.curfew - 1);
+                    case "curfew+" -> l.curfew = Math.min(2, l.curfew + 1);
+                    case "posture1" -> l.posture = 1;
+                    case "posture0" -> l.posture = 0;
+                    default -> {
+                    }
+                }
+            }
+            case "ally" -> {
+                String[] a = it.arg.split("\\|", 2);
+                String why = Recruits.decree(level, bell, a[0], a.length > 1 ? a[1] : "", it.subjectName);
+                if (why != null) {
+                    Treasury.note(level, bell, "Recruiting " + it.subjectName + " passed, but " + why);
+                }
+            }
+            case "build" -> Builds.wishFor(level, bell, it.arg, pr.byName);
+            case "banish" -> {
+                Mob m = mob(level, it.subject);
+                Roles.vacate(it.subject);
+                if (m != null && m.isAlive()) {
+                    tell(level, bell, it.subjectName + " packs up and leaves " + place + ".", ChatFormatting.YELLOW);
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, m.getX(), m.getY() + 1, m.getZ(),
+                            12, 0.3, 0.5, 0.3, 0.02);
+                    m.discard();
+                }
+            }
+            case "demote" -> Rank.demote(level, bell, it.subject);
+            case "elect" -> Rank.elect(level, bell, it.subject, it.subjectName);
+            case "pardon" -> Jails.pardon(level, bell, it.subject);
+            case "target", "untarget" -> Targets.apply(level, bell, it.arg, it.kind.equals("target"));
+            case "title" -> {
+                Mob m = mob(level, it.subject);
+                if (m != null && m.isAlive()) {
+                    Roles.grant(level, bell, it.arg, m);
+                    ServerPlayer p = pr.byPlayer ? player(level, pr.by) : null;
+                    if (p != null) {
+                        Regard.adjust(m, p, LifeSettings.get().titleRegard); // they put the village's trust in them
+                    }
+                }
+            }
+            default -> {
+            }
+        }
+        LifeState.save();
+    }
+
+    /** A title vote that fails still warms the villager a little to the player who proposed them. */
+    private static void failed(ServerLevel level, Proposal pr, Item it) {
+        if (it.kind.equals("title") && pr.byPlayer) {
+            Mob m = mob(level, it.subject);
+            ServerPlayer p = player(level, pr.by);
+            if (m != null && p != null) {
+                Regard.adjust(m, p, 2);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- proposing
+
+    /** A player calls (or adds to) a vote; null when it's done, else why not. */
+    static String propose(ServerLevel level, BlockPos bell, ServerPlayer p, Item it) {
+        if (!Rank.atLeast(level, bell, p, Rank.RESIDENT)) {
+            return "Only residents may ask for a vote.";
+        }
+        Book b = book(level, bell);
+        if (it.kind.equals("pardon")) {
+            long d = level.getDayTime() / 24000L, t = level.getDayTime() % 24000L;
+            long voteDay = b.next != null ? b.next.day : t < voteTime(level, bell) - 1800 && !holiday(level) ? d : d + 1;
+            if (!Jails.beforeTrial(level, voteDay)) {
+                return "Too late for a pardon: the prisoners face Trial Day first.";
+            }
+        }
+        String no = elderAllows(level, bell, p, it);
+        if (no != null) {
+            return no;
+        }
+        String vk = Builds.vkey(level, Crimes.main(level, bell));
+        if (b.next != null) {
+            Proposal pr = b.next;
+            if (LIVE.containsKey(vk)) {
+                return "The village is voting now.";
+            }
+            if (!pr.byPlayer || !pr.by.equals(p.getUUID().toString())) {
+                return pr.byName + " has called the next vote already.";
+            }
+            if (!pr.kind.equals(it.kind)) {
+                return "A vote takes items of one kind: yours is to " + kindName(pr.kind) + ".";
+            }
+            if (pr.items.size() >= MAX_ITEMS) {
+                return "A vote takes " + MAX_ITEMS + " items at most.";
+            }
+            for (Item o : pr.items) {
+                if (o.label.equals(it.label)) {
+                    return "That's on the vote already.";
+                }
+            }
+            pr.items.add(it);
+            LifeState.save();
+            return null;
+        }
+        long day = level.getDayTime() / 24000L, tod = level.getDayTime() % 24000L;
+        Proposal pr = new Proposal();
+        pr.by = p.getUUID().toString();
+        pr.byName = p.getName().getString();
+        pr.byPlayer = true;
+        pr.kind = it.kind;
+        pr.items.add(it);
+        pr.day = tod < voteTime(level, bell) - 1800 && !holiday(level) ? day : day + 1;
+        b.next = pr;
+        LifeState.save();
+        Treasury.note(level, bell, pr.byName + " called a vote to " + kindName(pr.kind) + ", "
+                + (pr.day == day ? "this afternoon" : "tomorrow afternoon"));
+        return null;
+    }
+
+    /** Turned down today: player|village -> day. */
+    private static final Map<String, Long> REFUSED = new HashMap<>();
+
+    /**
+     * A resident (not an Advisor) asking a villager elder for a vote: the elder agrees readily to what the village
+     * needs, and the better the village thinks of them, the more readily; what it doesn't need, from someone it
+     * doesn't think much of, rarely. Turned down, they can ask again tomorrow. Null when it goes ahead.
+     */
+    private static String elderAllows(ServerLevel level, BlockPos bell, ServerPlayer p, Item it) {
+        Mob elder = Elder.elder(level, bell);
+        if (Rank.atLeast(level, bell, p, Rank.ADVISOR) || Rank.elderPlayer(level, bell) != null || elder == null) {
+            return null;
+        }
+        long day = level.getDayTime() / 24000L;
+        String k = p.getUUID() + "|" + Builds.vkey(level, Crimes.main(level, bell));
+        String who = elder.getName().getString();
+        if (REFUSED.getOrDefault(k, -1L) == day) {
+            return who + " has turned down a vote of yours today. Ask again tomorrow.";
+        }
+        int need = need(level, bell, it), regard = Crimes.villageRegard(level, bell, p);
+        double chance = Math.max(0.05, Math.min(0.95, 0.3 + need / 40.0 + regard / 120.0));
+        if (level.random.nextDouble() < chance) {
+            return null;
+        }
+        REFUSED.put(k, day);
+        return who + " won't put that to a vote" + (need <= 0 ? ": the village has no need of it." : ", not today.");
+    }
+
+    /** The player takes back the vote they called (before it's held). */
+    static boolean withdraw(ServerLevel level, BlockPos bell, ServerPlayer p) {
+        Book b = book(level, bell);
+        if (b.next == null || !b.next.byPlayer || !b.next.by.equals(p.getUUID().toString())
+                || LIVE.containsKey(Builds.vkey(level, Crimes.main(level, bell)))) {
+            return false;
+        }
+        b.next = null;
+        LifeState.save();
+        Treasury.note(level, bell, p.getName().getString() + " withdrew their vote");
+        return true;
+    }
+
+    /** In the evening, a villager may want the village to vote on something tomorrow. */
+    private static void villagerProposes(ServerLevel level, BlockPos bell, Book b, long day) {
+        java.util.Random rng = new java.util.Random();
+        List<Item> best = new ArrayList<>();
+        int top = 0;
+        // allies the village needs, and can pay for
+        List<Item> allies = new ArrayList<>();
+        int allyTop = 0;
+        for (Item it : allyItems()) {
+            int n = need(level, bell, it);
+            if (n >= 15) {
+                allies.add(it);
+                allyTop = Math.max(allyTop, n);
+            }
+        }
+        if (allyTop > top) {
+            top = allyTop;
+            best = allies.subList(0, Math.min(MAX_ITEMS, allies.size()));
+        }
+        // a house when there aren't beds enough
+        if (free(level, bell) <= 0 && LifeState.data.wishes.get(Builds.vkey(level, Crimes.main(level, bell))) == null
+                && 25 > top) {
+            top = 25;
+            best = List.of(buildItems().get(0));
+        }
+        // a law, when a player Elder holds the laws (a villager elder just decrees it)
+        if (Rank.elderPlayer(level, bell) != null) {
+            List<Item> laws = new ArrayList<>();
+            int lawTop = 0;
+            for (Item it : lawItems(level, bell)) {
+                int n = need(level, bell, it);
+                if (n >= 20) {
+                    laws.add(it);
+                    lawTop = Math.max(lawTop, n);
+                }
+            }
+            if (lawTop > top) {
+                top = lawTop;
+                best = laws.subList(0, Math.min(MAX_ITEMS, laws.size()));
+            }
+        }
+        // rarely, a soft heart for one of the prisoners before Trial Day
+        if (top < 15 && rng.nextInt(6) == 0) {
+            Item pd = Jails.pardonSuggestion(level, bell, day + 1);
+            if (pd != null) {
+                top = 15;
+                best = List.of(pd);
+            }
+        }
+        // uncommonly, a pest or a killer to be targeted (or an old target dropped)
+        if (top < 15 && rng.nextInt(8) == 0) {
+            Item ti = Targets.suggestion(level, bell);
+            if (ti != null && need(level, bell, ti) >= 0) {
+                top = 15;
+                best = List.of(ti);
+            }
+        }
+        // now and then, an honour for a well-suited neighbour
+        if (top < 15 && rng.nextInt(4) == 0) {
+            Item t = Roles.titleSuggestion(level, bell);
+            if (t != null) {
+                top = 15;
+                best = List.of(t);
+            }
+        }
+        if (top < 15 || top < 25 && rng.nextBoolean()) {
+            return;
+        }
+        Mob elder = Elder.elder(level, bell);
+        List<Villager> folk = new ArrayList<>(Laws.folk(level, bell));
+        folk.remove(elder);
+        folk.removeIf(v -> v.isSleeping());
+        if (folk.isEmpty()) {
+            return;
+        }
+        Villager by = folk.get(rng.nextInt(folk.size()));
+        Proposal pr = new Proposal();
+        pr.by = by.getUUID().toString();
+        pr.byName = by.getName().getString();
+        pr.kind = best.get(0).kind;
+        pr.items = new ArrayList<>(best);
+        pr.day = day + 1;
+        String what = String.join(", ", pr.items.stream().map(i -> i.label).toList());
+        String elderId = Rank.elderPlayer(level, bell);
+        if (elderId == null) {
+            schedule(level, bell, b, pr, what);
+            return;
+        }
+        int ask = Laws.of(level, bell).requests;
+        if (ask == 1) {
+            schedule(level, bell, b, pr, what);
+            return;
+        }
+        ServerPlayer el = player(level, elderId);
+        if (ask == 2 || el == null || el.level() != level
+                || el.blockPosition().distSqr(Crimes.main(level, bell)) > 96 * 96) {
+            return; // the Elder isn't about to ask (or turns every request down): no vote tomorrow
+        }
+        pr.state = "asking";
+        pr.askedDay = level.getDayTime() / 24000L;
+        b.next = pr;
+        LifeState.save();
+        ASKING.put(by.getUUID(), el.getUUID());
+        Builds.keepFor(level, by, el.blockPosition(), el.blockPosition(), 400);
+        VillageLifeApi.fire(by, el, "vote_request", what);
+        Works.say(el, Msg.g(by.getName().getString()) + " wants tomorrow's vote to decide: " + what
+                + ". " + Msg.hint("Answer them by talking to them (@" + by.getName().getString() + " ...). It lapses at nightfall."),
+                ChatFormatting.GOLD);
+    }
+
+    private static void schedule(ServerLevel level, BlockPos bell, Book b, Proposal pr, String what) {
+        pr.state = "scheduled";
+        b.next = pr;
+        LifeState.save();
+        Treasury.note(level, bell, pr.byName + " called a vote for tomorrow: " + what);
+        tell(level, bell, Msg.g(pr.byName) + " has called a vote for " + Msg.g("tomorrow afternoon") + ": " + what + ".",
+                ChatFormatting.GOLD);
+    }
+
+    /** The Elder answers a villager's request (1 yes, -1 no, 0 couldn't tell); what to tell them. */
+    static String answer(ServerPlayer p, UUID mob, int verdict) {
+        if (!(p.level() instanceof ServerLevel level) || !p.getUUID().equals(ASKING.get(mob))) {
+            return null;
+        }
+        if (verdict == 0) {
+            return "(Couldn't tell if that was a yes or a no.)";
+        }
+        ASKING.remove(mob);
+        Mob m = level.getEntity(mob) instanceof Mob mm ? mm : null;
+        BlockPos bell = m == null ? null : Crimes.bell(level, m.blockPosition(), 96);
+        if (bell == null) {
+            return null;
+        }
+        Book b = book(level, bell);
+        if (b.next == null || !"asking".equals(b.next.state)) {
+            return null;
+        }
+        Proposal pr = b.next;
+        String what = String.join(", ", pr.items.stream().map(i -> i.label).toList());
+        if (verdict > 0) {
+            schedule(level, bell, b, pr, what);
+            return "You allowed " + pr.byName + "'s vote.";
+        }
+        b.next = null;
+        LifeState.save();
+        Treasury.note(level, bell, p.getName().getString() + " turned down " + pr.byName + "'s vote (" + what + ")");
+        if (m != null) {
+            Regard.adjust(m, p, -1);
+        }
+        return "You turned down " + pr.byName + "'s vote.";
+    }
+
+    static boolean asking(UUID mob, UUID player) {
+        return player.equals(ASKING.get(mob));
+    }
+
+    // ---------------------------------------------------------------- the vote itself
+
+    private static void tell(ServerLevel level, BlockPos bell, String msg, ChatFormatting c) {
+        for (ServerPlayer pl : level.getEntitiesOfClass(ServerPlayer.class, new AABB(bell).inflate(160, 64, 160))) {
+            // GOLD means an ordinary message: white with its markup; other colours stay whole-message colours
+            pl.sendSystemMessage(c == ChatFormatting.GOLD ? Msg.of(msg) : Component.literal(msg).withStyle(c));
+        }
+    }
+
+    private static void speak(ServerLevel level, BlockPos bell, String who, String line) {
+        for (ServerPlayer pl : level.getEntitiesOfClass(ServerPlayer.class, new AABB(bell).inflate(48, 24, 48))) {
+            pl.sendSystemMessage(Component.literal("[" + who + "] ").withStyle(ChatFormatting.GOLD)
+                    .append(Component.literal(line).withStyle(ChatFormatting.WHITE)));
+        }
+    }
+
+    private static boolean fighting(Mob m) {
+        return m.getLastHurtByMob() != null && m.tickCount - m.getLastHurtByMobTimestamp() < 200
+                || m.getTarget() != null && m.getTarget().isAlive();
+    }
+
+    /** Grown villagers and guards who can come to the bell. */
+    private static List<Mob> able(ServerLevel level, BlockPos bell, double r) {
+        List<Mob> out = new ArrayList<>();
+        for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(bell).inflate(r, 24, r),
+                m -> m.isAlive() && !m.isBaby() && !m.isSleeping() && (m instanceof Villager || GuardCompat.isGuard(m)))) {
+            if (!fighting(m) && !Orders.has(m.getUUID())) {
+                out.add(m);
+            }
+        }
+        return out;
+    }
+
+    private static void gather(ServerLevel level, Session s, long ticks) {
+        java.util.Random rng = new java.util.Random();
+        for (Mob m : able(level, s.bell, 64)) {
+            BlockPos spot = s.bell.offset(rng.nextInt(9) - 4, 0, rng.nextInt(9) - 4);
+            if (m instanceof Villager v) {
+                Builds.keepFor(level, v, spot, s.bell, (int) ticks);
+            } else if (m.distanceToSqr(s.bell.getX(), s.bell.getY(), s.bell.getZ()) > 36) {
+                m.getNavigation().moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0.6);
+            }
+        }
+    }
+
+    private static List<ServerPlayer> present(ServerLevel level, BlockPos bell) {
+        return level.getEntitiesOfClass(ServerPlayer.class, new AABB(bell).inflate(24, 12, 24), p -> !p.isSpectator());
+    }
+
+    /** A player's vote (1 yes, -1 no, 0 couldn't tell); what to tell them. */
+    static String cast(ServerPlayer p, int verdict) {
+        Session s = sessionNear(p);
+        if (s == null) {
+            return "There's no vote at the bell just now.";
+        }
+        if (s.idx < 0 && p.level() instanceof ServerLevel lv) {
+            return "The villagers are still gathering: voting begins at " + Laws.clock(voteTime(lv, s.bell)) + ".";
+        }
+        if (verdict == 0) {
+            return "Couldn't tell if that was a yes or a no. Try \"@vote yes\" or \"@vote no\".";
+        }
+        s.cast.put(p.getUUID(), verdict);
+        Item it = s.pr.items.get(s.idx);
+        if (p.level() instanceof ServerLevel level) {
+            speak(level, s.bell, p.getName().getString(), verdict > 0 ? "Aye." : "Nay.");
+        }
+        return "You voted " + (verdict > 0 ? "for" : "against") + ": " + it.label + ".";
+    }
+
+    /** A player's vote is on its way (being read): the item waits a few seconds for it. */
+    static void thinking(ServerPlayer p) {
+        Session s = sessionNear(p);
+        if (s != null && p.level() instanceof ServerLevel level) {
+            s.thinkingUntil = level.getGameTime() + 200;
+        }
+    }
+
+    private static Session sessionNear(Player p) {
+        for (Session s : LIVE.values()) {
+            if (p.level().dimension().location().toString().equals(s.vk.substring(0, s.vk.indexOf('|')))
+                    && p.blockPosition().distSqr(s.bell) < 32 * 32) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    static boolean near(UUID player) {
+        return nearVote.contains(player);
+    }
+
+    private static void startItem(ServerLevel level, Session s) {
+        s.idx++;
+        Item it = s.pr.items.get(s.idx);
+        s.itemStart = level.getGameTime();
+        s.spoken = 0;
+        s.cast.clear();
+        s.thinkingUntil = 0;
+        List<Mob> v = able(level, s.bell, 20);
+        Mob elder = Elder.elder(level, s.bell);
+        Mob by = s.pr.byPlayer ? null : mob(level, s.pr.by);
+        v.remove(elder);
+        v.remove(by);
+        Collections.shuffle(v);
+        if (by != null && by.isAlive() && by.distanceToSqr(s.bell.getX(), s.bell.getY(), s.bell.getZ()) < 30 * 30) {
+            v.add(0, by);
+        }
+        if (elder != null && elder.isAlive() && !elder.isSleeping()) {
+            v.add(elder);
+        }
+        s.voters = v;
+        String reader = Rank.elderName(level, s.bell);
+        speak(level, s.bell, reader == null ? "Vote" : reader, (s.pr.items.size() > 1 ? "Item " + (s.idx + 1) + " of "
+                + s.pr.items.size() + ": " : "") + it.label + ", as " + s.pr.byName + " proposes. Who's for it?");
+        for (ServerPlayer p : present(level, s.bell)) {
+            p.displayClientMessage(Component.literal("Vote with \"@vote yes\" or \"@vote no\" (open chat)")
+                    .withStyle(ChatFormatting.YELLOW), true);
+        }
+    }
+
+    private static final String[] AYE = {"Aye.", "Aye!", "I'm for it.", "Yes.", "Aye, I say."};
+    private static final String[] NAY = {"Nay.", "No.", "I'm against it.", "Nay, I say.", "Not for me."};
+
+    private static void step(ServerLevel level, Session s) {
+        long now = level.getGameTime(), tod = level.getDayTime() % 24000L;
+        Book b = book(level, s.bell);
+        if (s.idx < 0) {
+            long at = voteTime(level, s.bell);
+            boolean first = !s.announced;
+            if (!s.announced) {
+                s.announced = true;
+                tell(level, s.bell, "**The villagers of " + Msg.g(Standing.placeName(level, s.bell)) + " gather at the bell to"
+                        + " vote** (" + s.pr.byName + " proposes to " + kindName(s.pr.kind) + "). Voting begins at "
+                        + Msg.g(Laws.clock(at)) + ".", ChatFormatting.GOLD);
+                level.playSound(null, s.bell, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2f, 1f);
+            }
+            if (first || (now / 20) % 5 == 0 || tod >= at) {
+                gather(level, s, Math.max(200, at - tod) + (long) s.pr.items.size() * ITEM_TICKS + 200);
+            }
+            if (tod >= at) {
+                startItem(level, s);
+            }
+            return;
+        }
+        Item it = s.pr.items.get(s.idx);
+        long t = now - s.itemStart;
+        int spacing = (int) Math.max(12, Math.min(40, 360 / Math.max(1, s.voters.size())));
+        while (s.spoken < s.voters.size() && t >= 60 + (long) s.spoken * spacing) {
+            Mob m = s.voters.get(s.spoken++);
+            if (!m.isAlive() || fighting(m)) {
+                continue; // called away
+            }
+            boolean yes = judge(level, s.bell, m, s.pr, it);
+            s.cast.put(m.getUUID(), yes ? 1 : -1);
+            java.util.Random r = new java.util.Random(m.getUUID().getLeastSignificantBits() + s.idx);
+            speak(level, s.bell, m.getName().getString(), yes ? AYE[r.nextInt(AYE.length)] : NAY[r.nextInt(NAY.length)]);
+        }
+        boolean villagersDone = s.spoken >= s.voters.size();
+        boolean playersDone = true;
+        for (ServerPlayer p : present(level, s.bell)) {
+            if (!s.cast.containsKey(p.getUUID())) {
+                playersDone = false;
+            }
+        }
+        boolean over = villagersDone && (playersDone && t >= 60 + (long) s.voters.size() * spacing + 40 || t >= ITEM_TICKS)
+                && now >= s.thinkingUntil;
+        if (!over) {
+            return;
+        }
+        int yes = 0, no = 0;
+        for (int c : s.cast.values()) {
+            if (c > 0) {
+                yes++;
+            } else {
+                no++;
+            }
+        }
+        it.yes = yes;
+        it.no = no;
+        boolean passed = yes > no;
+        it.result = (passed ? "Passed " : "Failed ") + yes + " to " + no;
+        String reader = Rank.elderName(level, s.bell);
+        speak(level, s.bell, reader == null ? "Vote" : reader, it.label + ": " + (passed ? "passed" : "failed") + ", "
+                + yes + " to " + no + ".");
+        Treasury.note(level, s.bell, "Vote: " + it.label + " — " + it.result.toLowerCase(java.util.Locale.ROOT));
+        b.past.add("Day " + (s.pr.day + 1) + ": " + it.label + " — " + it.result.toLowerCase(java.util.Locale.ROOT));
+        while (b.past.size() > 40) {
+            b.past.remove(0);
+        }
+        if (passed) {
+            apply(level, s.bell, s.pr, it);
+        } else {
+            failed(level, s.pr, it);
+        }
+        if (s.idx + 1 < s.pr.items.size()) {
+            startItem(level, s);
+            return;
+        }
+        // all decided: everyone goes back to their day
+        for (Mob m : s.voters) {
+            Builds.letGo(m.getUUID());
+        }
+        for (Mob m : able(level, s.bell, 64)) {
+            Builds.letGo(m.getUUID());
+        }
+        b.next = null;
+        LifeState.save();
+        LIVE.remove(s.vk);
+    }
+
+    /** A vote nobody was about for: decided where the villagers stood, without the gathering. */
+    private static void decideQuietly(ServerLevel level, BlockPos bell, Book b) {
+        Proposal pr = b.next;
+        for (Item it : pr.items) {
+            int yes = 0, no = 0;
+            for (Mob m : able(level, bell, 64)) {
+                if (judge(level, bell, m, pr, it)) {
+                    yes++;
+                } else {
+                    no++;
+                }
+            }
+            boolean passed = yes > no;
+            it.result = (passed ? "Passed " : "Failed ") + yes + " to " + no;
+            Treasury.note(level, bell, "Vote: " + it.label + " — " + it.result.toLowerCase(java.util.Locale.ROOT));
+            b.past.add("Day " + (pr.day + 1) + ": " + it.label + " — " + it.result.toLowerCase(java.util.Locale.ROOT));
+            if (passed) {
+                apply(level, bell, pr, it);
+            } else {
+                failed(level, pr, it);
+            }
+        }
+        while (b.past.size() > 40) {
+            b.past.remove(0);
+        }
+        b.next = null;
+        LifeState.save();
+    }
+
+    /** Once a second: proposals in the evening, requests lapsing, gatherings and votes at the bell. */
+    static void tick(MinecraftServer srv) {
+        if (srv.getTickCount() % 20 != 9) {
+            return;
+        }
+        Set<String> seen = new HashSet<>();
+        Set<UUID> near = new HashSet<>();
+        for (ServerPlayer p : srv.getPlayerList().getPlayers()) {
+            ServerLevel level = p.serverLevel();
+            BlockPos at = Crimes.bell(level, p.blockPosition(), 64);
+            if (at == null) {
+                continue;
+            }
+            BlockPos bell = Crimes.main(level, at);
+            String vk = Builds.vkey(level, bell);
+            if (!seen.add(vk)) {
+                continue;
+            }
+            Book b = book(level, bell);
+            long day = level.getDayTime() / 24000L, tod = level.getDayTime() % 24000L, vt = voteTime(level, bell);
+            Proposal pr = b.next;
+            if (pr != null && "asking".equals(pr.state) && (day > pr.askedDay || tod >= 13500)) {
+                Treasury.note(level, bell, pr.byName + "'s request for a vote lapsed unanswered");
+                try {
+                    ASKING.remove(UUID.fromString(pr.by));
+                } catch (IllegalArgumentException ignored) {
+                }
+                b.next = null;
+                LifeState.save();
+                pr = null;
+            }
+            if (pr != null && "scheduled".equals(pr.state) && !LIVE.containsKey(vk)) {
+                if (pr.day <= day && holiday(level)) {
+                    pr.day = day + 1;
+                    LifeState.save();
+                    Treasury.note(level, bell, "The vote waits a day: no votes on a holiday");
+                } else if (pr.day < day || pr.day == day && tod > vt + 3000) {
+                    decideQuietly(level, bell, b);
+                } else if (pr.day == day && tod >= vt - 600) {
+                    Session s = new Session();
+                    s.vk = vk;
+                    s.bell = bell;
+                    s.pr = pr;
+                    LIVE.put(vk, s);
+                }
+            }
+            if (b.next == null && tod >= 11000 && tod < 12500 && b.lastAskDay != day && !holiday(level)) {
+                b.lastAskDay = day;
+                villagerProposes(level, bell, b, day);
+            }
+        }
+        for (Session s : new ArrayList<>(LIVE.values())) {
+            ServerLevel level = null;
+            String dim = s.vk.substring(0, s.vk.indexOf('|'));
+            for (ServerLevel l : srv.getAllLevels()) {
+                if (l.dimension().location().toString().equals(dim)) {
+                    level = l;
+                }
+            }
+            if (level == null || !level.hasChunkAt(s.bell)) {
+                LIVE.remove(s.vk);
+                continue;
+            }
+            step(level, s);
+            for (ServerPlayer p : present(level, s.bell)) {
+                near.add(p.getUUID());
+            }
+        }
+        nearVote = Set.copyOf(near);
+    }
+
+    // ---------------------------------------------------------------- pages
+
+    static final int FIXED = 1;
+
+    static List<Net.Row> rows(ServerLevel level, BlockPos bell, ServerPlayer p) {
+        Book b = book(level, bell);
+        List<Net.Row> out = new ArrayList<>();
+        Proposal pr = b.next;
+        long day = level.getDayTime() / 24000L;
+        Session live = LIVE.get(Builds.vkey(level, Crimes.main(level, bell)));
+        if (pr == null) {
+            out.add(new Net.Row("No vote called", "Votes are held at " + Laws.clock(voteTime(level, bell))
+                    + " · one a day, not on holidays", List.of("minecraft:bell"), "", ""));
+        } else {
+            String when = live != null ? (live.idx < 0 ? "Gathering at the bell now" : "Voting now: item " + (live.idx + 1)
+                    + " of " + pr.items.size()) : "asking".equals(pr.state) ? "Waiting on the Elder's word"
+                    : (pr.day == day ? "Today" : pr.day == day + 1 ? "Tomorrow" : "Day " + (pr.day + 1)) + " at "
+                    + Laws.clock(voteTime(level, bell));
+            out.add(new Net.Row(pr.byName + " proposes to " + kindName(pr.kind), when, List.of("minecraft:bell"), "", ""));
+            for (Item it : pr.items) {
+                out.add(new Net.Row(it.label, it.result.isEmpty() ? "To be voted on" : it.result));
+            }
+        }
+        if (!b.past.isEmpty()) {
+            out.add(Net.divider("Past votes"));
+            for (int i = b.past.size() - 1; i >= 0; i--) {
+                String e = b.past.get(i);
+                int c = e.indexOf(": ");
+                out.add(c > 0 ? new Net.Row(e.substring(c + 2), e.substring(0, c)) : new Net.Row(e, ""));
+            }
+        }
+        return out;
+    }
+
+    static List<Net.Row> buttons(ServerLevel level, BlockPos bell, ServerPlayer p) {
+        Book b = book(level, bell);
+        boolean mine = b.next != null && b.next.byPlayer && b.next.by.equals(p.getUUID().toString());
+        boolean can = Rank.atLeast(level, bell, p, Rank.RESIDENT);
+        return List.of(new Net.Row(mine ? "Add to Vote" : "Call a Vote", "", List.of(), "", can ? "goto:" + Ledger.PROPOSE
+                : Roles.need("Resident", "Advisor", "Elder")),
+                new Net.Row("Withdraw", "", List.of(), "", mine ? "vote:withdraw" : ""));
+    }
+
+    /** What a vote can be called on (titles and banishing are proposed from the Roles and villager pages). */
+    static List<Net.Row> options(ServerLevel level, BlockPos bell, ServerPlayer p) {
+        List<Net.Row> out = new ArrayList<>();
+        out.add(new Net.Row(Net.CENTER, "Up to " + MAX_ITEMS + " items, all of one kind", List.of(), "", ""));
+        out.add(Net.divider("Laws"));
+        for (Item it : lawItems(level, bell)) {
+            out.add(new Net.Row(it.label, "", List.of("minecraft:writable_book"), "Add", "vote:add:law:" + it.arg));
+        }
+        out.add(Net.divider("Allies"));
+        for (Item it : allyItems()) {
+            int n = need(level, bell, it);
+            out.add(new Net.Row(it.label, "Paid from the treasury · " + (n <= -60 ? "the village can't take one now"
+                    : n >= 15 ? "the village needs one" : "not much needed"), List.of("minecraft:emerald"), "Add",
+                    "vote:add:ally:" + it.arg));
+        }
+        out.add(Net.divider("Buildings"));
+        for (Item it : buildItems()) {
+            out.add(new Net.Row(it.label, "", List.of("minecraft:bricks"), "Add", "vote:add:build:" + it.arg));
+        }
+        out.add(Net.divider("Elder and Advisors"));
+        String elderId = Rank.elderPlayer(level, bell);
+        for (ServerPlayer o : level.getEntitiesOfClass(ServerPlayer.class, new AABB(Crimes.main(level, bell)).inflate(96, 48, 96))) {
+            int r = Rank.of(level, bell, o);
+            String n = o == p ? "yourself" : o.getName().getString();
+            if (r == Rank.ADVISOR && !o.getUUID().toString().equals(elderId)) {
+                out.add(new Net.Row(o == p ? "Stand for Elder" : "Make " + n + " the Elder", "Elect a player Elder",
+                        List.of("minecraft:golden_helmet"), "Add", "vote:add:elect:" + o.getUUID()));
+            }
+            if (r >= Rank.ADVISOR && o != p) {
+                out.add(new Net.Row("Demote " + n, r == Rank.ELDER ? "From Elder to Advisor" : "No longer an Advisor",
+                        List.of("minecraft:leather_boots"), "Add", "vote:add:demote:" + o.getUUID()));
+            }
+        }
+        List<Jails.Cell> jailed = Jails.prisoners(level, bell);
+        if (!jailed.isEmpty()) {
+            out.add(Net.divider("Prisoners"));
+            for (Jails.Cell c : jailed) {
+                String k = Jails.killText(c.kills);
+                List<String> egg = Threats.egg(c.kind);
+                out.add(new Net.Row("Pardon the " + c.name, (k.isEmpty() ? "No killings on record" : k) + " · before Trial Day",
+                        egg.isEmpty() ? List.of("minecraft:iron_bars") : egg, "Add", "vote:add:pardon:" + c.who));
+            }
+        }
+        List<Item> tg = Targets.voteOptions(level, bell);
+        if (!tg.isEmpty()) {
+            out.add(Net.divider("Targets"));
+            for (Item it : tg) {
+                List<String> egg = Threats.egg(it.arg);
+                out.add(new Net.Row(it.label, it.kind.equals("target") ? "Guards kill them on sight · seen here" : "Guards let them be",
+                        egg.isEmpty() ? List.of("minecraft:iron_sword") : egg, "Add", "vote:add:" + it.kind + ":" + it.arg));
+            }
+        }
+        out.add(new Net.Row("Titles and banishment", "Propose these from the Roles page and a villager's page", List.of(), "", ""));
+        return out;
+    }
+
+    /** A Votes page action; returns the page to show next (-1 to leave it). */
+    static int action(ServerLevel level, BlockPos bell, ServerPlayer p, String action) {
+        if (action.equals("vote:withdraw")) {
+            withdraw(level, bell, p);
+            return Ledger.VOTES;
+        }
+        if (!action.startsWith("vote:add:")) {
+            return -1;
+        }
+        String[] a = action.substring(9).split(":", 3);
+        Item it = null;
+        switch (a[0]) {
+            case "law" -> {
+                for (Item x : lawItems(level, bell)) {
+                    if (x.arg.equals(a.length > 1 ? a[1] : "")) {
+                        it = x;
+                    }
+                }
+            }
+            case "ally" -> {
+                String arg = action.substring("vote:add:ally:".length());
+                for (Item x : allyItems()) {
+                    if (x.arg.equals(arg)) {
+                        it = x;
+                    }
+                }
+            }
+            case "build" -> {
+                for (Item x : buildItems()) {
+                    if (x.arg.equals(a.length > 1 ? a[1] : "")) {
+                        it = x;
+                    }
+                }
+            }
+            case "elect", "demote" -> {
+                ServerPlayer o = a.length > 1 ? player(level, a[1]) : null;
+                if (o != null) {
+                    String n = o.getName().getString();
+                    it = item(a[0], "", o.getUUID().toString(), n, a[0].equals("elect") ? "Make " + n + " the Elder"
+                            : "Demote " + n);
+                }
+            }
+            case "title" -> {
+                String[] t = action.substring("vote:add:title:".length()).split(":", 2);
+                Mob m = t.length > 1 ? mob(level, t[1]) : null;
+                if (m != null) {
+                    String n = m.getName().getString();
+                    it = item("title", t[0], m.getUUID().toString(), n, "Make " + n + " the " + Roles.name(t[0]));
+                }
+            }
+            case "banish" -> {
+                Mob m = a.length > 1 ? mob(level, a[1]) : null;
+                if (m != null) {
+                    String n = m.getName().getString();
+                    it = item("banish", "", m.getUUID().toString(), n, "Banish " + n);
+                }
+            }
+            case "pardon" -> it = a.length > 1 ? Jails.pardonItem(level, bell, a[1]) : null;
+            case "target", "untarget" -> {
+                String type = action.substring(("vote:add:" + a[0] + ":").length());
+                for (Item x : Targets.voteOptions(level, bell)) {
+                    if (x.kind.equals(a[0]) && x.arg.equals(type)) {
+                        it = x;
+                    }
+                }
+            }
+            default -> {
+            }
+        }
+        if (it == null) {
+            return -1;
+        }
+        String why = propose(level, bell, p, it);
+        if (why != null) {
+            Works.say(p, why, ChatFormatting.RED);
+            return -1;
+        }
+        Works.say(p, "On the vote: " + Msg.g(it.label) + ".", ChatFormatting.GOLD);
+        return Ledger.VOTES;
+    }
+}

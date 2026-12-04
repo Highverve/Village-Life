@@ -1,0 +1,458 @@
+{
+  "entities": {
+    "crittersandcompanions:dragonfly": {
+      "idle": [
+        "*bzzzz*",
+        "*zip... zip*",
+        "*zzzzt*",
+        "*bzz*",
+        "*bzzzt*"
+      ],
+      "greet": [
+        "*bzzzzz*"
+      ],
+      "hurt": [
+        "*BZZT*",
+        "*rattle rattle*",
+        "*zzip!*"
+      ],
+      "death": [
+        "*bzzz...*",
+        "*zzt...*"
+      ]
+    },
+    "crittersandcompanions:dumbo_octopus": {
+      "idle": [
+        "*flap flap*",
+        "*bloop*",
+        "*blub*",
+        "*bloop bloop*",
+        "*blub blub*"
+      ],
+      "greet": [
+        "*bloop!*",
+        "*flap flap flap*"
+      ],
+      "stared": [
+        "*blub?*"
+      ],
+      "hurt": [
+        "*PFFT*",
+        "*BLOOP*",
+        "*squish*"
+      ],
+      "death": [
+        "*blub...*",
+        "*bloop...*"
+      ]
+    },
+    "crittersandcompanions:ferret": {
+      "idle": [
+        "*dook dook dook*",
+        "*dook*",
+        "*sniff sniff*",
+        "*dook-dook*",
+        "*skritch*"
+      ],
+      "greet": [
+        "*dook dook!*",
+        "*DOOK*",
+        "*sniff sniff!*"
+      ],
+      "stared": [
+        "*dook?*",
+        "*chrrk*"
+      ],
+      "hurt": [
+        "*SKREEE*",
+        "*HSSS*",
+        "*EEK*"
+      ],
+      "low_health": [
+        "*eep...*"
+      ],
+      "attack_start": [
+        "*HSSSSS*",
+        "*DOOK!*"
+      ],
+      "attacking": [
+        "*nip nip*",
+        "*DOOKDOOK*"
+      ],
+      "water": [
+        "*paddle paddle*"
+      ],
+      "sleeping": [
+        "*snrrk*",
+        "*dook...*"
+      ],
+      "death": [
+        "*dook...*",
+        "*eep...*"
+      ],
+      "tamed": [
+        "*dook dook dook!*",
+        "*dook!*",
+        "*chrrk chrrk*"
+      ]
+    },
+    "crittersandcompanions:jumping_spider": {
+      "idle": [
+        "*tik*",
+        "*tk tk*",
+        "*hop*",
+        "*skritch*",
+        "*tik?*"
+      ],
+      "greet": [
+        "*tik tik*",
+        "*hop!*"
+      ],
+      "stared": [
+        "*tik?*",
+        "*tk tk tk*"
+      ],
+      "hurt": [
+        "*HOP*",
+        "*TSK*",
+        "*skitter*"
+      ],
+      "attack_start": [
+        "*tk tk...*",
+        "*TSSK*"
+      ],
+      "attacking": [
+        "*HOP CHOMP*"
+      ],
+      "water": [
+        "*splish*"
+      ],
+      "death": [
+        "*tk...*",
+        "*tik...*"
+      ],
+      "tamed": [
+        "*tik tik!*",
+        "*hop hop*",
+        "*tk!*"
+      ]
+    },
+    "crittersandcompanions:koi_fish": {
+      "idle": [
+        "*blub*",
+        "*splish*",
+        "*bloop*",
+        "*swish*",
+        "*blub blub*"
+      ],
+      "greet": [
+        "*glub glub*"
+      ],
+      "hurt": [
+        "*SPLASH*",
+        "*splish!*",
+        "*flick*"
+      ],
+      "death": [
+        "*blub...*",
+        "*glub...*"
+      ]
+    },
+    "crittersandcompanions:ladybug": {
+      "idle": [
+        "*bzz*",
+        "*click*",
+        "*munch*",
+        "*bzzz*",
+        "*bzzzt*"
+      ],
+      "greet": [
+        "*bz?*"
+      ],
+      "hurt": [
+        "*tk*",
+        "*BZZT*",
+        "*click!*"
+      ],
+      "death": [
+        "*bz...*",
+        "*tk...*"
+      ]
+    },
+    "crittersandcompanions:leaf_insect": {
+      "idle": [
+        "*rustle*",
+        "*rustle rustle*",
+        "*tk tk*",
+        "*munch*"
+      ],
+      "greet": [
+        "*...rustle*"
+      ],
+      "stared": [
+        "*rustle?*"
+      ],
+      "hurt": [
+        "*RUSTLE*",
+        "*shff shff*",
+        "*tk!*"
+      ],
+      "death": [
+        "*rustle...*",
+        "*crinkle*"
+      ]
+    },
+    "crittersandcompanions:otter": {
+      "idle": [
+        "*eek eek*",
+        "*chirp chirp*",
+        "*crack crack*",
+        "*chirp*",
+        "*chitter*"
+      ],
+      "idle_rain": [
+        "*splish chirp*"
+      ],
+      "greet": [
+        "*squeak squeak!*",
+        "*chirp?*"
+      ],
+      "stared": [
+        "*eek!*",
+        "*squeak?*"
+      ],
+      "hurt": [
+        "*SKREEE*",
+        "*SPLOOSH*",
+        "*CHIT CHIT*"
+      ],
+      "low_health": [
+        "*eep... eep...*"
+      ],
+      "sleeping": [
+        "*chirp... hff*"
+      ],
+      "death": [
+        "*eek...*",
+        "*squeak...*"
+      ]
+    },
+    "crittersandcompanions:red_panda": {
+      "idle": [
+        "*lick lick*",
+        "*munch munch*",
+        "*swish*",
+        "*hwaaa*",
+        "*huff?*",
+        "*squeak-huff*"
+      ],
+      "idle_rain": [
+        "*huff*"
+      ],
+      "greet": [
+        "*huff huff!*",
+        "*hff*"
+      ],
+      "stared": [
+        "*HUFF*",
+        "*mmm...*"
+      ],
+      "hurt": [
+        "*SQUEEE*",
+        "*HFF HFF*",
+        "*HUFF*"
+      ],
+      "attack_start": [
+        "*HUFFF*",
+        "*HSSS*"
+      ],
+      "water": [
+        "*paddle paddle*"
+      ],
+      "sleeping": [
+        "*hff...*",
+        "*snff*"
+      ],
+      "death": [
+        "*huff...*",
+        "*hff...*"
+      ]
+    },
+    "crittersandcompanions:roly_poly": {
+      "idle": [
+        "*skitter*",
+        "*tk tk*",
+        "*munch*",
+        "*scritch*"
+      ],
+      "greet": [
+        "*click*"
+      ],
+      "stared": [
+        "*tk?*"
+      ],
+      "hurt": [
+        "*CLICK*",
+        "*roll roll*",
+        "*clatter*"
+      ],
+      "death": [
+        "*tk...*",
+        "*click...*"
+      ]
+    },
+    "crittersandcompanions:sea_bunny": {
+      "idle": [
+        "*blub*",
+        "*squish*",
+        "*nibble*",
+        "*bloop*"
+      ],
+      "greet": [
+        "*blub?*"
+      ],
+      "stared": [
+        "*bloop...*"
+      ],
+      "hurt": [
+        "*SQUISH*",
+        "*blorp*",
+        "*squelch*"
+      ],
+      "death": [
+        "*blub...*",
+        "*bloop...*"
+      ]
+    },
+    "crittersandcompanions:shima_enaga": {
+      "idle": [
+        "*pip pip*",
+        "*tweet tweet*",
+        "*chirp*",
+        "*tsee tsee*",
+        "*chee-chee-chee*"
+      ],
+      "idle_rain": [
+        "*pip*"
+      ],
+      "greet": [
+        "*tweet!*",
+        "*pip?*"
+      ],
+      "stared": [
+        "*peep?*"
+      ],
+      "hurt": [
+        "*TWEEET*",
+        "*flutter*",
+        "*CHEEP*"
+      ],
+      "sleeping": [
+        "*pip...*"
+      ],
+      "death": [
+        "*peep...*",
+        "*pip...*"
+      ]
+    },
+    "crittersandcompanions:snail": {
+      "idle": [
+        "*squelch*",
+        "*shlick*",
+        "*munch*",
+        "*slurp*"
+      ],
+      "idle_rain": [
+        "*squish squish*"
+      ],
+      "greet": [
+        "*slorp*"
+      ],
+      "stared": [
+        "*shlup*"
+      ],
+      "hurt": [
+        "*SHLUP*",
+        "*rattle rattle*",
+        "*squelch*"
+      ],
+      "death": [
+        "*squelch...*",
+        "*slrp...*"
+      ]
+    },
+    "crittersandcompanions:stag_beetle": {
+      "idle": [
+        "*CLACK CLACK*",
+        "*skitter*",
+        "*clack*",
+        "*bzzzz*",
+        "*bzzz-clack*"
+      ],
+      "greet": [
+        "*clack?*"
+      ],
+      "stared": [
+        "*clack clack*"
+      ],
+      "hurt": [
+        "*CLACKCLACK*",
+        "*BZZZT*",
+        "*KLAK*"
+      ],
+      "attack_start": [
+        "*CLAAACK*"
+      ],
+      "death": [
+        "*clack...*",
+        "*tk*"
+      ]
+    },
+    "crittersandcompanions:stick_bug": {
+      "idle": [
+        "*creak*",
+        "*tk*",
+        "*tk tk*",
+        "*munch*"
+      ],
+      "greet": [
+        "*...creak*"
+      ],
+      "stared": [
+        "*creeeak*"
+      ],
+      "hurt": [
+        "*TK*",
+        "*creak!*",
+        "*skritch*"
+      ],
+      "death": [
+        "*tk...*",
+        "*crk*"
+      ]
+    },
+    "crittersandcompanions:weevil": {
+      "idle": [
+        "*munch munch*",
+        "*skitter*",
+        "*tk tk*",
+        "*nom nom*"
+      ],
+      "greet": [
+        "*munch?*"
+      ],
+      "stared": [
+        "*tk*"
+      ],
+      "hurt": [
+        "*TK*",
+        "*click!*",
+        "*skitter skitter*"
+      ],
+      "death": [
+        "*tk...*",
+        "*click...*"
+      ]
+    }
+  }
+}

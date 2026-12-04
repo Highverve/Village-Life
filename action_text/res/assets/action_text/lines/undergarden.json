@@ -1,0 +1,759 @@
+{
+  "entities": {
+    "undergarden:brute": {
+      "idle": [
+        "*hfffff*",
+        "*scrape scrape*",
+        "*grrnch*",
+        "*snort*",
+        "*sniff sniff*",
+        "*hrmph*"
+      ],
+      "stared": [
+        "*grrrrr...*",
+        "*hrrrmm*"
+      ],
+      "hurt": [
+        "*BWAAARGH*",
+        "*SNORRRT*",
+        "*HRUNK!*"
+      ],
+      "low_health": [
+        "*hff... hff...*"
+      ],
+      "attack_start": [
+        "*SNORRRRT*",
+        "*RRRAAAWR*"
+      ],
+      "attacking": [
+        "*HRAH!*",
+        "*THOOM*"
+      ],
+      "water": [
+        "*splash snort*"
+      ],
+      "death": [
+        "*hrrnnghh...*",
+        "*hfffff...*"
+      ]
+    },
+    "undergarden:denizen": {
+      "idle": [
+        "*mrrm mrrm*",
+        "*hmmmmmm*",
+        "*shff shff*",
+        "*grunt*",
+        "*scritch scritch*"
+      ],
+      "idle_night": [
+        "*hrrmm...*"
+      ],
+      "greet": [
+        "*hrrm?*",
+        "*hrrnk?*"
+      ],
+      "stared": [
+        "*hhhhhh...*",
+        "*grrrm*"
+      ],
+      "hurt": [
+        "*AWOOOO!*",
+        "*GRRAAH!*",
+        "*HRRNGH!*"
+      ],
+      "low_health": [
+        "*grrrrr...*"
+      ],
+      "attack_start": [
+        "*OOOH-RAAAH!*",
+        "*THUMP THUMP RAAAR*"
+      ],
+      "attacking": [
+        "*HRAH! HRAH!*",
+        "*GRRRRR*"
+      ],
+      "burning": [
+        "*AWOOOO!*"
+      ],
+      "death": [
+        "*clatter*",
+        "*hrrnnnnnn...*"
+      ]
+    },
+    "undergarden:dweller": {
+      "idle": [
+        "*munch munch*",
+        "*click click*",
+        "*sniff sniff*",
+        "*creeeak*",
+        "*warble warble*",
+        "*hrooonk*"
+      ],
+      "greet": [
+        "*hrrrp?*",
+        "*chirrrup*"
+      ],
+      "stared": [
+        "*hroonk?*"
+      ],
+      "hurt": [
+        "*HONK!*",
+        "*skitter skitter*",
+        "*BLEEEAT*"
+      ],
+      "low_health": [
+        "*hff... hff...*"
+      ],
+      "water": [
+        "*splosh splosh*"
+      ],
+      "death": [
+        "*hrooo...*",
+        "*warrrble...*"
+      ],
+      "tamed": [
+        "*hrooonk*",
+        "*stomp stomp*",
+        "*rrrrrr*"
+      ]
+    },
+    "undergarden:greater_dweller": {
+      "idle": [
+        "*THOOM... THOOM...*",
+        "*rumble rumble*",
+        "*munch munch*",
+        "*hrrm?*",
+        "*hwoooosh*",
+        "*HROOONK*"
+      ],
+      "greet": [
+        "*sniff sniff*",
+        "*hrrrroom*"
+      ],
+      "stared": [
+        "*hrooonk*"
+      ],
+      "hurt": [
+        "*HROOOOONK!*",
+        "*BWAAAARM!*",
+        "*HRRRNNGH*"
+      ],
+      "low_health": [
+        "*hrrrr... hrrrr...*"
+      ],
+      "death": [
+        "*hrooooooo...*",
+        "*THOOOOM*"
+      ]
+    },
+    "undergarden:forgotten": {
+      "idle": [
+        "We guarded these halls once.",
+        "No names remain. Only duty.",
+        "The catacombs remember.",
+        "*creak creak*",
+        "Who walks the forgotten halls?"
+      ],
+      "idle_night": [
+        "The dark here never ends."
+      ],
+      "stared": [
+        "Your eyes are full of life.",
+        "Why do you stare at the dead?"
+      ],
+      "hurt": [
+        "Bones mend. Flesh does not.",
+        "*RATTLE RATTLE*",
+        "You will join us."
+      ],
+      "low_health": [
+        "I am... coming apart...",
+        "Not again... not again..."
+      ],
+      "attack_start": [
+        "Trespasser! Defile no more!",
+        "The dead rise to defend!",
+        "Leave, or be forgotten!"
+      ],
+      "attacking": [
+        "Your name will be lost too.",
+        "These halls are our tomb!",
+        "*SHHNNK!*"
+      ],
+      "death": [
+        "At last... forgotten...",
+        "*clatter...*"
+      ]
+    },
+    "undergarden:forgotten_guardian": {
+      "idle": [
+        "*grrrnnnd*",
+        "*vmmmmmm*",
+        "*...*",
+        "*krrrr...*"
+      ],
+      "stared": [
+        "*KRRREEEAK*",
+        "*vmmMMM*"
+      ],
+      "hurt": [
+        "*BWOOOM*",
+        "*KRAAACK*",
+        "*GRRRNNNCH*"
+      ],
+      "low_health": [
+        "*KZZZT KZZT*",
+        "*vmmm... vmm...*"
+      ],
+      "attack_start": [
+        "*GRRROOOOOAN*",
+        "*KRRRNNCH*",
+        "*RRRUMMMBLE*"
+      ],
+      "attacking": [
+        "*KA-THOOOM*",
+        "*WHOOOSH*",
+        "*STOMP STOMP*"
+      ],
+      "death": [
+        "*vmmmmmm...*",
+        "*grrrooooaaan...*"
+      ]
+    },
+    "undergarden:gloomper": {
+      "idle": [
+        "*GLOOOMP*",
+        "*thump thump*",
+        "*bwuuurp*",
+        "*glrrp*",
+        "*thwip*",
+        "*gloomp*"
+      ],
+      "idle_night": [
+        "*gloomp gloomp*"
+      ],
+      "greet": [
+        "*gloomp?*"
+      ],
+      "stared": [
+        "*glrrrp*"
+      ],
+      "hurt": [
+        "*GLOOMP!*",
+        "*BOING BOING*",
+        "*GLURK!*"
+      ],
+      "low_health": [
+        "*whhheeze*"
+      ],
+      "death": [
+        "*glooommp...*",
+        "*flop*"
+      ]
+    },
+    "undergarden:gronglet": {
+      "idle": [
+        "*hmmmmm*",
+        "*bwob bwob*",
+        "*tinkle tinkle*",
+        "*vmmmm*",
+        "*whoosh*",
+        "*ting*"
+      ],
+      "greet": [
+        "*ting ting*",
+        "*hmmm-mmm*"
+      ],
+      "stared": [
+        "*tink?*"
+      ],
+      "hurt": [
+        "*FZZT!*",
+        "*TIIING!*",
+        "*ziiip*"
+      ],
+      "death": [
+        "*fwoomp*",
+        "*ting...*"
+      ]
+    },
+    "undergarden:gwib": {
+      "idle": [
+        "*swishhh*",
+        "*bloop*",
+        "*swish swish*",
+        "*glorp*",
+        "*glub*"
+      ],
+      "stared": [
+        "*gloorp*"
+      ],
+      "hurt": [
+        "*SPLASH SPLASH*",
+        "*SKRRRRLGLE*",
+        "*SPLOOSH*"
+      ],
+      "low_health": [
+        "*glub... glub...*"
+      ],
+      "attack_start": [
+        "*SPLOOOSH*",
+        "*KSSSHHH*"
+      ],
+      "attacking": [
+        "*SNAP!*",
+        "*THWACK*"
+      ],
+      "death": [
+        "*bloop...*",
+        "*blub blub...*"
+      ]
+    },
+    "undergarden:gwibling": {
+      "idle": [
+        "*swish*",
+        "*bloop*",
+        "*nibble nibble*",
+        "*blip*",
+        "*blub blub*"
+      ],
+      "stared": [
+        "*blip!*"
+      ],
+      "hurt": [
+        "*SPLISH!*",
+        "*plip*",
+        "*SPLASH SPLASH*"
+      ],
+      "death": [
+        "*blub...*",
+        "*plop*"
+      ]
+    },
+    "undergarden:minion": {
+      "idle": [
+        "*whirr click*",
+        "*bzzzt*",
+        "*clunk*",
+        "*hmmmmm*",
+        "*tick tick*"
+      ],
+      "greet": [
+        "*whirr*",
+        "*click*"
+      ],
+      "stared": [
+        "*creeeak*"
+      ],
+      "hurt": [
+        "*KSSHHT!*",
+        "*CLANK*",
+        "*RATTLE RATTLE*"
+      ],
+      "low_health": [
+        "*pzzt... pzzt...*"
+      ],
+      "attack_start": [
+        "*VREEEEN*",
+        "*hmmm-WHEEEEE*"
+      ],
+      "attacking": [
+        "*KRAK!*",
+        "*whirr CLICK*"
+      ],
+      "death": [
+        "*whrrrrr...*",
+        "*CLATTER*"
+      ]
+    },
+    "undergarden:mog": {
+      "idle": [
+        "*snuffle snuffle*",
+        "*scritch scritch*",
+        "*sniff*",
+        "*squeak squeak*",
+        "*fwff fwff*",
+        "*squeak*"
+      ],
+      "greet": [
+        "*sniff sniff*",
+        "*squeak?*"
+      ],
+      "stared": [
+        "*mrrp?*"
+      ],
+      "hurt": [
+        "*SQUEEEAL!*",
+        "*EEEP!*",
+        "*skitter skitter*"
+      ],
+      "low_health": [
+        "*whimper*"
+      ],
+      "water": [
+        "*paddle paddle*"
+      ],
+      "death": [
+        "*squeak...*",
+        "*eeep...*"
+      ]
+    },
+    "undergarden:muncher": {
+      "idle": [
+        "*chomp chomp*",
+        "*grrnch grrnch*",
+        "*crunch*",
+        "*munch... munch... munch...*",
+        "*sniff sniff*",
+        "*crunch crunch*"
+      ],
+      "stared": [
+        "*chomp?*",
+        "*click*"
+      ],
+      "hurt": [
+        "*PTOOO!*",
+        "*GNASH GNASH*",
+        "*SKRRRUNCH*"
+      ],
+      "low_health": [
+        "*chomp... chomp...*"
+      ],
+      "attack_start": [
+        "*SNAP SNAP*",
+        "*CRUNCH!*"
+      ],
+      "attacking": [
+        "*MUNCH MUNCH*",
+        "*CHOMP CHOMP*"
+      ],
+      "death": [
+        "*munch...*",
+        "*clack*"
+      ]
+    },
+    "undergarden:mysterious_pot": {
+      "idle": [
+        "*...*",
+        "*rattle rattle*",
+        "*clink*",
+        "*scritch scritch*"
+      ],
+      "stared": [
+        "*rattle*",
+        "*hehehe*"
+      ],
+      "hurt": [
+        "*CLANK!*",
+        "*SKREEEE!*",
+        "*RATTLE RATTLE*"
+      ],
+      "attack_start": [
+        "*CLATTER CLATTER*",
+        "*HEHEHEHE*"
+      ],
+      "attacking": [
+        "*clonk clonk*"
+      ],
+      "death": [
+        "*SHATTER*",
+        "*crack...*"
+      ]
+    },
+    "undergarden:nargoyle": {
+      "idle": [
+        "*...*",
+        "*hhhhhrrsk*",
+        "*creeeak*",
+        "*skrrk*",
+        "*scriiitch*",
+        "*skreee*"
+      ],
+      "stared": [
+        "*krrrk krrrk*",
+        "*creeeeak*"
+      ],
+      "hurt": [
+        "*SKRRRAAAA!*",
+        "*KRAK!*",
+        "*GRRRSSH*"
+      ],
+      "low_health": [
+        "*krrrk... krrrk...*"
+      ],
+      "attack_start": [
+        "*SKREEEEEE!*",
+        "*FWOOOSH*"
+      ],
+      "attacking": [
+        "*SKRITCH!*",
+        "*SKREEE!*"
+      ],
+      "death": [
+        "*krrrrumble*",
+        "*THUD*"
+      ]
+    },
+    "undergarden:rotbeast": {
+      "idle": [
+        "*hhrrlk... hhrrlk...*",
+        "*squelch*",
+        "*shlorp*",
+        "*blorrrp*",
+        "*grrrlllll...*",
+        "*hrrrlgh*"
+      ],
+      "stared": [
+        "*hrrrrgh?*"
+      ],
+      "hurt": [
+        "*BWAAARRGH!*",
+        "*SQUELCH*",
+        "*GRAAAAWLGH*"
+      ],
+      "low_health": [
+        "*splrrrch*"
+      ],
+      "attack_start": [
+        "*RRRAAAWRGH*",
+        "*SPLOOOSH*"
+      ],
+      "attacking": [
+        "*SPLAT!*",
+        "*THOOM SQUELCH*"
+      ],
+      "burning": [
+        "*SSSSSKREEE*"
+      ],
+      "death": [
+        "*SPLORRRCH*",
+        "*hhhrrrrlll...*"
+      ]
+    },
+    "undergarden:rotbelcher": {
+      "idle": [
+        "*blorrrrp*",
+        "*grrrgle*",
+        "*BELCH*",
+        "*drip drip*",
+        "*hhhhh-wheeze*"
+      ],
+      "stared": [
+        "*grrrrumble*"
+      ],
+      "hurt": [
+        "*GLURRK!*",
+        "*PFFFSSSHH*",
+        "*BWAAAHLG*"
+      ],
+      "low_health": [
+        "*pfffssssss...*"
+      ],
+      "attack_start": [
+        "*HHHHHHNNK*",
+        "*GRRRRGLLLE*"
+      ],
+      "attacking": [
+        "*HURRRK-PTOO*",
+        "*BLEARGH*"
+      ],
+      "death": [
+        "*POP!*",
+        "*splurt*"
+      ]
+    },
+    "undergarden:rotling": {
+      "idle": [
+        "*hhheeeze*",
+        "*shff shff*",
+        "*hrrrnn*",
+        "*sniff sniff*",
+        "*gurgle*"
+      ],
+      "stared": [
+        "*hrrk?*"
+      ],
+      "hurt": [
+        "*SKREEGLE!*",
+        "*hrrk!*",
+        "*EEEEEE*"
+      ],
+      "attack_start": [
+        "*SKREEEE!*",
+        "*GRRRGLE*"
+      ],
+      "attacking": [
+        "*scratch scratch*",
+        "*SNAP!*"
+      ],
+      "burning": [
+        "*SQUEEEE!*"
+      ],
+      "death": [
+        "*splrch*",
+        "*blub... blub...*"
+      ]
+    },
+    "undergarden:rotwalker": {
+      "idle": [
+        "*shlff... shlff...*",
+        "*hoooohhhh...*",
+        "*creeeak*",
+        "*drip... drip...*",
+        "*creak creak*"
+      ],
+      "stared": [
+        "*...*",
+        "*hoooh?*"
+      ],
+      "hurt": [
+        "*GRRRGLLLAAAH!*",
+        "*HRRRNNK*",
+        "*SPLRRCH*"
+      ],
+      "low_health": [
+        "*hhhhrrr...*"
+      ],
+      "attack_start": [
+        "*HOOOOOOHHH*",
+        "*RRRAAATTLE*"
+      ],
+      "attacking": [
+        "*WHOOSH*",
+        "*GRRRROOAN*"
+      ],
+      "burning": [
+        "*SSSSKREEE*"
+      ],
+      "death": [
+        "*CREEEAK... THOOM*",
+        "*hhhrrrraaattle...*"
+      ]
+    },
+    "undergarden:scintling": {
+      "idle": [
+        "*shlick*",
+        "*slorp slorp*",
+        "*bloop*",
+        "*shlorp*",
+        "*slurp*",
+        "*squish*"
+      ],
+      "greet": [
+        "*bloop?*"
+      ],
+      "stared": [
+        "*schlup*"
+      ],
+      "hurt": [
+        "*SQUELCH!*",
+        "*EEP!*",
+        "*shlick shlick*"
+      ],
+      "low_health": [
+        "*squish... squish...*"
+      ],
+      "death": [
+        "*squelch...*",
+        "*pff*"
+      ]
+    },
+    "undergarden:smog_mog": {
+      "idle": [
+        "*hack hack*",
+        "*snuffle snuffle*",
+        "*fwff fwff*",
+        "*ACHOO*",
+        "*scritch scritch*",
+        "*cough cough*"
+      ],
+      "greet": [
+        "*wheeze?*"
+      ],
+      "stared": [
+        "*hrk?*"
+      ],
+      "hurt": [
+        "*SQUEEEAL! POOF*",
+        "*HACK HACK*",
+        "*EEEP!*"
+      ],
+      "low_health": [
+        "*wheeeeze*"
+      ],
+      "water": [
+        "*sploosh*"
+      ],
+      "death": [
+        "*cough... cough...*",
+        "*fwoosh...*"
+      ]
+    },
+    "undergarden:sploogie": {
+      "idle": [
+        "*splorp*",
+        "*squish squish*",
+        "*bloop bloop*",
+        "*pshhh*",
+        "*blub*"
+      ],
+      "stared": [
+        "*bloop?*"
+      ],
+      "hurt": [
+        "*SPLORP!*",
+        "*SPLURT!*",
+        "*SPLISH SPLASH*"
+      ],
+      "low_health": [
+        "*splorp...*"
+      ],
+      "death": [
+        "*bloop...*",
+        "*splooorp...*"
+      ]
+    },
+    "undergarden:stoneborn": {
+      "idle": [
+        "Stone remembers. Stone endures.",
+        "Hrrm. Ore is good today.",
+        "Deep is home. Surface is loud.",
+        "Trade, or move along, small one.",
+        "*grrnch grrnch*"
+      ],
+      "greet": [
+        "You bring goods? Hrm. Show.",
+        "Small soft one. Greetings."
+      ],
+      "stared": [
+        "Why stare? Stoneborn not art.",
+        "Hrm. Eyes like gems. Strange."
+      ],
+      "hurt": [
+        "Hrrah! Foolish!",
+        "You chip stone. Stone angry.",
+        "*RRRUMMMBLE*"
+      ],
+      "low_health": [
+        "Stone... cracks...",
+        "Hrm. Bad. Very bad."
+      ],
+      "attack_start": [
+        "Now you are rubble!",
+        "Stoneborn crush!",
+        "You choose poorly!"
+      ],
+      "attacking": [
+        "Break like gravel!",
+        "Stone does not tire!"
+      ],
+      "water": [
+        "Hrm. Wet stone. Unpleasant."
+      ],
+      "death": [
+        "Return... to the deep...",
+        "*krrrrsh...*"
+      ]
+    }
+  }
+}

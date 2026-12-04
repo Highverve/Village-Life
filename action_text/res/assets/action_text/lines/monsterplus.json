@@ -1,0 +1,542 @@
+{
+  "entities": {
+    "monsterplus:abyssologer": {
+      "idle": [
+        "The abyss hums tonight.",
+        "*flip flip*",
+        "Silence is a kind of knowledge.",
+        "I have walked where light ends.",
+        "*mmrmm...*"
+      ],
+      "greet": [
+        "A visitor. How rare.",
+        "Leave me to my studies."
+      ],
+      "stared": [
+        "Do you see it too? Behind you?",
+        "Your eyes are full of questions."
+      ],
+      "attack_start": [
+        "Then learn what the abyss knows!",
+        "You should not have come.",
+        "Souls, attend me!"
+      ],
+      "attacking": [
+        "The void is hungry.",
+        "Burn in violet fire!"
+      ],
+      "hurt": [
+        "Hm. Crude.",
+        "My studies... interrupted!",
+        "*hngh!*"
+      ],
+      "low_health": [
+        "The abyss... calls me home..."
+      ],
+      "death": [
+        "The pages... go dark...",
+        "Into the deep... at last..."
+      ]
+    },
+    "monsterplus:ancient_hero": {
+      "idle": [
+        "*grrrnnk*",
+        "I was the kingdom's shield.",
+        "*krrrr...*",
+        "Who wakes me from glass dreams?",
+        "*hmmmzzz*"
+      ],
+      "greet": [
+        "Another seeker of my tomb."
+      ],
+      "stared": [
+        "Do you see what I became?"
+      ],
+      "attack_start": [
+        "Defend the old kingdom!",
+        "The crystal remembers war!",
+        "You will join my sleep!"
+      ],
+      "attacking": [
+        "Shatter, little thief!",
+        "My blade is older than your name!"
+      ],
+      "hurt": [
+        "*KSSHANG*",
+        "You only crack the shell.",
+        "Hrraagh!"
+      ],
+      "low_health": [
+        "The corruption... burns..."
+      ],
+      "death": [
+        "Free... of the crystal...",
+        "The kingdom... is gone..."
+      ]
+    },
+    "monsterplus:crystal_zombie": {
+      "idle": [
+        "*chime chime*",
+        "*tinkle*",
+        "*skrrrch*",
+        "*ting... ting*",
+        "*hrrrmm*",
+        "*grrrnnnh*"
+      ],
+      "attack_start": [
+        "*HRRRAAH*",
+        "*RRAAAGH*",
+        "*URRAAGH*",
+        "*mmmRRRAAH*"
+      ],
+      "attacking": [
+        "*KSSHH*",
+        "*grrrnnn*",
+        "*snarl*",
+        "*gnash*",
+        "*RRGH*"
+      ],
+      "hurt": [
+        "*crack*",
+        "*TINKSH*",
+        "*UUURGH*",
+        "*hngh*",
+        "*HRRK*",
+        "*KRRK*"
+      ],
+      "death": [
+        "*KSHHHH*",
+        "*uuuhhh... ting*",
+        "*uuurrgh...*",
+        "*clatter*"
+      ],
+      "idle_night": [
+        "*uuurgh*",
+        "*mmmrrhh*"
+      ],
+      "greet": [
+        "*sniff*",
+        "*hrrm?*"
+      ],
+      "stared": [
+        "*hhhrrr*",
+        "*uuuuhhh*"
+      ],
+      "low_health": [
+        "*hhhrrkk*",
+        "*crk... crk*"
+      ],
+      "burning": [
+        "*sizzle*",
+        "*AAUUGH*"
+      ],
+      "water": [
+        "*blrrgh*"
+      ]
+    },
+    "monsterplus:demon_eye": {
+      "idle": [
+        "*schlip*",
+        "*squish*",
+        "*shlrrp*",
+        "*fwip fwip*"
+      ],
+      "idle_night": [
+        "*fwooosh*"
+      ],
+      "stared": [
+        "*SCHLIP*",
+        "*shhllk*"
+      ],
+      "attack_start": [
+        "*WHOOSH*",
+        "*SKREE*"
+      ],
+      "hurt": [
+        "*squelch*",
+        "*SQUISH*",
+        "*wobwobwob*"
+      ],
+      "death": [
+        "*SPLORCH*",
+        "*plop*"
+      ]
+    },
+    "monsterplus:ender_eye": {
+      "idle": [
+        "*vwmmm*",
+        "*whummm*",
+        "*vwoom*",
+        "*hmmmm*"
+      ],
+      "stared": [
+        "*VWEEN*",
+        "*zzzmmm*"
+      ],
+      "attack_start": [
+        "*VWOOM*",
+        "*BZZZMMM*"
+      ],
+      "hurt": [
+        "*zzt*",
+        "*vwip*",
+        "*EEEEEN*"
+      ],
+      "death": [
+        "*vwmmm...*",
+        "*KSHHH*"
+      ]
+    },
+    "monsterplus:opalescent_eye": {
+      "idle": [
+        "*ting*",
+        "*shimmm*",
+        "*plink*",
+        "*tink*"
+      ],
+      "stared": [
+        "*tiiing*"
+      ],
+      "attack_start": [
+        "*FWASH*",
+        "*ZIP*"
+      ],
+      "hurt": [
+        "*tzing*",
+        "*PLINK*",
+        "*wobble wobble*"
+      ],
+      "death": [
+        "*tiinng... plunk*",
+        "*KSHANG*"
+      ]
+    },
+    "monsterplus:desert_sorceress": {
+      "idle": [
+        "The sands keep my secrets.",
+        "*fssshhh*",
+        "The sun is my witness.",
+        "This tomb is mine to guard.",
+        "*hmm-mmm*"
+      ],
+      "greet": [
+        "Turn back, wanderer.",
+        "The desert is no place for you."
+      ],
+      "stared": [
+        "Do I fascinate you?",
+        "Look away, before I bury you."
+      ],
+      "attack_start": [
+        "The dunes will swallow you!",
+        "Acolytes! Rise!",
+        "Bury them in sand!"
+      ],
+      "attacking": [
+        "Run, if you can!",
+        "The storm is mine!"
+      ],
+      "hurt": [
+        "You dare?",
+        "Impudent!",
+        "*HSSS*"
+      ],
+      "low_health": [
+        "The sand... slips away..."
+      ],
+      "death": [
+        "Back... to the dunes...",
+        "The tomb... is yours..."
+      ]
+    },
+    "monsterplus:desert_acolyte": {
+      "idle": [
+        "*mmm... mmm...*",
+        "For the Sorceress.",
+        "*fft fft*",
+        "*hmm*"
+      ],
+      "attack_start": [
+        "Intruder!",
+        "For the Sorceress!"
+      ],
+      "attacking": [
+        "Sand in your eyes!",
+        "*mmmMMM*"
+      ],
+      "hurt": [
+        "Agh!",
+        "*oof*",
+        "Mistress!"
+      ],
+      "death": [
+        "I served... well...",
+        "*hssssh*"
+      ]
+    },
+    "monsterplus:glow_skeleton": {
+      "idle": [
+        "*clink*",
+        "*rattle*",
+        "*clack clack*",
+        "*creak*"
+      ],
+      "attack_start": [
+        "*RATTLE RATTLE*",
+        "*CLACK*"
+      ],
+      "attacking": [
+        "*clak clak*",
+        "*twang*"
+      ],
+      "hurt": [
+        "*clatter*",
+        "*KRAK*",
+        "*clnk*"
+      ],
+      "burning": [
+        "*hsss clack*"
+      ],
+      "death": [
+        "*rattle... clunk*",
+        "*CLATTER*"
+      ]
+    },
+    "monsterplus:overgrown_skeleton": {
+      "idle": [
+        "*drip*",
+        "*rustle*",
+        "*creeak*",
+        "*rattle rustle*"
+      ],
+      "attack_start": [
+        "*RATTLE*",
+        "*KRRREAK*"
+      ],
+      "attacking": [
+        "*clack clack*",
+        "*fwsssh*"
+      ],
+      "hurt": [
+        "*crunch*",
+        "*crack*",
+        "*KLAK*"
+      ],
+      "burning": [
+        "*crackle crackle*"
+      ],
+      "death": [
+        "*KRSSH*",
+        "*thud*"
+      ]
+    },
+    "monsterplus:spectral_skeleton": {
+      "idle": [
+        "*wsshh*",
+        "*rattle...*",
+        "*ooooo*",
+        "*clink*"
+      ],
+      "attack_start": [
+        "*EEEEEH*",
+        "*WHOOOSH*"
+      ],
+      "hurt": [
+        "*wsshh!*",
+        "*KLAK*",
+        "*hsss*"
+      ],
+      "death": [
+        "*fwoooo...*",
+        "*wssshhh...*"
+      ]
+    },
+    "monsterplus:spectral_skull": {
+      "idle": [
+        "*clack clack*",
+        "*ooooOOOoo*",
+        "*hmmmmm*",
+        "*whirrr*"
+      ],
+      "attack_start": [
+        "*AIIIEEE*",
+        "*WHOOOOSH*"
+      ],
+      "hurt": [
+        "*crack*",
+        "*fssht*",
+        "*AIIIEEE*"
+      ],
+      "death": [
+        "*FWOOSH*",
+        "*oooooo...*"
+      ]
+    },
+    "monsterplus:soul": {
+      "idle": [
+        "*hhhhhh*",
+        "*whoooo*",
+        "*mmmmm*",
+        "*haaaah*"
+      ],
+      "stared": [
+        "*ooh?*"
+      ],
+      "attack_start": [
+        "*OOOOOOH*",
+        "*WHOOOSH*"
+      ],
+      "hurt": [
+        "*fsst*",
+        "*eeee!*",
+        "*hooo!*"
+      ],
+      "death": [
+        "*fwoosh...*",
+        "*hhaaaah...*"
+      ]
+    },
+    "monsterplus:wisp": {
+      "idle": [
+        "*bloop*",
+        "*ting*",
+        "*fwee*",
+        "*tinkle*"
+      ],
+      "idle_night": [
+        "*tiiing*"
+      ],
+      "greet": [
+        "*fwee fwee?*"
+      ],
+      "hurt": [
+        "*TZZT*",
+        "*ZIP*",
+        "*fzzt*"
+      ],
+      "death": [
+        "*pff*",
+        "*fssshh*"
+      ]
+    },
+    "monsterplus:lava_squid": {
+      "idle": [
+        "*blub blub*",
+        "*glorp*",
+        "*hssss*",
+        "*blurp*"
+      ],
+      "attack_start": [
+        "*PFSSHH*",
+        "*SPLORSH*"
+      ],
+      "hurt": [
+        "*SPLRT*",
+        "*SQUELCH*",
+        "*HSSSS*"
+      ],
+      "water": [
+        "*TSSSSSS*"
+      ],
+      "death": [
+        "*hsss...*",
+        "*bloop*"
+      ]
+    },
+    "monsterplus:mother_lava_squid": {
+      "idle": [
+        "*BLOORRP*",
+        "*glorrrb*",
+        "*glrrrrgh*",
+        "*blub... blub*"
+      ],
+      "attack_start": [
+        "*SPLOOSH*",
+        "*BLUB BLUB*",
+        "*GLRRRAAGH*"
+      ],
+      "attacking": [
+        "*FWOOM*",
+        "*THWACK*"
+      ],
+      "hurt": [
+        "*BWAAAARGH*",
+        "*SPLRRSH*",
+        "*SPLASH SPLASH*"
+      ],
+      "low_health": [
+        "*glrrb...*"
+      ],
+      "water": [
+        "*TSSSHHH*"
+      ],
+      "death": [
+        "*blooorp...*",
+        "*blub...*"
+      ]
+    },
+    "monsterplus:swamp_zombie": {
+      "idle": [
+        "*squelch squelch*",
+        "*drip drip*",
+        "*blorrgh*",
+        "*hrrrlll*",
+        "*squelch*",
+        "*urrlllgh*"
+      ],
+      "idle_rain": [
+        "*splish splash*"
+      ],
+      "attack_start": [
+        "*RRLLAAGH*",
+        "*SPLURRGH*",
+        "*RRAAAGH*",
+        "*GRAAAH*",
+        "*mmmRRAAH*"
+      ],
+      "attacking": [
+        "*SHLUCK*",
+        "*snarl*",
+        "*gnash*",
+        "*RRGH*"
+      ],
+      "hurt": [
+        "*splat*",
+        "*UURGH*",
+        "*SPLORCH*",
+        "*hngh*",
+        "*HRRK*",
+        "*glrk*"
+      ],
+      "death": [
+        "*glub glub*",
+        "*blub...*",
+        "*uuurrgh...*",
+        "*sploosh*"
+      ],
+      "idle_night": [
+        "*uuurgh*",
+        "*mmmrrlh*"
+      ],
+      "greet": [
+        "*sniff*",
+        "*hrrm?*"
+      ],
+      "stared": [
+        "*hhrrlll*",
+        "*uuuuhhh*"
+      ],
+      "low_health": [
+        "*hhhrrkk*",
+        "*squish... squish*"
+      ],
+      "burning": [
+        "*sizzle*",
+        "*AAUUGH*"
+      ],
+      "water": [
+        "*glug glug*"
+      ]
+    }
+  }
+}

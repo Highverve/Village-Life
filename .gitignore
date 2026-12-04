@@ -1,0 +1,13 @@
+# Only the published mods are tracked; everything else in this folder stays local.
+/*
+!/.gitignore
+!/.gitattributes
+!/LICENSE
+!/README.md
+!/build-env.sh
+!/action_text/
+!/village_life/
+!/village_voices/
+
+# build output
+build/

@@ -1,0 +1,530 @@
+{
+  "entities": {
+    "graveyard:acolyte": {
+      "idle": [
+        "The dead are listening.",
+        "*mmrrm mmrrm*",
+        "Soon the graves will open.",
+        "The Champion stirs.",
+        "*scritch scritch*"
+      ],
+      "idle_night": [
+        "The night is ours.",
+        "Do you hear them singing?"
+      ],
+      "greet": [
+        "Lost, are we?",
+        "You smell of the living."
+      ],
+      "stared": [
+        "Your soul has a fine weight.",
+        "Keep looking. They see you too."
+      ],
+      "attack_start": [
+        "Another offering!",
+        "The grave calls for you!",
+        "Kneel, and be harvested!"
+      ],
+      "attacking": [
+        "Your blood feeds the soil!",
+        "Struggle. It changes nothing."
+      ],
+      "hurt": [
+        "Hah! Pain is a prayer.",
+        "You will pay for that.",
+        "*HSSST*"
+      ],
+      "low_health": [
+        "Masters... preserve me..."
+      ],
+      "death": [
+        "I go... to serve below...",
+        "The grave... welcomes me..."
+      ]
+    },
+    "graveyard:corrupted_evoker": {
+      "idle": [
+        "*mrrrh... hssh*",
+        "The rot sings to me.",
+        "My magic tastes of ash.",
+        "*click clack*"
+      ],
+      "greet": [
+        "The living. How quaint."
+      ],
+      "attack_start": [
+        "Rise, and devour!",
+        "Feel the grave's teeth!",
+        "Your flesh will serve me!"
+      ],
+      "attacking": [
+        "Fangs from the dark earth!",
+        "Ha! Run, little lamb."
+      ],
+      "hurt": [
+        "*KHEH KHEH*",
+        "Flesh is a poor shield.",
+        "Hssss!"
+      ],
+      "death": [
+        "Ashes... to ashes...",
+        "The rot... claims me..."
+      ]
+    },
+    "graveyard:corrupted_pillager": {
+      "idle": [
+        "*crrreak*",
+        "Hrrm... the hunt never ends.",
+        "*flap flap*",
+        "*sniff sniff*"
+      ],
+      "attack_start": [
+        "Fresh meat!",
+        "*hehhh...*",
+        "Take aim!"
+      ],
+      "attacking": [
+        "Hold still!",
+        "*KHAH HAH*"
+      ],
+      "hurt": [
+        "Grah!",
+        "*HURK*",
+        "Rotten luck..."
+      ],
+      "death": [
+        "Back... to the dirt...",
+        "*hhhhff...*"
+      ]
+    },
+    "graveyard:corrupted_vindicator": {
+      "idle": [
+        "*shhrrk*",
+        "Hrrrmm...",
+        "*hrrk*",
+        "The village... burns still..."
+      ],
+      "attack_start": [
+        "*RRAAAHH*",
+        "Chop! Chop!",
+        "Into the pit!"
+      ],
+      "attacking": [
+        "*HUH! HAH!*",
+        "Fall down!"
+      ],
+      "hurt": [
+        "*UNGH*",
+        "Hrk!",
+        "*SHLUK*"
+      ],
+      "death": [
+        "Finally... quiet...",
+        "*CLANG*"
+      ]
+    },
+    "graveyard:ghoul": {
+      "idle": [
+        "*gnnsh gnnsh*",
+        "*glrrrgh*",
+        "*snff*",
+        "*skrtch skrtch*",
+        "*grrhhl*",
+        "*sniff sniff*"
+      ],
+      "idle_night": [
+        "*AWOOOOOH*",
+        "*groan*",
+        "*mmrrraaah*"
+      ],
+      "attack_start": [
+        "*SKRAAAH*",
+        "*shlrrp*",
+        "*RRAAAGH*",
+        "*HRRAAGH*",
+        "*UUUURGH*"
+      ],
+      "attacking": [
+        "*SNAP SNAP*",
+        "*SHRK SHRK*",
+        "*snarl*",
+        "*gnash*",
+        "*RRGH*"
+      ],
+      "hurt": [
+        "*YOWWL*",
+        "*GRRAAH*",
+        "*grunt*",
+        "*HRRK*",
+        "*HNNGH*"
+      ],
+      "burning": [
+        "*AAAAIIEEE*",
+        "*sizzle*",
+        "*HRRRNNNGH*"
+      ],
+      "death": [
+        "*GLRRRAAAGH...*",
+        "*thud*",
+        "*uuurrgh...*",
+        "*hrrrkk...*"
+      ],
+      "greet": [
+        "*sniff*",
+        "*hrrm?*"
+      ],
+      "stared": [
+        "*...*",
+        "*uuuhhhh*"
+      ],
+      "low_health": [
+        "*hhhrrr... hhhrrr*",
+        "*hnngh... hnngh*"
+      ],
+      "water": [
+        "*gurgle*"
+      ]
+    },
+    "graveyard:ghouling": {
+      "idle": [
+        "*shff shff*",
+        "*hnnnn...*",
+        "*tik tik*",
+        "*snf snf*"
+      ],
+      "greet": [
+        "*mrrh?*"
+      ],
+      "attack_start": [
+        "*grrrr!*",
+        "*RRAH*"
+      ],
+      "hurt": [
+        "*hnnn hnnn*",
+        "*HSSSS*",
+        "*HYUK*"
+      ],
+      "death": [
+        "*krrsshh*",
+        "*uuhh...*"
+      ]
+    },
+    "graveyard:lich": {
+      "idle": [
+        "My crown is made of sorrow.",
+        "The world forgot me. I did not.",
+        "Every grave is mine.",
+        "Kings kneel in the dark.",
+        "I was a hero, once."
+      ],
+      "greet": [
+        "Who disturbs my vigil?",
+        "A champion? Or a corpse?"
+      ],
+      "stared": [
+        "Look closely. This is your end.",
+        "I see your bones, {player}."
+      ],
+      "attack_start": [
+        "Then die, as all heroes do!",
+        "Rise, my fallen legions!",
+        "Your soul is forfeit!"
+      ],
+      "attacking": [
+        "Your light is a candle in a storm.",
+        "Fall, and join my court!",
+        "Death is my oldest friend."
+      ],
+      "hurt": [
+        "You only delay the end.",
+        "Bold. And foolish.",
+        "I have endured worse."
+      ],
+      "low_health": [
+        "No... the darkness was promised!",
+        "I will not fall again!"
+      ],
+      "death": [
+        "At last... rest...",
+        "My crown... cracks...",
+        "I remember... the sun..."
+      ]
+    },
+    "graveyard:crow": {
+      "idle": [
+        "*caw*",
+        "*tap tap*",
+        "*rrk*",
+        "*caw?*",
+        "*caw! caw!*"
+      ],
+      "greet": [
+        "*CAW!*"
+      ],
+      "hurt": [
+        "*SKRAWK*",
+        "*FLAP FLAP*",
+        "*KAAAW*"
+      ],
+      "death": [
+        "*cawk...*",
+        "*fwump*"
+      ]
+    },
+    "graveyard:raven": {
+      "idle": [
+        "*grrok*",
+        "*fffrrp*",
+        "*hrrk*",
+        "*clack clack*",
+        "*kraa*"
+      ],
+      "idle_night": [
+        "*kronk*"
+      ],
+      "greet": [
+        "*kruk?*"
+      ],
+      "hurt": [
+        "*KRAAAAA*",
+        "*WHUFF WHUFF*",
+        "*KRAK! KRAK!*"
+      ],
+      "death": [
+        "*krooo...*",
+        "*...*"
+      ]
+    },
+    "graveyard:magpie": {
+      "idle": [
+        "*chk-chk-chk-chk*",
+        "*ooo-chk?*",
+        "*hop hop*",
+        "*chk?*",
+        "*chak-chak-chak*"
+      ],
+      "greet": [
+        "*cheka-cheka*"
+      ],
+      "hurt": [
+        "*SKAAK*",
+        "*flutter flutter*",
+        "*CHAK CHAK CHAK*"
+      ],
+      "death": [
+        "*cheep...*",
+        "*chk...*"
+      ]
+    },
+    "graveyard:nameless_hanged": {
+      "idle": [
+        "*crrreak*",
+        "...",
+        "*creeak... creeak*",
+        "I had a name, once.",
+        "*hhhhkkkhhh*"
+      ],
+      "greet": [
+        "Trade... with the forgotten?",
+        "Come closer. I won't bite."
+      ],
+      "stared": [
+        "Don't look at the rope.",
+        "Yes. It still hurts."
+      ],
+      "hurt": [
+        "Why... me again?",
+        "*SNAP*",
+        "Leave me be..."
+      ],
+      "death": [
+        "Finally... cut down...",
+        "*fwump*"
+      ]
+    },
+    "graveyard:nightmare": {
+      "idle": [
+        "*vwmmmm*",
+        "*sssshhhh...*",
+        "*hhhhhh*",
+        "*fzzt*"
+      ],
+      "idle_night": [
+        "*mmmmmmm*",
+        "*hhhaaah... hhhaaah*"
+      ],
+      "stared": [
+        "*hee hee*",
+        "*hhk!*"
+      ],
+      "attack_start": [
+        "*EEEEEAAAAH*",
+        "*FWUMP*",
+        "*HRAAAAH*"
+      ],
+      "attacking": [
+        "*HAHAHAHA*",
+        "*SHRRK SHRRK*"
+      ],
+      "hurt": [
+        "*SKREEEE*",
+        "*RRRIIP*",
+        "*HSSSHHH*"
+      ],
+      "death": [
+        "*fsssssh...*",
+        "*AAAAAH...*"
+      ]
+    },
+    "graveyard:reaper": {
+      "idle": [
+        "Your time draws near.",
+        "*hmmmmmm*",
+        "Every soul is counted.",
+        "I am patient.",
+        "*whhhhsh*"
+      ],
+      "greet": [
+        "Not yet, {player}. Not yet."
+      ],
+      "stared": [
+        "You cannot outstare death.",
+        "I see your final hour."
+      ],
+      "attack_start": [
+        "Your hour has come.",
+        "The harvest begins.",
+        "None escape."
+      ],
+      "attacking": [
+        "Do not struggle.",
+        "Your soul is due."
+      ],
+      "hurt": [
+        "You cut only shadow.",
+        "*HSSSSS*",
+        "Futile."
+      ],
+      "death": [
+        "I will... return for you...",
+        "*hhhaaaa...*"
+      ]
+    },
+    "graveyard:revenant": {
+      "idle": [
+        "*skrrrnk*",
+        "I swore an oath...",
+        "*hrrmm*",
+        "The war... never ended.",
+        "*shhing*"
+      ],
+      "greet": [
+        "Halt. Who goes there?",
+        "State your allegiance."
+      ],
+      "attack_start": [
+        "For the fallen!",
+        "You will not pass!",
+        "Draw your blade!"
+      ],
+      "attacking": [
+        "Is that all?",
+        "I have killed better!"
+      ],
+      "hurt": [
+        "*HRNGH*",
+        "Hrr. A scratch.",
+        "*KRAK*"
+      ],
+      "low_health": [
+        "My oath... holds..."
+      ],
+      "death": [
+        "My watch... is over...",
+        "Tell them... I held..."
+      ]
+    },
+    "graveyard:skeleton_creeper": {
+      "idle": [
+        "*rattle rattle*",
+        "*hsss*",
+        "*creak creak*",
+        "*clk*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*fsssszzzz*",
+        "*RATTLE RATTLE*"
+      ],
+      "hurt": [
+        "*CLATTER*",
+        "*HSST!*",
+        "*CLINK*"
+      ],
+      "death": [
+        "*clatter clatter*",
+        "*hssssss...*"
+      ]
+    },
+    "graveyard:tormented_villager": {
+      "idle": [
+        "Hrmm... so cold...",
+        "*hrrr-rr-rr*",
+        "They took everything...",
+        "Make it stop...",
+        "*hmmnn...*"
+      ],
+      "greet": [
+        "Help... me...",
+        "You... you're alive?"
+      ],
+      "stared": [
+        "Don't look at me...",
+        "I was a farmer, once."
+      ],
+      "hurt": [
+        "Hrrrm!",
+        "Why?!",
+        "*HRAAAH!*"
+      ],
+      "death": [
+        "Free... at last...",
+        "Thank... you..."
+      ]
+    },
+    "graveyard:wraith": {
+      "idle": [
+        "*ooooooo*",
+        "*vwmm*",
+        "*hhhhhhh*",
+        "Lost... so lost...",
+        "*hsssshh...*"
+      ],
+      "idle_night": [
+        "*woooooo*"
+      ],
+      "stared": [
+        "You see me...?",
+        "*hhhhk*"
+      ],
+      "attack_start": [
+        "*EEEEEEEEE*",
+        "Join us!",
+        "Your warmth... give it!"
+      ],
+      "attacking": [
+        "*SHHRRRK*",
+        "Cold... so cold..."
+      ],
+      "hurt": [
+        "*SKREEEE*",
+        "*fwooosh*",
+        "*HHHK!*"
+      ],
+      "death": [
+        "*haaaaah...*",
+        "Release... at last..."
+      ]
+    }
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "entities": {
+    "golemoverhaul:barrel_golem": {
+      "idle": [
+        "*creak creak*",
+        "*slosh*",
+        "*rattle*",
+        "*thunk*"
+      ],
+      "greet": [
+        "*pop!*"
+      ],
+      "stared": [
+        "*clatter*"
+      ],
+      "attack_start": [
+        "*THUMP THUMP*",
+        "*BLAM*"
+      ],
+      "hurt": [
+        "*thunk*",
+        "*KRAK*",
+        "*clunk*"
+      ],
+      "burning": [
+        "*crackle*"
+      ],
+      "death": [
+        "*CLATTER*",
+        "*thoomp...*"
+      ],
+      "moving": [
+        "*thunk*",
+        "*clonk*"
+      ],
+      "still": [
+        "*creak*",
+        "*slosh*"
+      ]
+    },
+    "golemoverhaul:candle_golem": {
+      "idle": [
+        "*fwip*",
+        "*plip*",
+        "*hmmm*",
+        "*fwff*"
+      ],
+      "idle_night": [
+        "*fwoo*"
+      ],
+      "greet": [
+        "*FWIP!*"
+      ],
+      "attack_start": [
+        "*FWOOOSH*",
+        "*FSST FSST*"
+      ],
+      "hurt": [
+        "*pfft*",
+        "*splat*",
+        "*fffp*"
+      ],
+      "water": [
+        "*TSSSSS*"
+      ],
+      "death": [
+        "*fwump*",
+        "*pfff...*"
+      ],
+      "moving": [
+        "*tik*",
+        "*tak*"
+      ],
+      "still": [
+        "*flicker*",
+        "*fssst*"
+      ]
+    },
+    "golemoverhaul:coal_golem": {
+      "idle": [
+        "*tsss*",
+        "*pff pff*",
+        "*crackle*",
+        "*hmmmm*"
+      ],
+      "greet": [
+        "*puff!*"
+      ],
+      "attack_start": [
+        "*FWOOSH*",
+        "*RMMMBL*"
+      ],
+      "attacking": [
+        "*WHUMP*"
+      ],
+      "hurt": [
+        "*KRAK*",
+        "*FSSHH*",
+        "*grrmm*"
+      ],
+      "water": [
+        "*PSSSHHH*"
+      ],
+      "death": [
+        "*krsshh*",
+        "*hmmm...*"
+      ],
+      "moving": [
+        "*clatter*",
+        "*crunch*"
+      ],
+      "still": [
+        "*crackle*",
+        "*pop*"
+      ]
+    },
+    "golemoverhaul:hay_golem": {
+      "idle": [
+        "*rustle*",
+        "*hmm*",
+        "*sffft*",
+        "*shff*"
+      ],
+      "idle_rain": [
+        "*squish*"
+      ],
+      "greet": [
+        "*rustle rustle!*"
+      ],
+      "stared": [
+        "*fwip*"
+      ],
+      "attack_start": [
+        "*FWSSH*",
+        "*SHOO SHOO*"
+      ],
+      "hurt": [
+        "*FWUMP*",
+        "*shff!*",
+        "*crnch*"
+      ],
+      "burning": [
+        "*FWOOOSH*"
+      ],
+      "death": [
+        "*flumph*",
+        "*fwsssh...*"
+      ],
+      "moving": [
+        "*boing!*"
+      ],
+      "still": [
+        "*rustle*"
+      ]
+    },
+    "golemoverhaul:honey_golem": {
+      "idle": [
+        "*drip*",
+        "*bzzz*",
+        "*squelch*",
+        "*blorp*"
+      ],
+      "greet": [
+        "*wub wub!*"
+      ],
+      "stared": [
+        "*driiip*"
+      ],
+      "attack_start": [
+        "*BZZZZ*",
+        "*SPLAT*"
+      ],
+      "hurt": [
+        "*squelch*",
+        "*SPLORT*",
+        "*wub*"
+      ],
+      "death": [
+        "*sploosh...*",
+        "*drip...*"
+      ],
+      "moving": [
+        "*squish*",
+        "*squelch*"
+      ],
+      "still": [
+        "*drip*",
+        "*glorp*"
+      ]
+    },
+    "golemoverhaul:kelp_golem": {
+      "idle": [
+        "*swsh*",
+        "*drip drip*",
+        "*blub*",
+        "*glrgl*"
+      ],
+      "greet": [
+        "*splish!*"
+      ],
+      "attack_start": [
+        "*THWAP*",
+        "*SQUELCH*"
+      ],
+      "hurt": [
+        "*splorch*",
+        "*RRRIP*",
+        "*GLRK*"
+      ],
+      "burning": [
+        "*SZZZZ*"
+      ],
+      "death": [
+        "*sploosh*",
+        "*splorch...*"
+      ],
+      "moving": [
+        "*squelch*",
+        "*splorch*"
+      ],
+      "still": [
+        "*drip*",
+        "*swish*"
+      ]
+    },
+    "golemoverhaul:netherite_golem": {
+      "idle": [
+        "*hmmmmm*",
+        "*GRRRMMM*",
+        "*tsss*",
+        "*vmmm*",
+        "*creeak*"
+      ],
+      "greet": [
+        "*grrrnk*"
+      ],
+      "stared": [
+        "*hrmmm*"
+      ],
+      "attack_start": [
+        "*BOOM*",
+        "*VMMMM*",
+        "*GRRRNK*"
+      ],
+      "attacking": [
+        "*THOOOM*",
+        "*WHAM*"
+      ],
+      "hurt": [
+        "*CLANG*",
+        "*clink*",
+        "*GRRRSSH*"
+      ],
+      "low_health": [
+        "*KZZT KZZT*"
+      ],
+      "death": [
+        "*KA-THOOM*",
+        "*vmmm...*"
+      ],
+      "moving": [
+        "*CLANK*",
+        "*STOMP*"
+      ],
+      "still": [
+        "*hmmm*",
+        "*grind*"
+      ]
+    },
+    "golemoverhaul:slime_golem": {
+      "idle": [
+        "*wobble*",
+        "*boing*",
+        "*blorp*",
+        "*jiggle jiggle*"
+      ],
+      "greet": [
+        "*boing boing!*"
+      ],
+      "stared": [
+        "*blub*"
+      ],
+      "attack_start": [
+        "*BOING*",
+        "*blorp!*"
+      ],
+      "hurt": [
+        "*splat*",
+        "*squish*",
+        "*blorp*"
+      ],
+      "death": [
+        "*SPLAT*",
+        "*bloooorp...*"
+      ],
+      "moving": [
+        "*boing!*",
+        "*bloing!*"
+      ],
+      "still": [
+        "*wobble*",
+        "*blub*"
+      ]
+    },
+    "golemoverhaul:terracotta_golem": {
+      "idle": [
+        "*crrk*",
+        "*hmmm*",
+        "*hmmmm*",
+        "*vmmm*"
+      ],
+      "greet": [
+        "*clonk*"
+      ],
+      "attack_start": [
+        "*STOMP STOMP*",
+        "*GRRRK*"
+      ],
+      "hurt": [
+        "*crack*",
+        "*tink tink*",
+        "*klonk*"
+      ],
+      "death": [
+        "*KSSHHH*",
+        "*crrrumble*"
+      ],
+      "moving": [
+        "*clack*",
+        "*clink*"
+      ],
+      "still": [
+        "*crumble*",
+        "*tink*"
+      ]
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "entities": {
+    "enderscape:drifter": {
+      "idle": [
+        "*wub wub*",
+        "*hummm*",
+        "*bloop*",
+        "*drip... drip*",
+        "*wooom*",
+        "*blub*"
+      ],
+      "greet": [
+        "*wub?*",
+        "*bloop bloop*"
+      ],
+      "stared": [
+        "*thrum*"
+      ],
+      "attack_start": [
+        "*WUBBB!*",
+        "*BWOOOM*"
+      ],
+      "hurt": [
+        "*SPLURT!*",
+        "*SQUELCH*",
+        "*BLORP!*"
+      ],
+      "low_health": [
+        "*wub... wub...*"
+      ],
+      "death": [
+        "*bluuub...*",
+        "*pfffsss*"
+      ]
+    },
+    "enderscape:driftlet": {
+      "idle": [
+        "*bip bip*",
+        "*wib*",
+        "*bloop*",
+        "*wub*"
+      ],
+      "greet": [
+        "*bip?*"
+      ],
+      "hurt": [
+        "*SQUEEK!*",
+        "*BLIP!*",
+        "*SQUISH!*"
+      ],
+      "death": [
+        "*blip...*",
+        "*pff*"
+      ]
+    },
+    "enderscape:rubblemite": {
+      "idle": [
+        "*click click*",
+        "*tik tik*",
+        "*skitter*",
+        "*tap tap*"
+      ],
+      "stared": [
+        "*clack*"
+      ],
+      "attack_start": [
+        "*KRRRCHT!*",
+        "*HISSS*"
+      ],
+      "attacking": [
+        "*SNAP SNAP*"
+      ],
+      "hurt": [
+        "*CRUNCH*",
+        "*RATTLE*",
+        "*KRAK!*"
+      ],
+      "death": [
+        "*crrrk...*",
+        "*crumble*"
+      ]
+    },
+    "enderscape:rustle": {
+      "idle": [
+        "*rustle rustle*",
+        "*sniff sniff*",
+        "*nom nom*",
+        "*chitter*",
+        "*squeak*"
+      ],
+      "greet": [
+        "*squeak?*",
+        "*rustle*"
+      ],
+      "stared": [
+        "*eep!*"
+      ],
+      "hurt": [
+        "*SQUEAK!*",
+        "*SKREE!*",
+        "*RUSTLE RUSTLE*"
+      ],
+      "sleeping": [
+        "*rustle...*"
+      ],
+      "death": [
+        "*squeee...*",
+        "*eep...*"
+      ]
+    }
+  }
+}

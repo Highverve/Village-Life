@@ -1,0 +1,2429 @@
+{
+  "entities": {
+    "the_deep_void:abductor": {
+      "idle": [
+        "*tap tap tap*",
+        "*click... click*",
+        "*crrrk*",
+        "*hhhh... hhhh...*",
+        "*tik tik*"
+      ],
+      "stared": [
+        "*tik.*",
+        "*creeeak*"
+      ],
+      "hurt": [
+        "*SKREE-CLICK*",
+        "*hssk!*",
+        "*HSSSSS*"
+      ],
+      "low_health": [
+        "*click... click... click*"
+      ],
+      "attack_start": [
+        "*SKRAAAH*",
+        "*SHRIEEEK*"
+      ],
+      "attacking": [
+        "*CLICK CLICK*",
+        "*hrrk! click!*"
+      ],
+      "death": [
+        "*tik... tk...*",
+        "*click...*"
+      ]
+    },
+    "the_deep_void:alpha_bone_crawler": {
+      "idle": [
+        "*chitter chitter*",
+        "*skrrrape*",
+        "*clack clack*",
+        "*chrrrrr*",
+        "*KRRK KRRK*"
+      ],
+      "stared": [
+        "*KSSSHH*"
+      ],
+      "hurt": [
+        "*SKREEEE*",
+        "*CRACK*",
+        "*CHTTTTT*"
+      ],
+      "low_health": [
+        "*skrtch... skrtch...*"
+      ],
+      "attack_start": [
+        "*SKRAAAAK*",
+        "*SNAP SNAP*"
+      ],
+      "attacking": [
+        "*THUNK*",
+        "*CRUNCH*"
+      ],
+      "death": [
+        "*krrk... krk...*",
+        "*chitt...*"
+      ]
+    },
+    "the_deep_void:amalgam": {
+      "idle": [
+        "*mmmhhhooohhh*",
+        "*squelch... crack*",
+        "*THOOM*",
+        "*mmmph... mmph*",
+        "*hhhrrr... hhhaa...*"
+      ],
+      "stared": [
+        "*shlick*",
+        "*psss pss psss*"
+      ],
+      "hurt": [
+        "*AAAAAHHHH*",
+        "*SPLRRCH*",
+        "*GRRUUH*"
+      ],
+      "low_health": [
+        "*shlorp... plop*",
+        "*nnnooo...*"
+      ],
+      "attack_start": [
+        "*RRRAAAWWWRR*",
+        "*THOOM THOOM*"
+      ],
+      "attacking": [
+        "*WHUMP*",
+        "*AAOOOOOO*"
+      ],
+      "death": [
+        "*mmm... mm... m...*",
+        "*shlumpf*"
+      ]
+    },
+    "the_deep_void:apostle_boss": {
+      "idle": [
+        "The psalm is unfinished.",
+        "Hear it? The Void is singing.",
+        "*hehehe...*",
+        "Catastrophe is a kind of prayer.",
+        "Every forge burns for the Void."
+      ],
+      "greet": [
+        "Ah. A new verse arrives.",
+        "Come, sing with me, little one."
+      ],
+      "stared": [
+        "Do you see it too? Behind me?",
+        "Your eyes are so full of fear."
+      ],
+      "hurt": [
+        "*AHAHAHAHA*",
+        "Yes! More! Make it louder!",
+        "Pain is part of the hymn."
+      ],
+      "low_health": [
+        "The psalm... must end...",
+        "No, no, not yet! Not yet!"
+      ],
+      "attack_start": [
+        "Let the unholy psalm begin!",
+        "You will be my final verse!",
+        "*HAHAHA!*"
+      ],
+      "attacking": [
+        "Dance for the Void!",
+        "Catastrophe comes for all!",
+        "*KEHEHEHEH*"
+      ],
+      "death": [
+        "The song... goes on... without me...",
+        "*haha... ha...*"
+      ]
+    },
+    "the_deep_void:beholder": {
+      "idle": [
+        "*vwoooom*",
+        "*shlk*",
+        "*hmmmmmm*",
+        "*vrrrrm*"
+      ],
+      "stared": [
+        "*...hmmm*",
+        "*shlk.*"
+      ],
+      "hurt": [
+        "*splsh*",
+        "*SKREEEEEN*",
+        "*shlick!*"
+      ],
+      "low_health": [
+        "*vmm... mm...*"
+      ],
+      "attack_start": [
+        "*VWOOOM*",
+        "*HMMMMMMM*"
+      ],
+      "attacking": [
+        "*VZZZZZT*",
+        "*VRRRMMMMM*"
+      ],
+      "death": [
+        "*vmmmm... mm*",
+        "*shlk...*"
+      ]
+    },
+    "the_deep_void:black_fly": {
+      "idle": [
+        "*bzzzzz*",
+        "*vrrrrrm*",
+        "*bz... bzz*",
+        "*BZZZZZT*",
+        "*bzzzz*"
+      ],
+      "stared": [
+        "*zzzzzzz*"
+      ],
+      "hurt": [
+        "*BZZEEE*",
+        "*eeeeeeee*"
+      ],
+      "attack_start": [
+        "*ZZZEEEEE*",
+        "*BZZBZZBZZ*"
+      ],
+      "attacking": [
+        "*bzt!*",
+        "*ZZZEEE*"
+      ],
+      "death": [
+        "*bzz... t*",
+        "*...zt*"
+      ]
+    },
+    "the_deep_void:bog_walker": {
+      "idle": [
+        "*drip... drip*",
+        "*slosh... slosh*",
+        "*mmmrrrbbblll*",
+        "*squelch*",
+        "*blub... blub*"
+      ],
+      "idle_rain": [
+        "*plip plip*"
+      ],
+      "stared": [
+        "*hhhrrrmm*"
+      ],
+      "hurt": [
+        "*GRRLLLRGH*",
+        "*SPLASH*",
+        "*splrrsh*"
+      ],
+      "low_health": [
+        "*blub... glub...*"
+      ],
+      "attack_start": [
+        "*HHUUURRRGH*",
+        "*SHLOP SHLOP*"
+      ],
+      "attacking": [
+        "*SHLUUUURP*",
+        "*SPLAT*"
+      ],
+      "death": [
+        "*glub... glub...*",
+        "*blub*"
+      ]
+    },
+    "the_deep_void:bone_crawler": {
+      "idle": [
+        "*skitter skitter*",
+        "*click clack*",
+        "*tik tik*",
+        "*shhhfff*",
+        "*chirp!*",
+        "*click click*"
+      ],
+      "stared": [
+        "*...tik*"
+      ],
+      "hurt": [
+        "*KREEEK*",
+        "*skrtt*",
+        "*chi-chi-CHIT*"
+      ],
+      "attack_start": [
+        "*HSSSSK*",
+        "*SKRRRRT*"
+      ],
+      "attacking": [
+        "*SNAP*",
+        "*chitchitchit*"
+      ],
+      "death": [
+        "*tik... tk*",
+        "*krrkkl*"
+      ]
+    },
+    "the_deep_void:centigaze": {
+      "idle": [
+        "*tikatikatika*",
+        "*clk... clk...*",
+        "*shlick shlick*",
+        "*sssssss*",
+        "*fffft fffft*"
+      ],
+      "stared": [
+        "*shlik shlik*",
+        "*hssssss*"
+      ],
+      "hurt": [
+        "*SKREEEEEE*",
+        "*SHLK!*",
+        "*WHAP WHAP*"
+      ],
+      "low_health": [
+        "*tika... tik...*"
+      ],
+      "attack_start": [
+        "*SKRAAAAAA*",
+        "*TIKATIKATIKA*"
+      ],
+      "attacking": [
+        "*SNAP SNAP*",
+        "*SKREE*"
+      ],
+      "death": [
+        "*shlk... shlk...*",
+        "*tik... tik... tk*"
+      ]
+    },
+    "the_deep_void:chained_weaver": {
+      "idle": [
+        "These chains cannot hold forever.",
+        "I still feel every thread.",
+        "*clink clank*",
+        "They bound me. They feared me.",
+        "Free me, and be woven in."
+      ],
+      "greet": [
+        "A visitor? How rare.",
+        "Come closer. I only want to see."
+      ],
+      "stared": [
+        "Yes. Look at what they did.",
+        "Pity me, or fear me. Both."
+      ],
+      "hurt": [
+        "You strike a bound thing?",
+        "*CLANK CLANK CLANK*",
+        "How brave."
+      ],
+      "low_health": [
+        "Even chained, I endure.",
+        "Not like this..."
+      ],
+      "attack_start": [
+        "The chains will not save you!",
+        "I will weave you in!"
+      ],
+      "attacking": [
+        "Feel the threads tighten!",
+        "Every soul is thread to me!"
+      ],
+      "death": [
+        "The threads... unravel...",
+        "Bound... even in death..."
+      ]
+    },
+    "the_deep_void:damned": {
+      "idle": [
+        "Why can't I close my eyes?",
+        "It watches. It always watches.",
+        "*mmrrmm mmrm*",
+        "I was someone, once.",
+        "The eyes... they won't stop."
+      ],
+      "idle_night": [
+        "Night is worse. The eyes glow."
+      ],
+      "greet": [
+        "You... you can still leave.",
+        "Don't look at me. Please."
+      ],
+      "stared": [
+        "Stop. Stop looking at me.",
+        "Do you see them too?"
+      ],
+      "hurt": [
+        "Yes... end it...",
+        "*AAAHHH-hhuhh*",
+        "It hurts to see!"
+      ],
+      "low_health": [
+        "Almost... free...",
+        "Please, don't stop now."
+      ],
+      "attack_start": [
+        "It wants your eyes too!",
+        "Let me show you what I see!",
+        "*AAAAAAAAH*"
+      ],
+      "attacking": [
+        "Look! LOOK!",
+        "You'll see it soon!"
+      ],
+      "death": [
+        "Finally... darkness...",
+        "I can close my eyes now..."
+      ]
+    },
+    "the_deep_void:death_maw": {
+      "idle": [
+        "*hhhhh... hhhhh*",
+        "*glrrk*",
+        "*...rrrmm*",
+        "*klk*"
+      ],
+      "stared": [
+        "*rrrrmmble*"
+      ],
+      "hurt": [
+        "*GRRAAALLGH*",
+        "*GNASH GNASH*",
+        "*KRRSSHH*"
+      ],
+      "low_health": [
+        "*rrrmm... mm*"
+      ],
+      "attack_start": [
+        "*CHOMP*",
+        "*GULP*"
+      ],
+      "attacking": [
+        "*CRUNCH*",
+        "*GLLLUUURRK*"
+      ],
+      "death": [
+        "*hhhh...*",
+        "*hhkkk... kkh*"
+      ]
+    },
+    "the_deep_void:death_vulture": {
+      "idle": [
+        "*flap... flap*",
+        "*kraaak*",
+        "*rrrip*",
+        "*creak creak*",
+        "*krr?*",
+        "*caw*"
+      ],
+      "stared": [
+        "*krrk?*",
+        "*clack... clack*"
+      ],
+      "hurt": [
+        "*SKRAAAW*",
+        "*fwssh*",
+        "*KRAAAAAH*"
+      ],
+      "low_health": [
+        "*flap... fl-flap*"
+      ],
+      "attack_start": [
+        "*KREEEEEE*",
+        "*WHOOSH*"
+      ],
+      "attacking": [
+        "*SKRITCH*",
+        "*PECK PECK*"
+      ],
+      "death": [
+        "*FWUMP*",
+        "*caw... aw...*"
+      ]
+    },
+    "the_deep_void:devourer": {
+      "idle": [
+        "*glglglgl*",
+        "*drip drip*",
+        "*chomp chomp*",
+        "*sniff sniff*",
+        "*shllrrp*"
+      ],
+      "stared": [
+        "*hhhh... drip*"
+      ],
+      "hurt": [
+        "*GRRGLLLAAH*",
+        "*PTOOH*",
+        "*HRRK-GHHH*"
+      ],
+      "low_health": [
+        "*hurk... hrrk*"
+      ],
+      "attack_start": [
+        "*KRRRAK*",
+        "*GRRGLGLGL*"
+      ],
+      "attacking": [
+        "*CHOMP RIP GULP*",
+        "*GLUK GLUK*"
+      ],
+      "death": [
+        "*hhh...*",
+        "*glrk...*"
+      ]
+    },
+    "the_deep_void:everhunger": {
+      "idle": [
+        "*grrrumble*",
+        "*sniff sniff*",
+        "*gnaw gnaw*",
+        "*hooooooh*",
+        "*hungry...*"
+      ],
+      "stared": [
+        "*RRRRAAH*",
+        "*sniff...*"
+      ],
+      "hurt": [
+        "*AAAOOOWWL*",
+        "*CHOMP*",
+        "*GRRRRRR*"
+      ],
+      "low_health": [
+        "*hhhuungrryyy*"
+      ],
+      "attack_start": [
+        "*SKREEEEEE*",
+        "*RRRAAAAGH*"
+      ],
+      "attacking": [
+        "*SNAP RIP*",
+        "*hungry... hungry... hungry...*"
+      ],
+      "death": [
+        "*hhhh...*",
+        "*hhuh... hhh*"
+      ]
+    },
+    "the_deep_void:executioner": {
+      "idle": [
+        "The block awaits its guest.",
+        "Judgment is a tidy business.",
+        "*skrrrrrrch*",
+        "Heretics, all of them.",
+        "One swing. Always one swing."
+      ],
+      "greet": [
+        "Have you been sentenced yet?",
+        "Step closer. Let me measure you."
+      ],
+      "stared": [
+        "You have a fine neck, {player}.",
+        "I do not need to see faces."
+      ],
+      "hurt": [
+        "Resisting only prolongs it.",
+        "Hm. Spirited.",
+        "That will be added to the charges."
+      ],
+      "low_health": [
+        "The block... thirsts...",
+        "This is not how it's done..."
+      ],
+      "attack_start": [
+        "The sentence is death.",
+        "Kneel, heretic!",
+        "Your execution begins now."
+      ],
+      "attacking": [
+        "Hold still.",
+        "Hold STILL!",
+        "Clean cuts are a kindness."
+      ],
+      "death": [
+        "Who... sentenced... me?",
+        "*CLANG*"
+      ]
+    },
+    "the_deep_void:eye_of_the_watcher": {
+      "idle": [
+        "*mmmmmm*",
+        "*lOoK...*",
+        "*shlk*",
+        "*thrum... thrum*"
+      ],
+      "stared": [
+        "*LoOK aT ME*",
+        "*mmmhhh...*"
+      ],
+      "hurt": [
+        "*SPLRT*",
+        "*SKREEEeeeee*",
+        "*shlk shlk*"
+      ],
+      "attack_start": [
+        "*SHLLLRK*",
+        "*sEe mE*"
+      ],
+      "attacking": [
+        "*SSSSSSZZZ*",
+        "*pssspsspsss*"
+      ],
+      "death": [
+        "*shlk.*",
+        "*pss... ss...*"
+      ]
+    },
+    "the_deep_void:eyekin": {
+      "idle": [
+        "*blink*",
+        "*hop hop*",
+        "*coo*",
+        "*hmm?*",
+        "*eep!*",
+        "*blink blink*"
+      ],
+      "greet": [
+        "*coo?*",
+        "*pat pat pat*"
+      ],
+      "stared": [
+        "*blink. blink.*",
+        "*...blink*"
+      ],
+      "hurt": [
+        "*SQUEEE*",
+        "*sniff*",
+        "*eep eep eep*"
+      ],
+      "low_health": [
+        "*hnnn...*"
+      ],
+      "water": [
+        "*pff pff*"
+      ],
+      "death": [
+        "*coo...*",
+        "*gurgle...*"
+      ]
+    },
+    "the_deep_void:false_hydra": {
+      "idle": [
+        "*la la laaa*",
+        "*mmm hmm mmm*",
+        "*huh?*",
+        "*laaa... laaa...*",
+        "*lalala...*"
+      ],
+      "stared": [
+        "*la la la~*",
+        "*hehehe*"
+      ],
+      "hurt": [
+        "*SKREEEEEEE*",
+        "*laa-AAAAAH*",
+        "*HSSS HSSS*"
+      ],
+      "low_health": [
+        "*la... la-la... l-*",
+        "*hssss...*"
+      ],
+      "attack_start": [
+        "*la-*",
+        "*hhhaaaa*",
+        "*sssshhhhh*"
+      ],
+      "attacking": [
+        "*SHHK*",
+        "*la la LAAA*",
+        "*HEHEHEHE*"
+      ],
+      "death": [
+        "*laaa-*",
+        "*...huh?*"
+      ]
+    },
+    "the_deep_void:flail_executioner": {
+      "idle": [
+        "*whum... whum...*",
+        "The chain sings before it bites.",
+        "Sinners scatter. I follow.",
+        "*clink*"
+      ],
+      "greet": [
+        "Stand still. It's easier."
+      ],
+      "stared": [
+        "Admiring the flail? Closer."
+      ],
+      "hurt": [
+        "Bold.",
+        "*hrrnh*",
+        "You'll pay for that."
+      ],
+      "low_health": [
+        "The chain... grows heavy..."
+      ],
+      "attack_start": [
+        "Let the chain decide!",
+        "Your sentence is carried out!",
+        "*WHUM WHUM WHUM*"
+      ],
+      "attacking": [
+        "Run! The chain is longer!",
+        "*KRASH*"
+      ],
+      "death": [
+        "*CLANG... rattle*",
+        "Judgment... falls... on me..."
+      ]
+    },
+    "the_deep_void:flesh_cube": {
+      "idle": [
+        "*squish squish*",
+        "*blorble*",
+        "*schlap*",
+        "*shlorrrp*"
+      ],
+      "stared": [
+        "*blup*"
+      ],
+      "hurt": [
+        "*SHLRK... shlrk*",
+        "*MMMRRRRK*",
+        "*SQUELCH*"
+      ],
+      "attack_start": [
+        "*SHLUUURP*",
+        "*BLORP*"
+      ],
+      "attacking": [
+        "*SPLAT*",
+        "*GLRRMMPH*"
+      ],
+      "death": [
+        "*SPLORCH*",
+        "*SPLAT... plop*"
+      ]
+    },
+    "the_deep_void:flesh_lamprey": {
+      "idle": [
+        "*shlp... shlp*",
+        "*sqlsh*",
+        "*krrrrrr*",
+        "*sssllrrp*"
+      ],
+      "stared": [
+        "*shllp?*"
+      ],
+      "hurt": [
+        "*SKREEEE*",
+        "*SHLAP SHLAP*",
+        "*HSSSHLLK*"
+      ],
+      "attack_start": [
+        "*SHLLRRRK*",
+        "*SQUELCH*"
+      ],
+      "attacking": [
+        "*SLURRRP*",
+        "*GRRRIND*"
+      ],
+      "death": [
+        "*shlp...*",
+        "*...plp*"
+      ]
+    },
+    "the_deep_void:flesh_worm": {
+      "idle": [
+        "*shlrrrrr*",
+        "*aaaaahhh*",
+        "*rrrrrmmmm*",
+        "*shlp*"
+      ],
+      "stared": [
+        "*hssss?*"
+      ],
+      "hurt": [
+        "*AAAAAAAAAH*",
+        "*SPLRRCH*",
+        "*shlrrk!*"
+      ],
+      "low_health": [
+        "*shlr... shlr...*"
+      ],
+      "attack_start": [
+        "*KRSSSH AAAAH*",
+        "*SKREEEEEE*"
+      ],
+      "attacking": [
+        "*CHOMP*",
+        "*SHLRRK*"
+      ],
+      "death": [
+        "*AAAH-*",
+        "*shlp...*"
+      ]
+    },
+    "the_deep_void:fool_eater": {
+      "idle": [
+        "*hehehe*",
+        "*hmmmmm*",
+        "*creeeak*",
+        "*gurrgle*",
+        "*shlrp*"
+      ],
+      "stared": [
+        "*heh heh*",
+        "*ooohhh*"
+      ],
+      "hurt": [
+        "*GRRRR*",
+        "*GRRRGLGL*",
+        "*hmph*"
+      ],
+      "low_health": [
+        "*heh... h...*"
+      ],
+      "attack_start": [
+        "*HEHEHEHE*",
+        "*KRRAAAK*"
+      ],
+      "attacking": [
+        "*CHOMP CHOMP*",
+        "*glrk-hahaha*"
+      ],
+      "death": [
+        "*heh...*",
+        "*hhhaaaaahh*"
+      ]
+    },
+    "the_deep_void:forsaken": {
+      "idle": [
+        "No one comes for us here.",
+        "The barrens forgot our names.",
+        "*mmmmmm...*",
+        "We were left behind.",
+        "*hhhh...*"
+      ],
+      "greet": [
+        "Have you been forsaken too?",
+        "Turn back while you remember."
+      ],
+      "stared": [
+        "You look at me like I'm alive."
+      ],
+      "hurt": [
+        "Pain is all we have left.",
+        "*aaaoohhh*",
+        "Even you abandon us."
+      ],
+      "low_health": [
+        "Let me rest... please..."
+      ],
+      "attack_start": [
+        "You will stay with us!",
+        "Join the forsaken!"
+      ],
+      "attacking": [
+        "Why should you leave?",
+        "Stay! STAY!"
+      ],
+      "death": [
+        "Remembered... at last...",
+        "*fssssshh*"
+      ]
+    },
+    "the_deep_void:gaoler": {
+      "idle": [
+        "Every cage has a tenant.",
+        "*jingle jangle*",
+        "The heretics sing. I listen.",
+        "No one leaves the Gaol.",
+        "*creeeak... creak*"
+      ],
+      "greet": [
+        "A new prisoner. How kind.",
+        "Looking for a cell, {player}?"
+      ],
+      "stared": [
+        "I've a cage that fits you.",
+        "Your eyes say guilty."
+      ],
+      "hurt": [
+        "You'll rot for that.",
+        "*RAAAAAGH*",
+        "Insolent prisoner!"
+      ],
+      "low_health": [
+        "The keys... I must not lose...",
+        "No escape... for anyone..."
+      ],
+      "attack_start": [
+        "Back to your cell!",
+        "The Gaol takes you now!",
+        "Lock them up!"
+      ],
+      "attacking": [
+        "Struggle all you like!",
+        "Every heretic breaks eventually!"
+      ],
+      "death": [
+        "The cages... open...",
+        "*jangle... clink*"
+      ]
+    },
+    "the_deep_void:ghost": {
+      "idle": [
+        "Is anyone there?",
+        "*whoooo...*",
+        "I've forgotten my way home.",
+        "*ooooooo*",
+        "So cold... always so cold..."
+      ],
+      "idle_night": [
+        "The night feels like home now."
+      ],
+      "greet": [
+        "You can see me?",
+        "You're warm. I remember warm."
+      ],
+      "stared": [
+        "Please, don't look through me.",
+        "Was I like you, once?"
+      ],
+      "hurt": [
+        "*KSHHREEEEE*",
+        "Why would you hurt me?",
+        "*WOOOOOOH*"
+      ],
+      "low_health": [
+        "I'm fading... again..."
+      ],
+      "attack_start": [
+        "Then stay here with me!",
+        "*KRRRSSHH*"
+      ],
+      "attacking": [
+        "Feel how cold it is!",
+        "*OOOOAAAAH*"
+      ],
+      "death": [
+        "Thank you... I can go now.",
+        "*hhhhhh...*"
+      ]
+    },
+    "the_deep_void:ghostly_nightmare": {
+      "idle": [
+        "*psss... psss...*",
+        "*hhhhh*",
+        "*psst...*",
+        "*klk klk*",
+        "*hehehe...*"
+      ],
+      "idle_night": [
+        "*hhhhhhhhh*"
+      ],
+      "stared": [
+        "*ehehehe*",
+        "*nO wAkInG*"
+      ],
+      "hurt": [
+        "*AAAAAIIIEEEE*",
+        "*fzzt*",
+        "*PSSSSHHHH*"
+      ],
+      "low_health": [
+        "*fwsssh...*"
+      ],
+      "attack_start": [
+        "*PSSS-AAAAAAH*",
+        "*HHHAAAAAA*"
+      ],
+      "attacking": [
+        "*AHAHAHAHA*",
+        "*hehehe... hehe*"
+      ],
+      "death": [
+        "*hhh... hm?*",
+        "*psss... s...*"
+      ]
+    },
+    "the_deep_void:goo_spitter": {
+      "idle": [
+        "*glrrb*",
+        "*drip... drip*",
+        "*blub blub*",
+        "*hkkk-ptoo*",
+        "*blorp*"
+      ],
+      "stared": [
+        "*glrrrrk*"
+      ],
+      "hurt": [
+        "*SPLRRRT*",
+        "*GLRK-HK*",
+        "*splsh*"
+      ],
+      "attack_start": [
+        "*HHHHRRRRK*",
+        "*GLRRRB*"
+      ],
+      "attacking": [
+        "*PTOO!*",
+        "*SPLAT*"
+      ],
+      "death": [
+        "*pffffssss*",
+        "*drip...*"
+      ]
+    },
+    "the_deep_void:gore_expectorator": {
+      "idle": [
+        "*hurk... hurk*",
+        "*kaff kaff*",
+        "*hrrrrmmm*",
+        "*ptuh*"
+      ],
+      "stared": [
+        "*glrrk*"
+      ],
+      "hurt": [
+        "*BLEEEGH*",
+        "*GRRGLAAH*",
+        "*HAK HAK*"
+      ],
+      "low_health": [
+        "*hhk... hhk...*"
+      ],
+      "attack_start": [
+        "*hhhRRRRK*",
+        "*HUUURRRK*"
+      ],
+      "attacking": [
+        "*BLAAARGH*",
+        "*HACK PTOO*"
+      ],
+      "death": [
+        "*glk... glk...*",
+        "*HUURK...*"
+      ]
+    },
+    "the_deep_void:gore_lurker": {
+      "idle": [
+        "*shlp*",
+        "*ba-dum... ba-dum*",
+        "*hhhh... hhhh*",
+        "*drip*"
+      ],
+      "stared": [
+        "*tk.*"
+      ],
+      "hurt": [
+        "*SKREEE*",
+        "*hssk-tk*",
+        "*SPLSH SPLSH*"
+      ],
+      "attack_start": [
+        "*SHLRRRK*",
+        "*SKRAAAA*"
+      ],
+      "attacking": [
+        "*SHK*",
+        "*click click*"
+      ],
+      "death": [
+        "*shlrrp*",
+        "*tk...*"
+      ]
+    },
+    "the_deep_void:gravekeeper": {
+      "idle": [
+        "*ohhh...*",
+        "So many to bury. So few spades.",
+        "Rest now. Rest.",
+        "*tap tap*",
+        "The dead are quieter than you."
+      ],
+      "idle_night": [
+        "Night is when they stir."
+      ],
+      "greet": [
+        "Come to mourn, or to dig?",
+        "Mind the fresh graves, traveler."
+      ],
+      "stared": [
+        "I've measured you already.",
+        "Don't stare. It's rude to the dead."
+      ],
+      "hurt": [
+        "Disturbing a gravekeeper?",
+        "*uuhhhgh*",
+        "Ungrateful soul."
+      ],
+      "low_health": [
+        "Dig... me... a hole..."
+      ],
+      "attack_start": [
+        "Then I'll dig one more!",
+        "To the earth with you!"
+      ],
+      "attacking": [
+        "Six feet, no more, no less.",
+        "*WHUNK*"
+      ],
+      "death": [
+        "Bury me... gently...",
+        "*hhhh... thump*"
+      ]
+    },
+    "the_deep_void:harbinger_of_cataclysm": {
+      "idle": [
+        "Calamity walks behind me.",
+        "The end is not coming. It's here.",
+        "I herald what you fear.",
+        "The sky remembers its fall.",
+        "*rrrrrumble*"
+      ],
+      "greet": [
+        "So, the last witness arrives.",
+        "Kneel, and watch the end."
+      ],
+      "stared": [
+        "Look closer. See the ending.",
+        "Your eyes will burn soon."
+      ],
+      "hurt": [
+        "You only hasten the end!",
+        "Futile.",
+        "Each blow feeds the calamity!"
+      ],
+      "low_health": [
+        "Calamity... cannot die...",
+        "Even I am only a herald..."
+      ],
+      "attack_start": [
+        "Witness the cataclysm!",
+        "The calamity begins with you!",
+        "Let the world crack open!"
+      ],
+      "attacking": [
+        "Burn with the old world!",
+        "Nothing remains after me!",
+        "Fall, as all things fall!"
+      ],
+      "death": [
+        "Another... will herald it...",
+        "The end... is only delayed..."
+      ]
+    },
+    "the_deep_void:hive_brain": {
+      "idle": [
+        "*thrum... thrum*",
+        "*tzk tzk*",
+        "*hmmmmmm*",
+        "*mmrrrmmrmm*"
+      ],
+      "stared": [
+        "*mmmMMMM*",
+        "*vmmmmm*"
+      ],
+      "hurt": [
+        "*SKREEEEEE*",
+        "*SPLRRSH*",
+        "*EEEEEEEEE*"
+      ],
+      "low_health": [
+        "*thrum... thr...*",
+        "*hmhmhmhm*"
+      ],
+      "attack_start": [
+        "*VRRRRMMM*",
+        "*HMMMMMMMM*"
+      ],
+      "attacking": [
+        "*SHLK SHLK*",
+        "*SKREEE*"
+      ],
+      "death": [
+        "*thr...*",
+        "*mmm...*"
+      ]
+    },
+    "the_deep_void:hive_watcher": {
+      "idle": [
+        "*blink blink blink*",
+        "*shlk shlk*",
+        "*mmmmm*",
+        "*vmmmm*"
+      ],
+      "stared": [
+        "*SHLK*",
+        "*blink.*"
+      ],
+      "hurt": [
+        "*SPLT SPLT*",
+        "*SKREEEEE*",
+        "*blinkblinkblink*"
+      ],
+      "low_health": [
+        "*blink... blink*",
+        "*hm?*"
+      ],
+      "attack_start": [
+        "*SHLLLLK*",
+        "*VMMMMMM*"
+      ],
+      "attacking": [
+        "*ZZZZRRT*",
+        "*HMMMMM*"
+      ],
+      "death": [
+        "*blink...*",
+        "*shlk.*"
+      ]
+    },
+    "the_deep_void:hollowed": {
+      "idle": [
+        "*hhhooooh*",
+        "*hhh*",
+        "*ooo... ooo...*",
+        "*creak*",
+        "*hoo? hoo...*"
+      ],
+      "stared": [
+        "*...hhh*"
+      ],
+      "hurt": [
+        "*AAAAAAAAH*",
+        "*EEEOOOAAH*",
+        "*KRAK*"
+      ],
+      "attack_start": [
+        "*AAAAOOOOOO*",
+        "*HHHRRAAA*"
+      ],
+      "attacking": [
+        "*SCRITCH*",
+        "*AAAH! AAAH!*"
+      ],
+      "death": [
+        "*krrrsh*",
+        "*ooo...*"
+      ]
+    },
+    "the_deep_void:licker": {
+      "idle": [
+        "*sllllp*",
+        "*slurp*",
+        "*shlllk*",
+        "*click... click*",
+        "*slrrp*"
+      ],
+      "stared": [
+        "*sllllurrrp*"
+      ],
+      "hurt": [
+        "*SKREEEE*",
+        "*SHLURP*",
+        "*HSSSSSSS*"
+      ],
+      "attack_start": [
+        "*THWIP*",
+        "*SKRAAAA*"
+      ],
+      "attacking": [
+        "*THWAK*",
+        "*SLURRRP*"
+      ],
+      "death": [
+        "*shlp...*",
+        "*rrrkkk...*"
+      ]
+    },
+    "the_deep_void:lurker": {
+      "idle": [
+        "*...hhh*",
+        "*hss*",
+        "*hhh... hhh...*",
+        "*tk*"
+      ],
+      "stared": [
+        "*tk.*",
+        "*hhh?*"
+      ],
+      "hurt": [
+        "*HSSSSS*",
+        "*YELP*",
+        "*sssss...*"
+      ],
+      "attack_start": [
+        "*HRAAAAA*",
+        "*HHHAAH!*"
+      ],
+      "attacking": [
+        "*SHK*",
+        "*hsss... hsss*"
+      ],
+      "death": [
+        "*hhhh...*",
+        "*sss...*"
+      ]
+    },
+    "the_deep_void:mad_cultist": {
+      "idle": [
+        "The Void calls. Can't you hear?",
+        "*hehe... hhuhuh*",
+        "I gave it my eyes. It gave me sight!",
+        "The rites! The rites!",
+        "Hush. It's listening."
+      ],
+      "greet": [
+        "A new initiate? Wonderful!",
+        "Do you accept the Void, {player}?"
+      ],
+      "stared": [
+        "You see it too, don't you?",
+        "Stop! Your eyes are too clean!"
+      ],
+      "hurt": [
+        "Pain is devotion!",
+        "*hhnnhahaha*",
+        "More! The Void drinks!"
+      ],
+      "low_health": [
+        "I'm coming home, master!",
+        "Take me... take me now..."
+      ],
+      "attack_start": [
+        "A sacrifice! A sacrifice!",
+        "The Void demands you!",
+        "For the old god!"
+      ],
+      "attacking": [
+        "Bleed for it! Bleed!",
+        "*AHAHAHAHA*",
+        "Join us in the dark!"
+      ],
+      "death": [
+        "I see... everything...",
+        "The Void... embraces..."
+      ]
+    },
+    "the_deep_void:maggot": {
+      "idle": [
+        "*wrgl wrgl*",
+        "*shlk*",
+        "*squelch*",
+        "*sqk sqk*",
+        "*squish*"
+      ],
+      "stared": [
+        "*sqk*"
+      ],
+      "hurt": [
+        "*SQUEEE*",
+        "*pop*",
+        "*sqsqsq*"
+      ],
+      "attack_start": [
+        "*sqrrrm*"
+      ],
+      "attacking": [
+        "*nom nom nom*"
+      ],
+      "death": [
+        "*...sqk*",
+        "*fssss*"
+      ]
+    },
+    "the_deep_void:maniac": {
+      "idle": [
+        "Hehehe... ha... HA!",
+        "Where did they all go? Hehe.",
+        "*skreeeee*",
+        "Quiet. QUIET. Shh.",
+        "I counted them. Then I lost count."
+      ],
+      "greet": [
+        "A friend! Stay a while!",
+        "Ooh. You look soft."
+      ],
+      "stared": [
+        "Your face. I like your face.",
+        "Keep looking. Keep looking!"
+      ],
+      "hurt": [
+        "Haha! That tickles!",
+        "Ow! Ow! Again!",
+        "*AHAHAHAAA*"
+      ],
+      "low_health": [
+        "Not fun... not fun anymore...",
+        "Hehe... heh... oh."
+      ],
+      "attack_start": [
+        "Playtime! PLAYTIME!",
+        "Come here, come here!",
+        "*WHEEEEE*"
+      ],
+      "attacking": [
+        "Run faster! Faster!",
+        "Hold still for me!",
+        "Hahahaha!"
+      ],
+      "death": [
+        "Hehe... it's dark...",
+        "That was... fun..."
+      ]
+    },
+    "the_deep_void:masked_hunter": {
+      "idle": [
+        "*hhhh... hhhh*",
+        "*hm?*",
+        "*sniff sniff*",
+        "*shff*",
+        "*sniff...*"
+      ],
+      "stared": [
+        "*hhhh.*",
+        "*SNIFF*"
+      ],
+      "hurt": [
+        "*GRRMMPH*",
+        "*KRAK*",
+        "*GRRRRR*"
+      ],
+      "low_health": [
+        "*HHH... HHH...*"
+      ],
+      "attack_start": [
+        "*AAAAAARRGH*",
+        "*SHHHING*"
+      ],
+      "attacking": [
+        "*SHK*",
+        "*hhhh... hhh*"
+      ],
+      "death": [
+        "*klak*",
+        "*hhhhaaa...*"
+      ]
+    },
+    "the_deep_void:mimic": {
+      "idle": [
+        "*creak*",
+        "*tk*",
+        "*hmm*",
+        "*shff*"
+      ],
+      "stared": [
+        "*...*",
+        "*hmm?*"
+      ],
+      "hurt": [
+        "*KRRSHK*",
+        "*HeLp mE*",
+        "*SNAP SNAP*"
+      ],
+      "attack_start": [
+        "*KRRRAAACK*",
+        "*HHRRRAAAA*"
+      ],
+      "attacking": [
+        "*CHOMP*",
+        "*hElLo?*"
+      ],
+      "death": [
+        "*shlrrk*",
+        "*fsssss*"
+      ]
+    },
+    "the_deep_void:misanthropic_hivemind": {
+      "idle": [
+        "*hhhaaa... hhhaaa*",
+        "*END MY SUFFERING*",
+        "*mmmrrgh*",
+        "*hate... hate...*",
+        "*creeeak*"
+      ],
+      "stared": [
+        "*tsss*",
+        "*hAaAtE*"
+      ],
+      "hurt": [
+        "*AAAAHHHHH*",
+        "*KRRRSHH*",
+        "*HAAATE*"
+      ],
+      "low_health": [
+        "*pleeeease...*",
+        "*shlrrp...*"
+      ],
+      "attack_start": [
+        "*HHHHHHHNNN*",
+        "*RRRRAAAAAAGH*",
+        "*HHHAAAAAA*"
+      ],
+      "attacking": [
+        "*SHHHHLLLLUUUUP*",
+        "*SHLAK SHLAK*",
+        "*SKREEEEE*"
+      ],
+      "death": [
+        "*hhh... ahh*",
+        "*mmm... m...*"
+      ]
+    },
+    "the_deep_void:mother_bone_crawler": {
+      "idle": [
+        "*click click click*",
+        "*thrum... thrum*",
+        "*chiiiirrr*",
+        "*skitter skitter*",
+        "*chk chk chk*"
+      ],
+      "stared": [
+        "*HSSSSSS*"
+      ],
+      "hurt": [
+        "*SKREEEEE*",
+        "*splrrch*",
+        "*chchchch*"
+      ],
+      "low_health": [
+        "*skree... skree...*"
+      ],
+      "attack_start": [
+        "*SKRAAAAAA*",
+        "*HSSSKK*"
+      ],
+      "attacking": [
+        "*CRUNCH*",
+        "*CHITTERCHITTER*"
+      ],
+      "death": [
+        "*tktktktk*",
+        "*skreee...*"
+      ]
+    },
+    "the_deep_void:mourner": {
+      "idle": [
+        "*hhh... hhh...*",
+        "They're gone. All of them.",
+        "*sniff... sob*",
+        "I keep their names. Someone must.",
+        "*mmhh...*"
+      ],
+      "idle_rain": [
+        "Even the sky weeps with me."
+      ],
+      "greet": [
+        "Have you lost someone too?",
+        "Sit with me. Just a while."
+      ],
+      "stared": [
+        "Don't pity me. Remember them."
+      ],
+      "hurt": [
+        "Grief is heavier than this.",
+        "*hhk-sob*",
+        "Why... why?"
+      ],
+      "low_health": [
+        "I'll see them soon."
+      ],
+      "attack_start": [
+        "You'll mourn as I do!",
+        "Then join my dead!"
+      ],
+      "attacking": [
+        "*AAAOOOHH*",
+        "Feel what I feel!"
+      ],
+      "death": [
+        "I'm coming... wait for me...",
+        "*haaahhh...*"
+      ]
+    },
+    "the_deep_void:overseer": {
+      "idle": [
+        "*vmmmmmm*",
+        "*creeeak*",
+        "*shlk*",
+        "*hmmmmm*"
+      ],
+      "stared": [
+        "*hm.*",
+        "*vmmm*"
+      ],
+      "hurt": [
+        "*SHLLLK*",
+        "*EEEEEEEENG*",
+        "*drip drip*"
+      ],
+      "attack_start": [
+        "*FWOOM*",
+        "*HMMMMM!*"
+      ],
+      "attacking": [
+        "*ZZZZRRRRT*",
+        "*VMMMMMMM*"
+      ],
+      "death": [
+        "*vmmm... m*",
+        "*shlk...*"
+      ]
+    },
+    "the_deep_void:penitent": {
+      "idle": [
+        "Forgive me. Forgive me.",
+        "*crack... crack*",
+        "My sins are many. My time short.",
+        "*mmrm mmrm mmrm*",
+        "Pain cleanses. Pain cleanses."
+      ],
+      "greet": [
+        "Have you come to judge me?",
+        "Pray with me, stranger."
+      ],
+      "stared": [
+        "Look away. I am unworthy."
+      ],
+      "hurt": [
+        "Yes. I deserve this.",
+        "*hhhaah!*",
+        "More penance..."
+      ],
+      "low_health": [
+        "Am I forgiven yet?"
+      ],
+      "attack_start": [
+        "Then you are my penance!",
+        "I'll cleanse you too!"
+      ],
+      "attacking": [
+        "Confess! Confess!",
+        "Repent through pain!"
+      ],
+      "death": [
+        "Absolved... at last...",
+        "Forgive... me..."
+      ]
+    },
+    "the_deep_void:preserver": {
+      "idle": [
+        "*hmm hmm hmmm*",
+        "Nothing should be wasted.",
+        "Every piece kept. Every piece.",
+        "*clink clink*",
+        "Fresh is fleeting. Preserved is forever."
+      ],
+      "greet": [
+        "Ah, you'd keep nicely.",
+        "Such fine specimens these days."
+      ],
+      "stared": [
+        "Hold that pose. Perfect."
+      ],
+      "hurt": [
+        "Careful! You'll bruise!",
+        "*tsssss*",
+        "Damaged goods..."
+      ],
+      "low_health": [
+        "Preserve me... someone..."
+      ],
+      "attack_start": [
+        "Into the jar with you!",
+        "You'll keep forever!"
+      ],
+      "attacking": [
+        "Hold still, specimen!",
+        "Don't spoil yourself!"
+      ],
+      "death": [
+        "Wasted... such a waste...",
+        "*CRASH TINKLE*"
+      ]
+    },
+    "the_deep_void:primordial_bone_crawler": {
+      "idle": [
+        "*chirrrrrr*",
+        "*vrrrrrrr*",
+        "*grrrrind*",
+        "*rrrrumble*",
+        "*krrrrk... krrk*"
+      ],
+      "stared": [
+        "*chhhrrr*"
+      ],
+      "hurt": [
+        "*CHHHIIIRRRR*",
+        "*KRAAACK*",
+        "*THOOM THOOM*"
+      ],
+      "low_health": [
+        "*vrr... vrrt...*",
+        "*skree... skree*"
+      ],
+      "attack_start": [
+        "*SKRAAAAAAAAH*",
+        "*VRRRRRRRRR*",
+        "*CHIRR CHIRR*"
+      ],
+      "attacking": [
+        "*PTSSSSS*",
+        "*KA-THOOM*",
+        "*SKITTERSKITTER*"
+      ],
+      "death": [
+        "*KRRSSHH*",
+        "*skreee...*"
+      ]
+    },
+    "the_deep_void:prison_guard": {
+      "idle": [
+        "Banished, like the rest.",
+        "*thud... thud...*",
+        "Nobody visits the pit.",
+        "Still on duty. Always on duty.",
+        "*rattle rattle*"
+      ],
+      "greet": [
+        "Halt. Who let you in?",
+        "Visitors aren't allowed."
+      ],
+      "stared": [
+        "Eyes forward, prisoner."
+      ],
+      "hurt": [
+        "Assaulting a guard?",
+        "*hup!*",
+        "You'll regret that."
+      ],
+      "low_health": [
+        "Reinforcements... anyone..."
+      ],
+      "attack_start": [
+        "Escape attempt! Stop!",
+        "Back in your cell!"
+      ],
+      "attacking": [
+        "Yield, prisoner!",
+        "*hah! hup!*"
+      ],
+      "death": [
+        "Relieved... of duty...",
+        "*clink*"
+      ]
+    },
+    "the_deep_void:prisoner": {
+      "idle": [
+        "How long has it been?",
+        "*scritch scritch*",
+        "I didn't do it. I didn't.",
+        "*clink... clink*",
+        "Is it day? It's always dark here."
+      ],
+      "greet": [
+        "Are you here to free me?",
+        "Please... a little food?"
+      ],
+      "stared": [
+        "What? What are you looking at?"
+      ],
+      "hurt": [
+        "Stop! I've done nothing!",
+        "*nnngh...*",
+        "Not you too!"
+      ],
+      "low_health": [
+        "I won't die in here..."
+      ],
+      "attack_start": [
+        "I'm getting out of here!",
+        "You won't lock me up again!"
+      ],
+      "attacking": [
+        "Freedom or death!",
+        "Get away from me!"
+      ],
+      "death": [
+        "Free... at last...",
+        "Never saw... the sky again..."
+      ]
+    },
+    "the_deep_void:roamer": {
+      "idle": [
+        "*shff... shff*",
+        "*oooooohhh*",
+        "*hmmm...*",
+        "*scrrf scrrf*",
+        "*hhhuhh?*"
+      ],
+      "stared": [
+        "*hhh?*"
+      ],
+      "hurt": [
+        "*UUUGHH*",
+        "*AAAOOH*",
+        "*hhrrk*"
+      ],
+      "attack_start": [
+        "*UUUURRRGH*",
+        "*HHAAAAA*"
+      ],
+      "attacking": [
+        "*SKRTCH*",
+        "*OOOOOHHH*"
+      ],
+      "death": [
+        "*uuhhh...*",
+        "*thump*"
+      ]
+    },
+    "the_deep_void:rooted": {
+      "idle": [
+        "*crrrk... crrk*",
+        "*creeeeak*",
+        "*krrrrr*",
+        "*sssshhhff*",
+        "*shhhhhh*"
+      ],
+      "stared": [
+        "*kriiik*"
+      ],
+      "hurt": [
+        "*KRRRRAAAACK*",
+        "*SSSPLT*",
+        "*CREEEAK*"
+      ],
+      "low_health": [
+        "*crack... crack*"
+      ],
+      "attack_start": [
+        "*RRRRIIIIIP*",
+        "*SHNK SHNK*"
+      ],
+      "attacking": [
+        "*WHAP WHAP*",
+        "*KRRRK*"
+      ],
+      "burning": [
+        "*KREEEE crackle*"
+      ],
+      "death": [
+        "*crrrk... k...*",
+        "*creeeak...*"
+      ]
+    },
+    "the_deep_void:rotten_corpse": {
+      "idle": [
+        "*krk*",
+        "*bzzzz*",
+        "*hhhhrrrkk*",
+        "*shlrp*",
+        "*blrrp*"
+      ],
+      "stared": [
+        "*...hrk*"
+      ],
+      "hurt": [
+        "*GLRRRK*",
+        "*SPLRCH*",
+        "*HHRRRGHH*"
+      ],
+      "attack_start": [
+        "*KRRRK... CRACK*",
+        "*UUUURRRGH*"
+      ],
+      "attacking": [
+        "*SKRITCH*",
+        "*CHOMP*"
+      ],
+      "burning": [
+        "*SSSSSSIZZLE*"
+      ],
+      "death": [
+        "*hhhhh...*",
+        "*shlumpf*"
+      ]
+    },
+    "the_deep_void:rotten_cult_member": {
+      "idle": [
+        "Our flesh rots. Our faith doesn't.",
+        "*mmm-mmm-mmm*",
+        "The cult endures in us.",
+        "*plop*",
+        "Praise the rot. Praise the Void."
+      ],
+      "greet": [
+        "You wear the flesh too well.",
+        "Join us. Rot is freedom."
+      ],
+      "stared": [
+        "See what devotion costs?"
+      ],
+      "hurt": [
+        "My flesh is an offering!",
+        "*glrrm-mmm*",
+        "Unbeliever!"
+      ],
+      "low_health": [
+        "The rot... takes me home..."
+      ],
+      "attack_start": [
+        "Heretic! Rot with us!",
+        "For the cult!"
+      ],
+      "attacking": [
+        "Your flesh will spoil too!",
+        "*OOOHM*"
+      ],
+      "death": [
+        "Return me... to the soil...",
+        "*splrrsh*"
+      ]
+    },
+    "the_deep_void:sage_of_wrath": {
+      "idle": [
+        "Wrath is wisdom, unrestrained.",
+        "I have read the end of things.",
+        "Anger is the oldest truth.",
+        "*rrrrrmmmm*",
+        "Mortals know so little rage."
+      ],
+      "greet": [
+        "You seek wisdom? Feel wrath.",
+        "Kneel, student."
+      ],
+      "stared": [
+        "Your gaze is insolent.",
+        "I see your anger. Let it out."
+      ],
+      "hurt": [
+        "You only fuel my wrath!",
+        "Foolish!",
+        "Is that your fury? Pathetic."
+      ],
+      "low_health": [
+        "My wrath... is not spent!",
+        "Even sages... fall..."
+      ],
+      "attack_start": [
+        "Then learn the lesson of wrath!",
+        "Burn in my fury!",
+        "Feel true anger!"
+      ],
+      "attacking": [
+        "Rage! Rage with me!",
+        "Wisdom through ruin!",
+        "There is no calm here!"
+      ],
+      "death": [
+        "My wrath... lives on in you...",
+        "Remember... this anger..."
+      ]
+    },
+    "the_deep_void:saw_thrower": {
+      "idle": [
+        "*shkk shkk*",
+        "*hmm hmm hmm*",
+        "*ow. heh.*",
+        "*whirrrr*"
+      ],
+      "stared": [
+        "*heh heh*"
+      ],
+      "hurt": [
+        "*GRRR*",
+        "*HNGH*",
+        "*CLANG*"
+      ],
+      "attack_start": [
+        "*WHIRRRRRR*",
+        "*KEHAHAHA*"
+      ],
+      "attacking": [
+        "*SHWING*",
+        "*HAHAHA!*"
+      ],
+      "death": [
+        "*clang... clatter*",
+        "*hhh...*"
+      ]
+    },
+    "the_deep_void:scarecrow": {
+      "idle": [
+        "*creak... creak*",
+        "*caw...*",
+        "*rustle*",
+        "*crrrk*",
+        "*flap flap flap*"
+      ],
+      "idle_night": [
+        "*...creak?*"
+      ],
+      "stared": [
+        "*creak.*",
+        "*hehehe*"
+      ],
+      "hurt": [
+        "*FWUMP*",
+        "*SKREEEE*",
+        "*rustle rustle*"
+      ],
+      "attack_start": [
+        "*CREEEEAK*",
+        "*SHFF SHFF*"
+      ],
+      "attacking": [
+        "*SKRITCH*",
+        "*RUSTLE RUSTLE*"
+      ],
+      "burning": [
+        "*FWOOOSH*"
+      ],
+      "death": [
+        "*fffwump*",
+        "*fsss...*"
+      ]
+    },
+    "the_deep_void:seeker": {
+      "idle": [
+        "*vvvmmmm*",
+        "*vwhooom*",
+        "*sssssss*",
+        "*hhhhhhhh*",
+        "*fwoooh*"
+      ],
+      "stared": [
+        "*vmmm.*",
+        "*hhmmm*"
+      ],
+      "hurt": [
+        "*SHLOOP*",
+        "*...!*",
+        "*vwmp*"
+      ],
+      "low_health": [
+        "*vvm... vm...*"
+      ],
+      "attack_start": [
+        "*VWOOOOOM*",
+        "*HHHHAAAAA*"
+      ],
+      "attacking": [
+        "*SHHHING*",
+        "*VWHUMMM*"
+      ],
+      "death": [
+        "*vvv... mm*",
+        "*fwup*"
+      ]
+    },
+    "the_deep_void:shank_prisoner": {
+      "idle": [
+        "*fwip fwip*",
+        "I made this myself. Want to see?",
+        "*shk shk shk*",
+        "Guards won't find this one.",
+        "*heh.*"
+      ],
+      "greet": [
+        "What're you in for?",
+        "You lost? I can help. For a price."
+      ],
+      "stared": [
+        "Keep staring. See what happens."
+      ],
+      "hurt": [
+        "Bad idea, friend.",
+        "*GRRRR*",
+        "Oh, now you've done it."
+      ],
+      "low_health": [
+        "Wait, wait! Truce!"
+      ],
+      "attack_start": [
+        "You're getting shanked!",
+        "Nobody crosses me!"
+      ],
+      "attacking": [
+        "Stick and move!",
+        "*SHNK SHNK*"
+      ],
+      "death": [
+        "Should've... stayed in my cell...",
+        "*clink*"
+      ]
+    },
+    "the_deep_void:skull_smasher": {
+      "idle": [
+        "*crack crack*",
+        "*crunch*",
+        "*hrm... hrm*",
+        "*hhhuff*",
+        "*thump thump*"
+      ],
+      "stared": [
+        "*hrrrmmm*"
+      ],
+      "hurt": [
+        "*RAAAWR*",
+        "*HNFF*",
+        "*HMPH*"
+      ],
+      "low_health": [
+        "*HRRNGH*"
+      ],
+      "attack_start": [
+        "*RAAAAAGH*",
+        "*HHRRRAAAH*"
+      ],
+      "attacking": [
+        "*BONK*",
+        "*WHAM*"
+      ],
+      "death": [
+        "*THOOOM*",
+        "*hrrnnh...*"
+      ]
+    },
+    "the_deep_void:spore_spewer": {
+      "idle": [
+        "*pfff*",
+        "*fwump... fwump*",
+        "*hhhhhhh*",
+        "*fsssss*"
+      ],
+      "stared": [
+        "*fwmmp*"
+      ],
+      "hurt": [
+        "*POOF*",
+        "*HSSSSS*",
+        "*KHHH KHHH*"
+      ],
+      "attack_start": [
+        "*hhhHHHSSS*",
+        "*FWOOOSH*"
+      ],
+      "attacking": [
+        "*PFFFFFSSHH*",
+        "*SPPFFT*"
+      ],
+      "death": [
+        "*fsshlump*",
+        "*pff*"
+      ]
+    },
+    "the_deep_void:stalker": {
+      "idle": [
+        "*rrrraaaagh...*",
+        "*...hhh*",
+        "*krrk*",
+        "*krrrsshh*",
+        "*tk*"
+      ],
+      "idle_night": [
+        "*hhhhhhhhh*"
+      ],
+      "stared": [
+        "*hhhhhhh*",
+        "*krk?*"
+      ],
+      "hurt": [
+        "*RRRAAKKK*",
+        "*HSSSS*",
+        "*SKREEEE*"
+      ],
+      "low_health": [
+        "*krrrshh...*"
+      ],
+      "attack_start": [
+        "*RRRAAAH*",
+        "*SKRAAAAAAA*",
+        "*HHRRRAAAA*"
+      ],
+      "attacking": [
+        "*SHK*",
+        "*hhh... SHK*",
+        "*thud thud thud*"
+      ],
+      "death": [
+        "*hhhhhh...*",
+        "*krrrsshh...*"
+      ]
+    },
+    "the_deep_void:swarmer": {
+      "idle": [
+        "*skitterskitter*",
+        "*bzzzzz*",
+        "*click chitter*",
+        "*chchch*",
+        "*bzzt bzzt*"
+      ],
+      "stared": [
+        "*tk... tk*"
+      ],
+      "hurt": [
+        "*SKREE*",
+        "*KRK BZZ*",
+        "*zip*"
+      ],
+      "attack_start": [
+        "*BZZZZZZZZ*",
+        "*BZZBZZBZZ*"
+      ],
+      "attacking": [
+        "*NIP*",
+        "*SKITTERSKITTER*"
+      ],
+      "death": [
+        "*crunch*",
+        "*bzz-t*"
+      ]
+    },
+    "the_deep_void:undertaker": {
+      "idle": [
+        "Business is always good here.",
+        "Everyone needs me, eventually.",
+        "Got stuff to sell to ye.",
+        "Mind the death's maws, friend.",
+        "*squeak squeak*"
+      ],
+      "greet": [
+        "Ahoy! Lookin' to trade?",
+        "Ye look alive. Good for business."
+      ],
+      "stared": [
+        "Measurin' ye already, I am.",
+        "Ye got a face for a fine coffin."
+      ],
+      "hurt": [
+        "Imma make ye pay.",
+        "Ye're gonna regret this.",
+        "The bell tolls for ye."
+      ],
+      "low_health": [
+        "Not me grave yet... not yet..."
+      ],
+      "attack_start": [
+        "Ye're goin' six feet under.",
+        "This is ye burial.",
+        "Say ye prayers."
+      ],
+      "attacking": [
+        "I ain't called undertaker for nothin'.",
+        "Into the box with ye!"
+      ],
+      "death": [
+        "Bury me... proper, aye?",
+        "Who'll... dig for me..."
+      ]
+    },
+    "the_deep_void:void_dweller": {
+      "idle": [
+        "*shlk*",
+        "*vvvvmmm*",
+        "*hmmmm*",
+        "*whoooo*"
+      ],
+      "stared": [
+        "*hm.*",
+        "*vmmmmm*"
+      ],
+      "hurt": [
+        "*EEEEEENNNG*",
+        "*SPLRT*",
+        "*FWOOOM*"
+      ],
+      "attack_start": [
+        "*VVVVZZZT*",
+        "*WHHHHMMM*"
+      ],
+      "attacking": [
+        "*SSSSZZZZZ*",
+        "*VWOOOOOM*"
+      ],
+      "death": [
+        "*krk... vmm*",
+        "*mmm...*"
+      ]
+    },
+    "the_deep_void:void_tentacle": {
+      "idle": [
+        "*shlrrrp*",
+        "*shlk shlk*",
+        "*swish... swish*",
+        "*pop pop*"
+      ],
+      "stared": [
+        "*shllllrk*"
+      ],
+      "hurt": [
+        "*WHAP WHAP*",
+        "*SPLRRT*",
+        "*SHLAK*"
+      ],
+      "attack_start": [
+        "*WHIP*",
+        "*SSSHHK*"
+      ],
+      "attacking": [
+        "*SHLRRK*",
+        "*THWAM*"
+      ],
+      "death": [
+        "*shlrrrp...*",
+        "*blub*"
+      ]
+    },
+    "the_deep_void:voidborn": {
+      "idle": [
+        "*vwmmmm*",
+        "*mmmmmm*",
+        "*fwsssh*",
+        "*hhhmmm*",
+        "*vvzzt*"
+      ],
+      "stared": [
+        "*hmmmmmm*",
+        "*zzmmmm*"
+      ],
+      "hurt": [
+        "*MMMMMMMMMM*",
+        "*SPLRSH*",
+        "*VZZT VZZT*"
+      ],
+      "low_health": [
+        "*krrk... vzzt*"
+      ],
+      "attack_start": [
+        "*SHLRRRAAK*",
+        "*VWOOOOM*"
+      ],
+      "attacking": [
+        "*THWAK*",
+        "*HMMMMMMMM*"
+      ],
+      "death": [
+        "*vwmmp*",
+        "*fwmp*"
+      ]
+    },
+    "the_deep_void:wanderer": {
+      "idle": [
+        "*ooo-ooooh*",
+        "*hmmm...*",
+        "*aaaooooo...*",
+        "*shff... shff*",
+        "*hm.*"
+      ],
+      "stared": [
+        "*oh?*"
+      ],
+      "hurt": [
+        "*AAOH!*",
+        "*hhk*",
+        "*ooohhh...*"
+      ],
+      "attack_start": [
+        "*OOOO-EEEEEE*",
+        "*HAAAAA*"
+      ],
+      "attacking": [
+        "*SKRTCH*",
+        "*AAAOOOOO*"
+      ],
+      "death": [
+        "*hhhooo...*",
+        "*ooo... o...*"
+      ]
+    },
+    "the_deep_void:warden_of_the_pit": {
+      "idle": [
+        "The pit is deep. I am deeper.",
+        "No soul climbs out.",
+        "*clank... skrrrch*",
+        "I keep what is thrown down.",
+        "The pit hungers. I feed it."
+      ],
+      "greet": [
+        "Another soul for the pit.",
+        "You fell far, little one."
+      ],
+      "stared": [
+        "Look into the pit. It's in me.",
+        "Your eyes beg to leave."
+      ],
+      "hurt": [
+        "You strike the Warden?",
+        "The pit will remember that.",
+        "*ROOOAAAR*"
+      ],
+      "low_health": [
+        "The pit... calls me down...",
+        "No... I am its keeper!"
+      ],
+      "attack_start": [
+        "Down! Down into the pit!",
+        "None escape the Warden!",
+        "The pit claims you!"
+      ],
+      "attacking": [
+        "Fall! Fall forever!",
+        "Your chains await!",
+        "The deep never lets go!"
+      ],
+      "death": [
+        "The pit... is unguarded...",
+        "Down... I go..."
+      ]
+    },
+    "the_deep_void:weaver_of_souls_boss": {
+      "idle": [
+        "Are you a new disciple?",
+        "Every soul is a thread.",
+        "My loom is never empty.",
+        "*thrummm*",
+        "The tapestry grows."
+      ],
+      "greet": [
+        "No, you do not accept the Void.",
+        "Another thread, come to me."
+      ],
+      "stared": [
+        "Pride describes you well.",
+        "I see the threads of your soul."
+      ],
+      "hurt": [
+        "THE PAIN IS UNBEARABLE",
+        "You tear at my weave!",
+        "How dare you!"
+      ],
+      "low_health": [
+        "My threads... fraying...",
+        "No! The weave cannot break!"
+      ],
+      "attack_start": [
+        "Then I will weave you in!",
+        "Your soul is my thread now!",
+        "Let the loom begin!"
+      ],
+      "attacking": [
+        "A woven path, blood let!",
+        "Feel each thread tighten!",
+        "Unravel for me!"
+      ],
+      "death": [
+        "The weave... ends... here...",
+        "My tapestry... unfinished..."
+      ]
+    }
+  }
+}

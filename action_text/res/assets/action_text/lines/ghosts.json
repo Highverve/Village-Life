@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "ghosts:ghost": {
+      "idle": [
+        "Boo... is that how it goes?",
+        "*whooo*",
+        "I used to live around here.",
+        "*swoooosh*",
+        "Have you seen my house?"
+      ],
+      "idle_night": [
+        "The night feels like home.",
+        "*ooooo...*"
+      ],
+      "greet": [
+        "Oh! You can see me?",
+        "Hello, warm one."
+      ],
+      "stared": [
+        "Is something on my face?",
+        "I'm see-through, you know."
+      ],
+      "tamed": [
+        "I'll haunt you, {player}. Kindly.",
+        "Where to next, friend?",
+        "*hmm hmm hmm*"
+      ],
+      "hurt": [
+        "Ow! That went right through!",
+        "*OOOH!*",
+        "Hey! I'm already dead!"
+      ],
+      "low_health": [
+        "I'm... fading..."
+      ],
+      "death": [
+        "Oh... goodbye again.",
+        "*whoooo...*"
+      ]
+    },
+    "ghosts:small_ghost": {
+      "idle": [
+        "*boo!*",
+        "*swish*",
+        "*hee hee*",
+        "*wooo*"
+      ],
+      "greet": [
+        "*boo?*",
+        "*wheee!*"
+      ],
+      "stared": [
+        "*eep*"
+      ],
+      "hurt": [
+        "*WAAAH!*",
+        "*EEP!*",
+        "*ZWIP!*"
+      ],
+      "death": [
+        "*pfff*",
+        "*ooo...*"
+      ]
+    },
+    "ghosts:kodama": {
+      "idle": [
+        "*click*",
+        "*hmmm*",
+        "*click click*",
+        "*tik tik*"
+      ],
+      "greet": [
+        "*click?*",
+        "*tik*"
+      ],
+      "stared": [
+        "*click...*"
+      ],
+      "hurt": [
+        "*CLATTER!*",
+        "*KLIK!*"
+      ],
+      "death": [
+        "*clk...*"
+      ]
+    }
+  }
+}

@@ -1,0 +1,359 @@
+{
+  "entities": {
+    "friendsandfoes:barnacle": {
+      "idle": [
+        "*blub*",
+        "*swsh swsh*",
+        "*klk klk*",
+        "*bloop*"
+      ],
+      "stared": [
+        "*klk?*"
+      ],
+      "attack_start": [
+        "*SHLAKK*",
+        "*KLIK KLIK KLIK*"
+      ],
+      "attacking": [
+        "*THWAP*"
+      ],
+      "hurt": [
+        "*CLAMP*",
+        "*SHLUP*",
+        "*GLRRBL*"
+      ],
+      "death": [
+        "*blooorp...*",
+        "*glub...*"
+      ]
+    },
+    "friendsandfoes:copper_golem": {
+      "idle": [
+        "*clink clink*",
+        "*click!*",
+        "*ding*",
+        "*whirrr*",
+        "*squeak squeak*"
+      ],
+      "idle_rain": [
+        "*creeeak...*"
+      ],
+      "greet": [
+        "*ding ding!*",
+        "*clink!*"
+      ],
+      "stared": [
+        "*bzzt?*"
+      ],
+      "hurt": [
+        "*clang!*",
+        "*CLANK*",
+        "*dnnng...*"
+      ],
+      "water": [
+        "*clnk clnk clnk*"
+      ],
+      "death": [
+        "*krrrk*",
+        "*ding...*"
+      ]
+    },
+    "friendsandfoes:crab": {
+      "idle": [
+        "*tk tk tk*",
+        "*click click*",
+        "*shff shff*",
+        "*clak*",
+        "*click-clack*"
+      ],
+      "greet": [
+        "*clak clak!*"
+      ],
+      "stared": [
+        "*SNIP SNIP*"
+      ],
+      "hurt": [
+        "*clack!*",
+        "*TKTKTKTK*",
+        "*SNAP!*"
+      ],
+      "death": [
+        "*clunk*",
+        "*tk...*"
+      ]
+    },
+    "friendsandfoes:glare": {
+      "idle": [
+        "*hmmph*",
+        "*rustle*",
+        "*hmmm...*",
+        "*mm-mm*"
+      ],
+      "greet": [
+        "*hrmph*",
+        "*hmm?*"
+      ],
+      "stared": [
+        "*HMMPH*"
+      ],
+      "tamed": [
+        "*mm! mm!*",
+        "*grrmm*",
+        "*rustle rustle*"
+      ],
+      "hurt": [
+        "*FWSSH!*",
+        "*fwip fwip*",
+        "*grmble grmble*"
+      ],
+      "death": [
+        "*fwshhh...*",
+        "*mmm...*"
+      ]
+    },
+    "friendsandfoes:iceologer": {
+      "idle": [
+        "*krrsh*",
+        "The cold is patient.",
+        "*hhhhff*",
+        "Winter always wins.",
+        "*hrr hrr hrr*"
+      ],
+      "greet": [
+        "You look cold. Good."
+      ],
+      "stared": [
+        "Your blood is warm. For now."
+      ],
+      "attack_start": [
+        "Freeze!",
+        "Let the ice take you!",
+        "Chill out, stranger!"
+      ],
+      "attacking": [
+        "Watch above you!",
+        "Ha! Frozen solid!"
+      ],
+      "hurt": [
+        "Argh!",
+        "*KRAK*",
+        "Hmph!"
+      ],
+      "burning": [
+        "No! The heat!"
+      ],
+      "death": [
+        "The cold... takes me...",
+        "*SHHKRASSH*"
+      ]
+    },
+    "friendsandfoes:illusioner": {
+      "idle": [
+        "*fwip*",
+        "Which one is the real me?",
+        "*heh heh*",
+        "Seeing is not believing.",
+        "*hmm hmm*"
+      ],
+      "greet": [
+        "Are you sure I'm here?"
+      ],
+      "stared": [
+        "Keep watching. I'm not here.",
+        "Look closer... or don't."
+      ],
+      "attack_start": [
+        "Find me, if you can!",
+        "Now you see me...",
+        "Blind as a bat!"
+      ],
+      "attacking": [
+        "Wrong one!",
+        "Ha! Missed!",
+        "Over here!"
+      ],
+      "hurt": [
+        "Lucky guess!",
+        "Ugh!",
+        "That was real!"
+      ],
+      "low_health": [
+        "The illusion... fades..."
+      ],
+      "death": [
+        "Was I... ever real?",
+        "*POOF*"
+      ]
+    },
+    "friendsandfoes:mauler": {
+      "idle": [
+        "*shhff*",
+        "*snap...*",
+        "*grrrmmm*",
+        "*chomp*",
+        "*grrrr*"
+      ],
+      "stared": [
+        "*hrraaah*"
+      ],
+      "attack_start": [
+        "*SNAP!*",
+        "*SHHRAAK*",
+        "*GRRRR*"
+      ],
+      "attacking": [
+        "*CHOMP CHOMP*"
+      ],
+      "hurt": [
+        "*YIPE*",
+        "*SNAP SNAP!*",
+        "*GRAAH*"
+      ],
+      "death": [
+        "*hrrrk...*",
+        "*snp...*"
+      ]
+    },
+    "friendsandfoes:moobloom": {
+      "idle": [
+        "*mooo!*",
+        "*mmrrr*",
+        "*munch munch*",
+        "*bzzz*",
+        "*sniff*",
+        "*moo*"
+      ],
+      "greet": [
+        "*moo?*",
+        "*mmmooo*"
+      ],
+      "stared": [
+        "*mrrm*"
+      ],
+      "hurt": [
+        "*MOOO!*",
+        "*MRRAAH*",
+        "*clop clop clop*"
+      ],
+      "death": [
+        "*mooo...*",
+        "*mrrr...*"
+      ]
+    },
+    "friendsandfoes:penguin": {
+      "idle": [
+        "*pat pat pat*",
+        "*flap flap*",
+        "*rrk rrk*",
+        "*awk*",
+        "*honk*"
+      ],
+      "greet": [
+        "*awk?*",
+        "*honk honk*"
+      ],
+      "stared": [
+        "*hrnk*"
+      ],
+      "hurt": [
+        "*SQUAWK*",
+        "*WHEEEE*",
+        "*FLAP FLAP FLAP*"
+      ],
+      "death": [
+        "*awwk...*",
+        "*plop*"
+      ]
+    },
+    "friendsandfoes:rascal": {
+      "idle": [
+        "*hee hee hee*",
+        "Hehe! Can't find me!",
+        "*psst*",
+        "*jingle jingle*",
+        "Wanna play?"
+      ],
+      "greet": [
+        "Ooh! A visitor!",
+        "Let's play hide and seek!"
+      ],
+      "stared": [
+        "You found me! Hehe!",
+        "No fair, you peeked!"
+      ],
+      "hurt": [
+        "Ow! Meanie!",
+        "*EEP!*",
+        "Hey! Not fair!"
+      ],
+      "low_health": [
+        "I don't wanna play anymore!"
+      ],
+      "death": [
+        "Game's... over...",
+        "*hee...*"
+      ]
+    },
+    "friendsandfoes:tuff_golem": {
+      "idle": [
+        "*fwsh*",
+        "*hm!*",
+        "*...*",
+        "*grnk*"
+      ],
+      "greet": [
+        "*tok*"
+      ],
+      "stared": [
+        "*tk*"
+      ],
+      "sleeping": [
+        "*hmmm...*"
+      ],
+      "hurt": [
+        "*clunk*",
+        "*TOK TOK*",
+        "*KRIK*"
+      ],
+      "death": [
+        "*krrsshh*",
+        "*THUNK*"
+      ]
+    },
+    "friendsandfoes:wildfire": {
+      "idle": [
+        "*FWOOOSH*",
+        "*crackle crackle*",
+        "*vrrrmmm*",
+        "*hhhhssss*"
+      ],
+      "greet": [
+        "*KSHHNK*"
+      ],
+      "stared": [
+        "*FWOOMPH*"
+      ],
+      "attack_start": [
+        "*RRROOOAAARR*",
+        "*WHIRRRRR*",
+        "*FWOOM FWOOM*"
+      ],
+      "attacking": [
+        "*FSHOOM*",
+        "*BWOOOM*"
+      ],
+      "hurt": [
+        "*KRANG*",
+        "*FTZZT*",
+        "*HSSSSS*"
+      ],
+      "low_health": [
+        "*CLANG... CLANG*"
+      ],
+      "death": [
+        "*KRASSHH*",
+        "*fssssss...*"
+      ]
+    }
+  }
+}

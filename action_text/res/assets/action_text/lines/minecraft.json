@@ -1,0 +1,1434 @@
+{
+  "entities": {
+    "minecraft:zombie": {
+      "idle": [
+        "*groans*",
+        "*shff shff*",
+        "*sniff sniff*",
+        "*groan*",
+        "*hrrrnnn*",
+        "*shuffle shuffle*"
+      ],
+      "attack_start": [
+        "*UUURRGH*",
+        "*RRAAAGH*",
+        "*HRRAAGH*",
+        "*mmmuuuhhh*"
+      ],
+      "hurt": [
+        "*grunts*",
+        "*HNNGH*",
+        "*grunt*",
+        "*HRRK*"
+      ],
+      "burning": [
+        "*sizzle*",
+        "*AAUUGH*"
+      ],
+      "death": [
+        "*hrrrkk...*",
+        "*uuurrgh...*"
+      ],
+      "idle_night": [
+        "*groan*",
+        "*mmrraah*"
+      ],
+      "greet": [
+        "*sniff*",
+        "*hrrn?*"
+      ],
+      "stared": [
+        "*hrrnn?*",
+        "*uuuhhh*"
+      ],
+      "low_health": [
+        "*hhhrr... hhhrr*",
+        "*hnngh... hnngh*"
+      ],
+      "attacking": [
+        "*snarl*",
+        "*gnash*",
+        "*RRGH*"
+      ],
+      "water": [
+        "*gurgle*"
+      ]
+    },
+    "minecraft:husk": {
+      "idle": [
+        "*hhhkkk*",
+        "*hhrrraaa*",
+        "*hhuurrgh*",
+        "*rasp*",
+        "*shhhhh*",
+        "*shuffle shuffle*"
+      ],
+      "attack_start": [
+        "*HHRRAAAH*",
+        "*RRAAAGH*",
+        "*HKKRAAGH*",
+        "*hhmmmuuuh*"
+      ],
+      "hurt": [
+        "*HKKFF*",
+        "*grunt*",
+        "*HRRK*",
+        "*HUHHK*"
+      ],
+      "death": [
+        "*hhssshh...*",
+        "*hhhuuurgh...*",
+        "*fsshhh*"
+      ],
+      "idle_night": [
+        "*groan*",
+        "*hhrrrmm*"
+      ],
+      "greet": [
+        "*sniff*",
+        "*hhk?*"
+      ],
+      "stared": [
+        "*hrrsss?*",
+        "*hhuuhhh*"
+      ],
+      "low_health": [
+        "*hhhkk... hhhkk*",
+        "*hnnkk... hnnkk*"
+      ],
+      "attacking": [
+        "*snarl*",
+        "*gnash*",
+        "*RRGH*"
+      ],
+      "burning": [
+        "*crackle*"
+      ],
+      "water": [
+        "*tssss*"
+      ]
+    },
+    "minecraft:drowned": {
+      "idle": [
+        "*gurgle*",
+        "*glub*",
+        "*blub blub*",
+        "*glurrrgh*",
+        "*drip drip*"
+      ],
+      "attack_start": [
+        "*GLRRAAAAH*",
+        "*RRAAAGH*",
+        "*BLRRAAGH*",
+        "*mmglrrr*"
+      ],
+      "hurt": [
+        "*BLRBLB*",
+        "*grunt*",
+        "*HRRK*",
+        "*GLUK*"
+      ],
+      "death": [
+        "*blub... blub...*",
+        "*glrrgh...*",
+        "*sploosh*"
+      ],
+      "idle_night": [
+        "*groan*",
+        "*mmrrblbl*"
+      ],
+      "greet": [
+        "*sniff*",
+        "*glk?*"
+      ],
+      "stared": [
+        "*glrrk?*",
+        "*gluuuhhh*"
+      ],
+      "low_health": [
+        "*hhglk... hhglk*",
+        "*squelch... squelch*"
+      ],
+      "attacking": [
+        "*GRRBLBL*",
+        "*splash*"
+      ],
+      "burning": [
+        "*sizzle*",
+        "*GLAAUUGH*"
+      ],
+      "water": [
+        "*blub*"
+      ]
+    },
+    "minecraft:zombie_villager": {
+      "idle": [
+        "*hrrmmmm...*",
+        "*hrrmm*",
+        "*hrrnn?*",
+        "*hmmmuurrgh*",
+        "*shuffle*"
+      ],
+      "greet": [
+        "*hrrm?*",
+        "*sniff*"
+      ],
+      "attack_start": [
+        "*RRAAAGH*",
+        "*HRRMMRAAGH*",
+        "*mmuurrmm*"
+      ],
+      "hurt": [
+        "*grunt*",
+        "*HRRK*",
+        "*HNNMPH*"
+      ],
+      "death": [
+        "*hrrmm...*",
+        "*hrrkk...*"
+      ],
+      "idle_night": [
+        "*groan*",
+        "*mrrrrmm*"
+      ],
+      "stared": [
+        "*hrrm?*",
+        "*huuurrmm*"
+      ],
+      "low_health": [
+        "*hhrrm... hhrrm*",
+        "*hnnm... hnnm*"
+      ],
+      "attacking": [
+        "*snarl*",
+        "*gnash*",
+        "*RRGH*"
+      ],
+      "burning": [
+        "*sizzle*",
+        "*HRRAAUUGH*"
+      ],
+      "water": [
+        "*gurgle*"
+      ]
+    },
+    "minecraft:skeleton": {
+      "idle": [
+        "*rattle rattle*",
+        "*clack*",
+        "*twang*",
+        "*creeak*",
+        "*rattle*",
+        "*clack clack*"
+      ],
+      "attack_start": [
+        "*creeak*",
+        "*RATTLE RATTLE*",
+        "*crrreeak*",
+        "*khhhsss*"
+      ],
+      "attacking": [
+        "*twang*",
+        "*clatter*",
+        "*rattle rattle*"
+      ],
+      "hurt": [
+        "*KRAK*",
+        "*clatter!*",
+        "*CLACK*",
+        "*RATTLE*",
+        "*crack*"
+      ],
+      "burning": [
+        "*crackle crackle*",
+        "*KRKRKRK*",
+        "*RATTLERATTLE*"
+      ],
+      "death": [
+        "*CLATTER*",
+        "*rattle...*",
+        "*clunk clatter*",
+        "*clack... clack*"
+      ],
+      "greet": [
+        "*clk?*",
+        "*rattle*"
+      ],
+      "stared": [
+        "*clack-clack*",
+        "*...*"
+      ],
+      "low_health": [
+        "*KRRSSH*",
+        "*rattle... rattle*"
+      ],
+      "water": [
+        "*splsh rattle*"
+      ]
+    },
+    "minecraft:stray": {
+      "idle": [
+        "*crrrk*",
+        "*krrrattle*",
+        "*krsss*",
+        "*chk-chk-chk*",
+        "*rattle*"
+      ],
+      "attack_start": [
+        "*crrreak*",
+        "*crrreak... twing*",
+        "*hssskkk*"
+      ],
+      "hurt": [
+        "*TINK*",
+        "*CLACK*",
+        "*RATTLE*",
+        "*crack*"
+      ],
+      "death": [
+        "*KRSSSH*",
+        "*clunk clatter*",
+        "*tink... tink*"
+      ],
+      "greet": [
+        "*clk?*",
+        "*rattle*"
+      ],
+      "stared": [
+        "*chk-chk*",
+        "*...*"
+      ],
+      "low_health": [
+        "*KRRSSH*",
+        "*rattle... rattle*"
+      ],
+      "attacking": [
+        "*twang*",
+        "*clatter*",
+        "*rattle rattle*"
+      ],
+      "burning": [
+        "*KRKRKRK*",
+        "*RATTLERATTLE*"
+      ],
+      "water": [
+        "*splsh rattle*"
+      ]
+    },
+    "minecraft:wither_skeleton": {
+      "idle": [
+        "*scrrrape*",
+        "*rattle...*",
+        "*crrrk*",
+        "*RRATTLE*",
+        "*skrrt*",
+        "*clonk*"
+      ],
+      "attack_start": [
+        "*shhhing*",
+        "*SKRRRANG*",
+        "*krrrattle*"
+      ],
+      "attacking": [
+        "*CLANG*",
+        "*rattle*",
+        "*swing*"
+      ],
+      "hurt": [
+        "*KSSHH*",
+        "*CLACK*",
+        "*RATTLE*",
+        "*crack*"
+      ],
+      "death": [
+        "*CLONK*",
+        "*hsssh*",
+        "*clunk clatter*",
+        "*clack... clack*"
+      ],
+      "greet": [
+        "*clk?*",
+        "*rattle*"
+      ],
+      "stared": [
+        "*clack-clack*",
+        "*...*"
+      ],
+      "low_health": [
+        "*KRRSSH*",
+        "*rattle... rattle*"
+      ],
+      "burning": [
+        "*KRKRKRK*",
+        "*RATTLERATTLE*"
+      ],
+      "water": [
+        "*hssss rattle*"
+      ]
+    },
+    "minecraft:creeper": {
+      "idle": [
+        "*rustle*",
+        "*tss*",
+        "*rustle rustle*",
+        "*sss*",
+        "*...*"
+      ],
+      "greet": [
+        "*tsss*",
+        "*...*",
+        "*ss?*"
+      ],
+      "stared": [
+        "*ssss?*",
+        "*...*",
+        "*rsstl*"
+      ],
+      "attack_start": [
+        "*sssss...*",
+        "*SSSSSS*",
+        "*SSSSSSSS*",
+        "*ssssss...*",
+        "*HISSSS*"
+      ],
+      "hurt": [
+        "*fizzle*",
+        "*hiss!*",
+        "*rustle*"
+      ],
+      "death": [
+        "*fzzzz...*",
+        "*pop*",
+        "*fizzle*",
+        "*pfft*"
+      ],
+      "low_health": [
+        "*sss... sss*"
+      ],
+      "attacking": [
+        "*ssssssss*"
+      ],
+      "burning": [
+        "*SSSSS!*"
+      ],
+      "water": [
+        "*fssh*"
+      ]
+    },
+    "minecraft:spider": {
+      "idle": [
+        "*skitter skitter*",
+        "*click click*",
+        "*chitter*",
+        "*hsss*"
+      ],
+      "idle_night": [
+        "*chitter*",
+        "*tk-tk-tk*"
+      ],
+      "attack_start": [
+        "*hissss*",
+        "*HISSS*"
+      ],
+      "attacking": [
+        "*hiss*",
+        "*chitter*"
+      ],
+      "hurt": [
+        "*screech*",
+        "*SKREE*"
+      ],
+      "death": [
+        "*hsss...*"
+      ]
+    },
+    "minecraft:cave_spider": {
+      "idle": [
+        "*tik tik tik*",
+        "*tick tick*",
+        "*chik*"
+      ],
+      "attack_start": [
+        "*HSSSKK*",
+        "*hissss*"
+      ],
+      "hurt": [
+        "*squeak*"
+      ],
+      "death": [
+        "*tss...*"
+      ]
+    },
+    "minecraft:enderman": {
+      "idle": [
+        "...this block... is nice...",
+        "*vwoop*",
+        "...wrong colours here...",
+        "*vrrrmm*",
+        "...looking for something..."
+      ],
+      "stared": [
+        "...DON'T LOOK AT ME...",
+        "...you saw...",
+        "*bzzt*"
+      ],
+      "attack_start": [
+        "*AAAEEEE*",
+        "...YOU LOOKED..."
+      ],
+      "attacking": [
+        "*vwoop*",
+        "...behind you..."
+      ],
+      "hurt": [
+        "*KSHHHH*"
+      ],
+      "water": [
+        "...WATER... NO..."
+      ],
+      "death": [
+        "...home..."
+      ]
+    },
+    "minecraft:witch": {
+      "idle": [
+        "Hehehe...",
+        "Eye of newt, toe of frog...",
+        "*blub blub*",
+        "*hehehe*",
+        "Where did I put that potion?"
+      ],
+      "greet": [
+        "Lost, dearie?",
+        "Hehe, a visitor..."
+      ],
+      "attack_start": [
+        "Hehehe! Try this!",
+        "*pop*"
+      ],
+      "attacking": [
+        "Drink up, dearie!"
+      ],
+      "hurt": [
+        "Ow! You brute!"
+      ],
+      "low_health": [
+        "*glug glug*"
+      ],
+      "death": [
+        "My potions... my cauldron..."
+      ]
+    },
+    "minecraft:pillager": {
+      "idle": [
+        "*click*",
+        "Hmph. Nothing to raid.",
+        "*hrmph*",
+        "For the banner."
+      ],
+      "attack_start": [
+        "Intruder!",
+        "*click clack*",
+        "Get them!"
+      ],
+      "attacking": [
+        "Hold still!"
+      ],
+      "hurt": [
+        "Argh!"
+      ],
+      "death": [
+        "The banner... falls..."
+      ]
+    },
+    "minecraft:vindicator": {
+      "idle": [
+        "*hrrmm*",
+        "*hmph*",
+        "Hrmph."
+      ],
+      "attack_start": [
+        "*HYAAH*",
+        "Raaargh!"
+      ],
+      "attacking": [
+        "*HRAH*"
+      ],
+      "death": [
+        "Ugh..."
+      ]
+    },
+    "minecraft:evoker": {
+      "idle": [
+        "*hrmmm...*",
+        "The fangs hunger.",
+        "*fwsh*"
+      ],
+      "attack_start": [
+        "Rise, fangs!",
+        "*HAAAH*",
+        "Vexes! To me!"
+      ],
+      "attacking": [
+        "You cannot escape my magic."
+      ],
+      "hurt": [
+        "How dare you!"
+      ],
+      "death": [
+        "*shiiing*",
+        "Impossible..."
+      ]
+    },
+    "minecraft:ravager": {
+      "idle": [
+        "*hhhfff*",
+        "*snort*",
+        "*thud thud*"
+      ],
+      "attack_start": [
+        "*RRROOOAR*",
+        "*HRRNNF*"
+      ],
+      "hurt": [
+        "*BWAAARGH*"
+      ],
+      "death": [
+        "*THOOM*"
+      ]
+    },
+    "minecraft:vex": {
+      "idle": [
+        "*hehehee*",
+        "*zip zip*"
+      ],
+      "attack_start": [
+        "*EEHEHEE*"
+      ],
+      "death": [
+        "*eeee...*"
+      ]
+    },
+    "minecraft:piglin": {
+      "idle": [
+        "*snrk*",
+        "Gold... want gold...",
+        "*hronk*",
+        "*ooooh*"
+      ],
+      "greet": [
+        "*sniff?*",
+        "Shiny?"
+      ],
+      "attack_start": [
+        "No gold? Then fight!",
+        "*REEEE*"
+      ],
+      "hurt": [
+        "*SQUEE*"
+      ],
+      "death": [
+        "My gold..."
+      ]
+    },
+    "minecraft:piglin_brute": {
+      "idle": [
+        "*hrnk*",
+        "Guard the bastion.",
+        "*hrrgh*"
+      ],
+      "attack_start": [
+        "*WAAAGH*",
+        "Intruder!"
+      ],
+      "death": [
+        "*THUD*"
+      ]
+    },
+    "minecraft:zombified_piglin": {
+      "idle": [
+        "*oink... grunt*",
+        "*snort*",
+        "*sniff*",
+        "*grrgl*"
+      ],
+      "greet": [
+        "*snort?*"
+      ],
+      "stared": [
+        "*hnrk*"
+      ],
+      "hurt": [
+        "*SQUEAL*",
+        "*grunt*"
+      ],
+      "low_health": [
+        "*hhnrk... hhnrk*"
+      ],
+      "attack_start": [
+        "*SKWEEEE*",
+        "*SNORT SNORT*"
+      ],
+      "attacking": [
+        "*snarl*",
+        "*OINK!*"
+      ],
+      "water": [
+        "*glrrnk*"
+      ],
+      "death": [
+        "*squeee...*"
+      ]
+    },
+    "minecraft:hoglin": {
+      "idle": [
+        "*snorf*",
+        "*snuff snuff*",
+        "*hrnk*"
+      ],
+      "attack_start": [
+        "*HRAAWNK*"
+      ],
+      "death": [
+        "*SQUEEE...*"
+      ]
+    },
+    "minecraft:blaze": {
+      "idle": [
+        "*crackle*",
+        "*fwhhh*",
+        "*whirr*",
+        "*whoosh*",
+        "*fwoosh... fwoosh*"
+      ],
+      "attack_start": [
+        "*FWOOSH*",
+        "*WHOOSH*",
+        "*flare*"
+      ],
+      "hurt": [
+        "*FZZAT*",
+        "*hiss*",
+        "*sputter*"
+      ],
+      "water": [
+        "*TSSSHH*",
+        "*SSSSS*",
+        "*sputter*"
+      ],
+      "death": [
+        "*fsss...*",
+        "*pfft*"
+      ],
+      "attacking": [
+        "*fwoom*",
+        "*fwoom fwoom*"
+      ]
+    },
+    "minecraft:ghast": {
+      "idle": [
+        "*waaah*",
+        "*hoo... hoo...*",
+        "*ooooooh*",
+        "*sniff*"
+      ],
+      "attack_start": [
+        "*AAAIIEE*",
+        "*FWOOMP*"
+      ],
+      "hurt": [
+        "*WAAAAH*"
+      ],
+      "death": [
+        "*waaah...*"
+      ]
+    },
+    "minecraft:magma_cube": {
+      "idle": [
+        "*blorp*",
+        "*sizzle*",
+        "*blorble*"
+      ],
+      "attack_start": [
+        "*BLORP*"
+      ],
+      "death": [
+        "*splorch*"
+      ]
+    },
+    "minecraft:wither": {
+      "idle": [
+        "*hssss... hssss*",
+        "All things wither."
+      ],
+      "attack_start": [
+        "WITHER AND FADE!",
+        "*AAAGHHH*"
+      ],
+      "attacking": [
+        "There is no escape.",
+        "Decay is eternal."
+      ],
+      "hurt": [
+        "*KRRAAAH*"
+      ],
+      "low_health": [
+        "*KRRSSH*",
+        "Not yet!"
+      ],
+      "death": [
+        "*AAAaaaa...*"
+      ]
+    },
+    "minecraft:ender_dragon": {
+      "idle": [
+        "*fwoom... fwoom*",
+        "*rrrooaar*"
+      ],
+      "attack_start": [
+        "*RRRAAAWR*",
+        "*WHOOSH*"
+      ],
+      "hurt": [
+        "*SKRAAAA*"
+      ],
+      "death": [
+        "*GRRAAAAAHH...*"
+      ]
+    },
+    "minecraft:warden": {
+      "idle": [
+        "*sniff*",
+        "*thump thump*",
+        "*tk tk*",
+        "*click*"
+      ],
+      "attack_start": [
+        "*RRROOOAAARR*",
+        "*THUMP THUMP*"
+      ],
+      "attacking": [
+        "*SNIFF*"
+      ],
+      "hurt": [
+        "*HRRNGH*"
+      ],
+      "death": [
+        "*hrrrrmm...*"
+      ]
+    },
+    "minecraft:guardian": {
+      "idle": [
+        "*blrrr*",
+        "*shk*",
+        "*hmmmm*"
+      ],
+      "attack_start": [
+        "*eeeeee*",
+        "*vvvvVVVV*"
+      ],
+      "death": [
+        "*wrrrr...*"
+      ]
+    },
+    "minecraft:elder_guardian": {
+      "idle": [
+        "*hoooo*",
+        "*hmmmmmm*"
+      ],
+      "attack_start": [
+        "*WOOOOMMM*"
+      ],
+      "death": [
+        "*mmmm...*"
+      ]
+    },
+    "minecraft:phantom": {
+      "idle": [
+        "*skreee*",
+        "*fwip fwip*",
+        "*screech*",
+        "*flap flap*",
+        "*shrill cry*"
+      ],
+      "attack_start": [
+        "*SHREEEK*",
+        "*screech!*",
+        "*SKREEEEE*"
+      ],
+      "burning": [
+        "*SKREEEE*",
+        "*KREEESSSS*"
+      ],
+      "death": [
+        "*skree...*",
+        "*screee...*"
+      ],
+      "hurt": [
+        "*SCREE*"
+      ],
+      "attacking": [
+        "*SCREEEE*"
+      ]
+    },
+    "minecraft:breeze": {
+      "idle": [
+        "*whoosh*",
+        "*whirrr*",
+        "*fweeee*"
+      ],
+      "attack_start": [
+        "*FWOOSH*",
+        "*WHIRRR*"
+      ],
+      "death": [
+        "*whooo...*"
+      ]
+    },
+    "minecraft:bogged": {
+      "idle": [
+        "*squelch*",
+        "*drip drip*",
+        "*rattle squish*"
+      ],
+      "attack_start": [
+        "*CREEAK*"
+      ],
+      "death": [
+        "*sploosh*"
+      ]
+    },
+    "minecraft:silverfish": {
+      "idle": [
+        "*tsst tsst*"
+      ],
+      "attack_start": [
+        "*SSSST*"
+      ],
+      "death": [
+        "*squish*"
+      ]
+    },
+    "minecraft:endermite": {
+      "idle": [
+        "*bzzt*",
+        "*tzzik*"
+      ],
+      "death": [
+        "*pop*"
+      ]
+    },
+    "minecraft:shulker": {
+      "idle": [
+        "*clk*",
+        "*clunk*",
+        "*shunk*"
+      ],
+      "stared": [
+        "*clk... clunk*"
+      ],
+      "attack_start": [
+        "*PSHOO*"
+      ],
+      "hurt": [
+        "*CLUNK*"
+      ],
+      "death": [
+        "*clunk...*"
+      ]
+    },
+    "minecraft:villager": {
+      "idle": [
+        "Hrmm.",
+        "Hrm hrm.",
+        "Another fine day in the village.",
+        "Restock day, at last.",
+        "Have you seen the golem today?",
+        "Hrmm... my workstation..."
+      ],
+      "greet": [
+        "Hello, traveler!",
+        "Hrm? A customer!",
+        "Fair trades today!"
+      ],
+      "stared": [
+        "Hrm? Something wrong?"
+      ],
+      "hurt": [
+        "Hrrm! Ouch!",
+        "What was that for?!"
+      ],
+      "sleeping": [
+        "*hrrrnk*",
+        "*snorrrk... hmf*",
+        "mmh... emeralds...",
+        "*mumble mumble*"
+      ],
+      "death": [
+        "Hrrrmmm..."
+      ]
+    },
+    "minecraft:wandering_trader": {
+      "idle": [
+        "Rare goods from far away!",
+        "My llamas are tired.",
+        "So many roads, so little time.",
+        "Hmm, which way next?"
+      ],
+      "greet": [
+        "Ah, a customer! Come, look!",
+        "Traveler to traveler, eh?"
+      ],
+      "hurt": [
+        "Hey! I'm just a merchant!"
+      ],
+      "death": [
+        "My wares..."
+      ]
+    },
+    "minecraft:iron_golem": {
+      "idle": [
+        "*creak*",
+        "*clank*",
+        "*creeeak*",
+        "*thoom thoom*"
+      ],
+      "greet": [
+        "*creak*"
+      ],
+      "attack_start": [
+        "*THOOM*",
+        "*KRRNK*"
+      ],
+      "hurt": [
+        "*clang!*",
+        "*KRRRACK*"
+      ],
+      "death": [
+        "*KRSSHH*"
+      ]
+    },
+    "minecraft:snow_golem": {
+      "idle": [
+        "*hmm hmm*",
+        "*pff*",
+        "Brr! Lovely weather."
+      ],
+      "attack_start": [
+        "Snowball fight!"
+      ],
+      "burning": [
+        "I'm melting!"
+      ],
+      "water": [
+        "No no no no!"
+      ],
+      "death": [
+        "*drip...*"
+      ]
+    },
+    "minecraft:wolf": {
+      "idle": [
+        "*sniff sniff*",
+        "*wuf?*",
+        "*awooo*"
+      ],
+      "tamed": [
+        "*pant pant*",
+        "*arf!*",
+        "*whine*",
+        "*huff*"
+      ],
+      "attack_start": [
+        "*GRRRR*",
+        "*GRRAH*"
+      ],
+      "hurt": [
+        "*YIPE*"
+      ],
+      "death": [
+        "*whine...*"
+      ]
+    },
+    "minecraft:cat": {
+      "idle": [
+        "*meow*",
+        "*mlem*",
+        "*mrrrow*",
+        "*prrr*",
+        "*mrrp*"
+      ],
+      "tamed": [
+        "*prrrrr*",
+        "*PRRRRR*",
+        "*MEOW*"
+      ],
+      "greet": [
+        "*mrrp?*"
+      ],
+      "hurt": [
+        "*hiss!*"
+      ],
+      "sleeping": [
+        "*prrr... prrr*"
+      ],
+      "death": [
+        "*mew...*"
+      ]
+    },
+    "minecraft:fox": {
+      "idle": [
+        "*yip*",
+        "*yip yip!*",
+        "*sniff sniff*",
+        "*fwsh*"
+      ],
+      "greet": [
+        "*yip?*"
+      ],
+      "hurt": [
+        "*EEEYIP*"
+      ],
+      "sleeping": [
+        "*hff... hff*"
+      ],
+      "death": [
+        "*eep...*"
+      ]
+    },
+    "minecraft:cow": {
+      "idle": [
+        "*moo*",
+        "*munch munch*",
+        "*snrf*"
+      ],
+      "greet": [
+        "*moooo?*"
+      ],
+      "hurt": [
+        "*MOO!*"
+      ],
+      "death": [
+        "*mooo...*"
+      ]
+    },
+    "minecraft:sheep": {
+      "idle": [
+        "*baa*",
+        "*munch*",
+        "*baaah*"
+      ],
+      "greet": [
+        "*baa?*"
+      ],
+      "hurt": [
+        "*BAA!*"
+      ],
+      "death": [
+        "*baa...*"
+      ]
+    },
+    "minecraft:pig": {
+      "idle": [
+        "*oink*",
+        "*snrf snrf*",
+        "*hrnk*"
+      ],
+      "greet": [
+        "*oink oink?*",
+        "*sniff?*"
+      ],
+      "hurt": [
+        "*squeal!*"
+      ],
+      "death": [
+        "*oink...*"
+      ]
+    },
+    "minecraft:chicken": {
+      "idle": [
+        "*bawk*",
+        "*peck peck*",
+        "*cluck*",
+        "*flap flap*"
+      ],
+      "hurt": [
+        "*BAWK!*"
+      ],
+      "death": [
+        "*bwak...*"
+      ]
+    },
+    "minecraft:horse": {
+      "idle": [
+        "*neigh*",
+        "*pfrrr*",
+        "*hrrff*",
+        "*clop clop*"
+      ],
+      "greet": [
+        "*hrrhrr*"
+      ],
+      "hurt": [
+        "*NEEEIGH!*"
+      ],
+      "death": [
+        "*neeeigh...*"
+      ]
+    },
+    "minecraft:llama": {
+      "idle": [
+        "*chomp*",
+        "*hmph*",
+        "*hmmm*"
+      ],
+      "stared": [
+        "*hrrk...*"
+      ],
+      "attack_start": [
+        "*ptooey!*"
+      ],
+      "death": [
+        "*hmmm...*"
+      ]
+    },
+    "minecraft:goat": {
+      "idle": [
+        "*mehh*",
+        "*clop*",
+        "*meh?*"
+      ],
+      "stared": [
+        "*snrrt...*"
+      ],
+      "attack_start": [
+        "*BONK!*"
+      ],
+      "death": [
+        "*mehhh...*"
+      ]
+    },
+    "minecraft:bee": {
+      "idle": [
+        "*bzzz*",
+        "*bzzzzz*",
+        "*bzz bzz*"
+      ],
+      "attack_start": [
+        "*BZZZZZT*"
+      ],
+      "death": [
+        "*bzz...*"
+      ]
+    },
+    "minecraft:panda": {
+      "idle": [
+        "*crunch crunch*",
+        "*hrmf*",
+        "*ACHOO*"
+      ],
+      "greet": [
+        "*mrr?*"
+      ],
+      "hurt": [
+        "*grrmm*"
+      ],
+      "death": [
+        "*squeak...*"
+      ]
+    },
+    "minecraft:polar_bear": {
+      "idle": [
+        "*sniff sniff*",
+        "*huff*"
+      ],
+      "attack_start": [
+        "*RAAAWR*"
+      ],
+      "death": [
+        "*hrrnn...*"
+      ]
+    },
+    "minecraft:parrot": {
+      "idle": [
+        "*squawk*",
+        "*chirrup*",
+        "*sssss*",
+        "*chirp chirp*"
+      ],
+      "tamed": [
+        "*squawk!*",
+        "*chrr*"
+      ],
+      "hurt": [
+        "*SQUAWK!*"
+      ],
+      "death": [
+        "*squawk...*"
+      ]
+    },
+    "minecraft:axolotl": {
+      "idle": [
+        "*squee*",
+        "*blip*",
+        "*blub*"
+      ],
+      "greet": [
+        "*bloop?*"
+      ],
+      "death": [
+        "*blub...*"
+      ]
+    },
+    "minecraft:frog": {
+      "idle": [
+        "*ribbit*",
+        "*croak*",
+        "*shlurp*"
+      ],
+      "death": [
+        "*croak...*"
+      ]
+    },
+    "minecraft:allay": {
+      "idle": [
+        "*hmm hmm hmm*",
+        "*tinkle*",
+        "*hehe*"
+      ],
+      "greet": [
+        "*tee-hee*"
+      ],
+      "death": [
+        "*ding...*"
+      ]
+    },
+    "minecraft:sniffer": {
+      "idle": [
+        "*sniiiiiff*",
+        "*scritch scritch*",
+        "*hrrrmmm*"
+      ],
+      "death": [
+        "*sniff...*"
+      ]
+    },
+    "minecraft:camel": {
+      "idle": [
+        "*munch... munch*",
+        "*hrrmph*",
+        "*grrrmbl*"
+      ],
+      "death": [
+        "*hrrrr...*"
+      ]
+    },
+    "minecraft:armadillo": {
+      "idle": [
+        "*scritch*",
+        "*sniff*"
+      ],
+      "stared": [
+        "*klunk*"
+      ],
+      "hurt": [
+        "*KLACK*"
+      ],
+      "death": [
+        "*squeak...*"
+      ]
+    },
+    "minecraft:rabbit": {
+      "idle": [
+        "*thump*",
+        "*sniff sniff*",
+        "*nom nom*"
+      ],
+      "hurt": [
+        "*squeak!*"
+      ],
+      "death": [
+        "*squeak...*"
+      ]
+    },
+    "minecraft:ocelot": {
+      "idle": [
+        "*rustle*",
+        "*mrrr...*"
+      ],
+      "greet": [
+        "*hss!*"
+      ],
+      "death": [
+        "*mrooow...*"
+      ]
+    },
+    "minecraft:dolphin": {
+      "idle": [
+        "*click click*",
+        "*splash*",
+        "*eee-eee!*"
+      ],
+      "greet": [
+        "*ek ek ek*"
+      ],
+      "death": [
+        "*click...*"
+      ]
+    },
+    "minecraft:turtle": {
+      "idle": [
+        "*shff shff*",
+        "*chirp*"
+      ],
+      "death": [
+        "*thunk*"
+      ]
+    },
+    "minecraft:strider": {
+      "idle": [
+        "*brrrbl*",
+        "*wubwub*"
+      ],
+      "water": [
+        "*BRRRRR*"
+      ],
+      "death": [
+        "*brrbl...*"
+      ]
+    },
+    "minecraft:bat": {
+      "idle": [
+        "*squeak*",
+        "*flap flap*"
+      ],
+      "death": [
+        "*squeak...*"
+      ]
+    },
+    "minecraft:squid": {
+      "idle": [
+        "*blub*",
+        "*shloop*"
+      ],
+      "hurt": [
+        "*SPLRT*"
+      ],
+      "death": [
+        "*blub...*"
+      ]
+    },
+    "minecraft:glow_squid": {
+      "idle": [
+        "*bloop*",
+        "*glub*"
+      ],
+      "hurt": [
+        "*SQUELCH*"
+      ],
+      "death": [
+        "*bloop...*"
+      ]
+    }
+  }
+}

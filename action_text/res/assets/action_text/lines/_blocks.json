@@ -1,0 +1,227 @@
+{
+  "sounds": {
+    "lever.click": [
+      "*click*",
+      "*clack*",
+      "*chk*"
+    ],
+    "button.click_on": [
+      "*click*",
+      "*tick*",
+      "*clk*"
+    ],
+    "button.click_off": [],
+    "pressure_plate.click_on": [
+      "*clack*",
+      "*click*",
+      "*thunk*"
+    ],
+    "pressure_plate.click_off": [],
+    "tripwire.click_on": [
+      "*tink*",
+      "*twang*"
+    ],
+    "door.open": [
+      "*creak*",
+      "*creeeak*",
+      "*squeak*"
+    ],
+    "door.close": [
+      "*thud*",
+      "*thunk*",
+      "*clunk*"
+    ],
+    "trapdoor.open": [
+      "*creak*",
+      "*clack*"
+    ],
+    "trapdoor.close": [
+      "*thunk*",
+      "*clap*"
+    ],
+    "iron_door.open": [
+      "*clank*",
+      "*screech*"
+    ],
+    "iron_door.close": [
+      "*CLANG*",
+      "*clank*"
+    ],
+    "iron_trapdoor.open": [
+      "*clank*"
+    ],
+    "iron_trapdoor.close": [
+      "*clang*"
+    ],
+    "copper_door.open": [
+      "*clank*",
+      "*creeeak*"
+    ],
+    "copper_door.close": [
+      "*clang*"
+    ],
+    "copper_trapdoor.open": [
+      "*clank*"
+    ],
+    "copper_trapdoor.close": [
+      "*clang*"
+    ],
+    "fence_gate.open": [
+      "*creak*",
+      "*rattle*"
+    ],
+    "fence_gate.close": [
+      "*clack*",
+      "*thunk*"
+    ],
+    "chest.open": [
+      "*creeeak*",
+      "*creak*"
+    ],
+    "chest.close": [
+      "*thump*",
+      "*clunk*"
+    ],
+    "chest.locked": [
+      "*rattle rattle*"
+    ],
+    "ender_chest.open": [
+      "*whoomm*",
+      "*vwoom*"
+    ],
+    "ender_chest.close": [
+      "*whump*"
+    ],
+    "barrel.open": [
+      "*creak*",
+      "*clunk*"
+    ],
+    "barrel.close": [
+      "*thump*"
+    ],
+    "shulker_box.open": [
+      "*shlk*",
+      "*shhk*"
+    ],
+    "shulker_box.close": [
+      "*shlk*",
+      "*clack*"
+    ],
+    "chiseled_bookshelf.insert": [
+      "*shff*",
+      "*slide*"
+    ],
+    "chiseled_bookshelf.pickup": [
+      "*shff*",
+      "*slide*"
+    ],
+    "decorated_pot.insert": [
+      "*clink*",
+      "*plunk*"
+    ],
+    "minecraft:item.book.page_turn": [
+      "*flip*",
+      "*rustle*"
+    ],
+    "bell.use": [
+      "*DONG*",
+      "*GONG*",
+      "*BONG*"
+    ],
+    "anvil.use": [
+      "*CLANG*",
+      "*clang clang*",
+      "*TING*"
+    ],
+    "grindstone.use": [
+      "*grrrind*",
+      "*scrrrape*"
+    ],
+    "smithing_table.use": [
+      "*clink*",
+      "*tap tap*"
+    ],
+    "enchantment_table.use": [
+      "*shimmer*",
+      "*hummm*"
+    ],
+    "brewing_stand.brew": [
+      "*bubble bubble*",
+      "*blub*"
+    ],
+    "composter.fill": [
+      "*squish*",
+      "*plop*"
+    ],
+    "composter.fill_success": [
+      "*squelch*"
+    ],
+    "composter.ready": [
+      "*pop!*"
+    ],
+    "composter.empty": [
+      "*shff*"
+    ],
+    "respawn_anchor.charge": [
+      "*VWOOM*",
+      "*vrrm*"
+    ],
+    "respawn_anchor.set_spawn": [
+      "*thrum*"
+    ],
+    "beacon.activate": [
+      "*hummm*",
+      "*VOOOM*"
+    ],
+    "beacon.deactivate": [
+      "*whirrr...*"
+    ],
+    "beacon.power_select": [
+      "*ting*"
+    ],
+    "piston.extend": [
+      "*fwump*",
+      "*shnk*"
+    ],
+    "piston.contract": [
+      "*shnk*",
+      "*fwip*"
+    ],
+    "dispenser.dispense": [
+      "*tchk*",
+      "*thwp*"
+    ],
+    "dispenser.fail": [
+      "*click*"
+    ],
+    "comparator.click": [
+      "*tik*"
+    ],
+    "crafter.craft": [
+      "*whirr-clunk*",
+      "*tchk*"
+    ],
+    "crafter.fail": [
+      "*clk*"
+    ],
+    "copper_bulb.turn_on": [
+      "*fwip*",
+      "*vmm*"
+    ],
+    "copper_bulb.turn_off": [
+      "*fwp*"
+    ],
+    "vault.open_shutter": [
+      "*clank-clank*",
+      "*kchunk*"
+    ],
+    "vault.insert_item": [
+      "*clunk*",
+      "*chk*"
+    ],
+    "ghosts:kodama_rattle": [
+      "*rattle*",
+      "*rattle rattle*"
+    ]
+  }
+}

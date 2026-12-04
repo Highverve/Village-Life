@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "wizards:fire_hydra": {
+      "idle": [
+        "*hssss*",
+        "*fwoosh*",
+        "*sizzle*",
+        "*crackle, hiss*"
+      ],
+      "hurt": [
+        "*SKREEEE*",
+        "*FWOOM*",
+        "*HSSSS*"
+      ],
+      "attack_start": [
+        "*ROOOAAR*",
+        "*HSSSSS*"
+      ],
+      "attacking": [
+        "*FWOOOOSH*",
+        "*SNAP*"
+      ],
+      "water": [
+        "*TSSSSSSS*"
+      ],
+      "death": [
+        "*fssss...*",
+        "*pfff...*"
+      ]
+    },
+    "wizards:frost_elemental": {
+      "idle": [
+        "*grrrind*",
+        "*hoooo*",
+        "*crackle*",
+        "*hmmmmm*"
+      ],
+      "greet": [
+        "*hoooooo*"
+      ],
+      "hurt": [
+        "*CRACK*",
+        "*KRSSSH*",
+        "*GRRRNNN*"
+      ],
+      "attack_start": [
+        "*HOOOOOWL*",
+        "*KRAAACK*"
+      ],
+      "attacking": [
+        "*KRASH*",
+        "*CRACKLE*"
+      ],
+      "burning": [
+        "*TSSSSS*"
+      ],
+      "death": [
+        "*KSSSHHH*",
+        "*drip... drip...*"
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+[[mods]]
+modId="action_text"
+version="1.0.0"
+displayName="Action Text"
+description='''Mobs react to what is happening around them with short lines that bounce in above their heads. Client-side.'''
+[[dependencies.action_text]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="NONE"
+side="CLIENT"
+[[dependencies.action_text]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="CLIENT"

@@ -1,0 +1,434 @@
+{
+  "entities": {
+    "creeperoverhaul:badlands_creeper": {
+      "idle": [
+        "*skrff skrff*",
+        "*hhhkk*",
+        "*tik tik*",
+        "*ssss...*"
+      ],
+      "stared": [
+        "*...tsss*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*SSSSSS*",
+        "*FSSSST*"
+      ],
+      "hurt": [
+        "*HSST*",
+        "*tsk!*",
+        "*pfft pfft*"
+      ],
+      "burning": [
+        "*FZZZZT*"
+      ],
+      "death": [
+        "*krrsh*",
+        "*fsss...*"
+      ]
+    },
+    "creeperoverhaul:bamboo_creeper": {
+      "idle": [
+        "*shhff*",
+        "*clack clack*",
+        "*tok*",
+        "*fwip fwip*"
+      ],
+      "stared": [
+        "*creak...*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*CREEAAK*",
+        "*HSSSOOO*"
+      ],
+      "hurt": [
+        "*crack*",
+        "*HSSK*",
+        "*KRAK*"
+      ],
+      "burning": [
+        "*POP POP*"
+      ],
+      "death": [
+        "*SNAP*",
+        "*fsss...*"
+      ]
+    },
+    "creeperoverhaul:beach_creeper": {
+      "idle": [
+        "*shff shff*",
+        "*hsss*",
+        "*sssh...*",
+        "*sss-sss*"
+      ],
+      "stared": [
+        "*tss tss*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*SSSSSS*",
+        "*SZZZZ*"
+      ],
+      "hurt": [
+        "*HSSS!*",
+        "*FSSHH*",
+        "*pfft*"
+      ],
+      "death": [
+        "*fwump*",
+        "*pssss...*"
+      ]
+    },
+    "creeperoverhaul:birch_creeper": {
+      "idle": [
+        "*rustle*",
+        "*shff*",
+        "*fzz*",
+        "*...*"
+      ],
+      "stared": [
+        "*hsss... hss*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*SSSSSS*",
+        "*FSST*"
+      ],
+      "hurt": [
+        "*HSST*",
+        "*krik*",
+        "*tsk!*"
+      ],
+      "burning": [
+        "*PFFZZT*"
+      ],
+      "death": [
+        "*crrrk... THUD*",
+        "*fzzz...*"
+      ]
+    },
+    "creeperoverhaul:cave_creeper": {
+      "idle": [
+        "*skrrrt*",
+        "*hsss... sss...*",
+        "*krnch*",
+        "*tss*"
+      ],
+      "stared": [
+        "*...*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*GRRRSSS*",
+        "*RMMMBL*"
+      ],
+      "hurt": [
+        "*clunk*",
+        "*HSSS*",
+        "*KRAK*"
+      ],
+      "death": [
+        "*KRSSHH*",
+        "*pfsss...*"
+      ]
+    },
+    "creeperoverhaul:dark_oak_creeper": {
+      "idle": [
+        "*sss...*",
+        "*crrreak*",
+        "*shhhh*",
+        "*tsss*"
+      ],
+      "stared": [
+        "*fzzz*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*KRRRACK*",
+        "*HSSSRRR*"
+      ],
+      "hurt": [
+        "*HSSK*",
+        "*KRAK*",
+        "*grrooan*"
+      ],
+      "burning": [
+        "*crackle crackle*"
+      ],
+      "death": [
+        "*THOOMP*",
+        "*fsss...*"
+      ]
+    },
+    "creeperoverhaul:desert_creeper": {
+      "idle": [
+        "*shff shff*",
+        "*shhhhh*",
+        "*hhhsss*",
+        "*tsss*"
+      ],
+      "stared": [
+        "*...ss*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*SSSSSS*",
+        "*FZZT FZZT*"
+      ],
+      "hurt": [
+        "*HSSS!*",
+        "*FSSHH*",
+        "*tsk!*"
+      ],
+      "death": [
+        "*fshhh*",
+        "*kss...*"
+      ]
+    },
+    "creeperoverhaul:dripstone_creeper": {
+      "idle": [
+        "*drip... drip*",
+        "*tink tink*",
+        "*hsss*",
+        "*plip*"
+      ],
+      "stared": [
+        "*plink... plink*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*GRRRSSS*",
+        "*TIK-TIK-TIK*"
+      ],
+      "hurt": [
+        "*crack*",
+        "*HSSS*",
+        "*SNAP*"
+      ],
+      "death": [
+        "*KRSSHH*",
+        "*plip...*"
+      ]
+    },
+    "creeperoverhaul:hills_creeper": {
+      "idle": [
+        "*crunch crunch*",
+        "*whsss*",
+        "*krnch*",
+        "*hsss...*"
+      ],
+      "stared": [
+        "*tss tss*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*SSSRRRMBL*",
+        "*RMMMBL*"
+      ],
+      "hurt": [
+        "*HSSS!*",
+        "*klak klak*",
+        "*hkk*"
+      ],
+      "death": [
+        "*klonk klonk*",
+        "*fzzz...*"
+      ]
+    },
+    "creeperoverhaul:jungle_creeper": {
+      "idle": [
+        "*rustle*",
+        "*fwsh*",
+        "*hhsss*",
+        "*shff shff*"
+      ],
+      "idle_rain": [
+        "*drip drip*"
+      ],
+      "stared": [
+        "*...*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*SSSSSS*",
+        "*FWSSHH*"
+      ],
+      "hurt": [
+        "*HSSK*",
+        "*fwip*",
+        "*tsk!*"
+      ],
+      "burning": [
+        "*SZZZZ*"
+      ],
+      "death": [
+        "*fwump*",
+        "*fsss...*"
+      ]
+    },
+    "creeperoverhaul:mushroom_creeper": {
+      "idle": [
+        "*poof*",
+        "*squish squish*",
+        "*fsss*",
+        "*wub wub*"
+      ],
+      "stared": [
+        "*pff!*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*SSSSSS*",
+        "*PFFFOOF*"
+      ],
+      "hurt": [
+        "*squish*",
+        "*HSSS*",
+        "*POOF*"
+      ],
+      "death": [
+        "*pffffff...*",
+        "*poof...*"
+      ]
+    },
+    "creeperoverhaul:ocean_creeper": {
+      "idle": [
+        "*blub blub*",
+        "*bloop*",
+        "*glsss*",
+        "*blrb*"
+      ],
+      "stared": [
+        "*blip*"
+      ],
+      "attack_start": [
+        "*mmssss*",
+        "*BLBLBLBL*",
+        "*GLRRRSS*"
+      ],
+      "hurt": [
+        "*GLRK*",
+        "*BLUB!*",
+        "*HSSBLB*"
+      ],
+      "death": [
+        "*bloooop...*",
+        "*blub... blub...*"
+      ]
+    },
+    "creeperoverhaul:savannah_creeper": {
+      "idle": [
+        "*shff shff*",
+        "*hhsss*",
+        "*tss...*",
+        "*rustle*"
+      ],
+      "stared": [
+        "*...ss*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*SSSSSS*",
+        "*FZZT*"
+      ],
+      "hurt": [
+        "*HSSS!*",
+        "*tsk!*",
+        "*pfft pfft*"
+      ],
+      "burning": [
+        "*crackle crackle*"
+      ],
+      "death": [
+        "*fwump*",
+        "*fsss...*"
+      ]
+    },
+    "creeperoverhaul:snowy_creeper": {
+      "idle": [
+        "*crunch crunch*",
+        "*hsss*",
+        "*fwff*",
+        "*hhhhh*"
+      ],
+      "stared": [
+        "*brrrzz*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*KRSSSS*",
+        "*HSSSSS*"
+      ],
+      "hurt": [
+        "*HSST!*",
+        "*FWUMP*",
+        "*tsk!*"
+      ],
+      "burning": [
+        "*PSSSHHH*"
+      ],
+      "death": [
+        "*flumph*",
+        "*tsss...*"
+      ]
+    },
+    "creeperoverhaul:spruce_creeper": {
+      "idle": [
+        "*sss*",
+        "*rustle*",
+        "*hsssk*",
+        "*creak*"
+      ],
+      "stared": [
+        "*fzz*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*SSSSSS*",
+        "*FSSST*"
+      ],
+      "hurt": [
+        "*HSSS!*",
+        "*fwsh*",
+        "*tsk!*"
+      ],
+      "burning": [
+        "*crackle pop*"
+      ],
+      "death": [
+        "*THUD*",
+        "*fsss...*"
+      ]
+    },
+    "creeperoverhaul:swamp_creeper": {
+      "idle": [
+        "*squelch squelch*",
+        "*hsslb*",
+        "*drip*",
+        "*blorp*"
+      ],
+      "idle_rain": [
+        "*plip plip*"
+      ],
+      "stared": [
+        "*fzzlb*"
+      ],
+      "attack_start": [
+        "*hisssss...*",
+        "*SSSSLLRP*",
+        "*GLRRRK*"
+      ],
+      "hurt": [
+        "*splat*",
+        "*HSSS*",
+        "*SPLORT*"
+      ],
+      "death": [
+        "*glorp...*",
+        "*pssss...*"
+      ]
+    }
+  }
+}

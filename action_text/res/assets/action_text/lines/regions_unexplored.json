@@ -1,0 +1,49 @@
+{
+  "entities": {
+    "regions_unexplored:ashen": {
+      "idle": [
+        "*hhhhrrrr*",
+        "*shff*",
+        "*shuffle shuffle*",
+        "*hrrrr...*",
+        "*KHAH khah*"
+      ],
+      "idle_night": [
+        "*hhhrrr...*"
+      ],
+      "idle_rain": [
+        "*TSSSSS*"
+      ],
+      "greet": [
+        "*hhhh?*"
+      ],
+      "stared": [
+        "*uuurrrgh*"
+      ],
+      "hurt": [
+        "*PFFF*",
+        "*crackle*",
+        "*URRGH*"
+      ],
+      "low_health": [
+        "*crumble...*"
+      ],
+      "attack_start": [
+        "*UURRRGHH*",
+        "*HHHAAAHH*",
+        "*KHHHH*"
+      ],
+      "attacking": [
+        "*SCRATCH*",
+        "*urrrgh*"
+      ],
+      "water": [
+        "*tsss*"
+      ],
+      "death": [
+        "*crumble crumble*",
+        "*hhhhh...*"
+      ]
+    }
+  }
+}

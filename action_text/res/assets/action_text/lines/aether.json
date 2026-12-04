@@ -1,0 +1,647 @@
+{
+  "entities": {
+    "aether:aechor_plant": {
+      "idle": [
+        "*rustle*",
+        "*creeeak*",
+        "*drip... drip*",
+        "*sssss*",
+        "*rustle rustle*"
+      ],
+      "idle_night": [
+        "*rustle...*"
+      ],
+      "stared": [
+        "*creak*",
+        "*sss...*"
+      ],
+      "hurt": [
+        "*SKREEE*",
+        "*SNAP*",
+        "*PSSHHT*"
+      ],
+      "low_health": [
+        "*crrrk...*"
+      ],
+      "attack_start": [
+        "*SHHHRAK*",
+        "*HISSSS*"
+      ],
+      "attacking": [
+        "*PTOO*",
+        "*thwip thwip*"
+      ],
+      "burning": [
+        "*crackle crackle*"
+      ],
+      "death": [
+        "*squelch*",
+        "*rustle...*"
+      ]
+    },
+    "aether:aerbunny": {
+      "idle": [
+        "*sniff sniff*",
+        "*nom nom*",
+        "*puff*",
+        "*boing*",
+        "*snff*"
+      ],
+      "idle_rain": [
+        "*pfff*"
+      ],
+      "greet": [
+        "*sniff?*",
+        "*squeak*"
+      ],
+      "stared": [
+        "*...sniff*",
+        "*snff snff*"
+      ],
+      "hurt": [
+        "*SQUEAK!*",
+        "*EEK!*",
+        "*thump thump*"
+      ],
+      "low_health": [
+        "*eep...*"
+      ],
+      "water": [
+        "*splish splish*"
+      ],
+      "death": [
+        "*eep...*",
+        "*squeak...*"
+      ]
+    },
+    "aether:aerwhale": {
+      "idle": [
+        "*hooooom*",
+        "*whoooo-ooom*",
+        "*PFFFSHHH*",
+        "*mmmmmmm*",
+        "*oooooo*"
+      ],
+      "idle_night": [
+        "*hmmm-ooooo*",
+        "*oooom...*"
+      ],
+      "idle_rain": [
+        "*hoooOOOM*"
+      ],
+      "greet": [
+        "*brrrrup?*",
+        "*hooo?*"
+      ],
+      "stared": [
+        "*hmmmm*",
+        "*hooom*"
+      ],
+      "hurt": [
+        "*HWOOOOO*",
+        "*OOOOOM!*",
+        "*BWAAAHM*"
+      ],
+      "low_health": [
+        "*hooo...ooom...*"
+      ],
+      "death": [
+        "*oooooo...*",
+        "*hmmm...*"
+      ]
+    },
+    "aether:blue_swet": {
+      "idle": [
+        "*wobble wobble*",
+        "*jiggle*",
+        "*blub*",
+        "*squelch*",
+        "*blorp*"
+      ],
+      "greet": [
+        "*blorp blorp*",
+        "*boing*"
+      ],
+      "stared": [
+        "*jiggle?*"
+      ],
+      "hurt": [
+        "*SPLORCH!*",
+        "*SPLURT*",
+        "*BLORP!*"
+      ],
+      "low_health": [
+        "*squish...*"
+      ],
+      "attack_start": [
+        "*GLORRRP*",
+        "*GLORP*"
+      ],
+      "attacking": [
+        "*GULP*",
+        "*gloop gloop gloop*"
+      ],
+      "death": [
+        "*SPLAT*",
+        "*squiiish...*"
+      ]
+    },
+    "aether:cockatrice": {
+      "idle": [
+        "*scritch scritch*",
+        "*click click*",
+        "*krrrr*",
+        "*kraaak*",
+        "*tk?*",
+        "*skraaa!*"
+      ],
+      "idle_night": [
+        "*hssss...*"
+      ],
+      "stared": [
+        "*HSSSS*",
+        "*krrrrr...*"
+      ],
+      "hurt": [
+        "*SKREEE!*",
+        "*FLAP FLAP*",
+        "*SKWAAAK*"
+      ],
+      "low_health": [
+        "*kraa...*"
+      ],
+      "attack_start": [
+        "*SKRAAAAA!*",
+        "*KRAAAK!*"
+      ],
+      "attacking": [
+        "*PTOO*",
+        "*SKRAA!*"
+      ],
+      "burning": [
+        "*SKWAAK! SKWAAK!*"
+      ],
+      "water": [
+        "*SPLASH SPLASH*"
+      ],
+      "death": [
+        "*krk... kh...*",
+        "*kraaa...*"
+      ]
+    },
+    "aether:fire_minion": {
+      "idle": [
+        "*crackle*",
+        "*sputter*",
+        "*fssshh*",
+        "*pop pop*",
+        "*fwoosh*"
+      ],
+      "hurt": [
+        "*FSSSHT*",
+        "*CRACKLE*",
+        "*PSHHH*"
+      ],
+      "attack_start": [
+        "*FWOOOSH*",
+        "*ROOAARR*"
+      ],
+      "attacking": [
+        "*WHUMPH*",
+        "*FWOOM*"
+      ],
+      "water": [
+        "*HISSSS*"
+      ],
+      "death": [
+        "*fsssss...*",
+        "*pop*"
+      ]
+    },
+    "aether:flying_cow": {
+      "idle": [
+        "*flap flap*",
+        "*moo*",
+        "*munch munch*",
+        "*thump*",
+        "*moooo*"
+      ],
+      "idle_rain": [
+        "*flap flap flap*"
+      ],
+      "greet": [
+        "*mooo?*",
+        "*snff snff*"
+      ],
+      "stared": [
+        "*chew chew*"
+      ],
+      "hurt": [
+        "*MOO!*",
+        "*MOOOO!*",
+        "*FLAP FLAP*"
+      ],
+      "low_health": [
+        "*mooo...*"
+      ],
+      "water": [
+        "*splash splash*"
+      ],
+      "death": [
+        "*moo...*",
+        "*mmmooo...*"
+      ]
+    },
+    "aether:mimic": {
+      "idle": [
+        "*...*",
+        "*creak*",
+        "*hhhhh...*"
+      ],
+      "stared": [
+        "*creak?*",
+        "*...*"
+      ],
+      "hurt": [
+        "*RRAAAGH*",
+        "*CLACK!*",
+        "*GNASH GNASH*"
+      ],
+      "low_health": [
+        "*creeeak...*"
+      ],
+      "attack_start": [
+        "*CHOMP!*",
+        "*SNAP!*"
+      ],
+      "attacking": [
+        "*chomp chomp*",
+        "*CLACK CLACK*"
+      ],
+      "burning": [
+        "*SKREEEE*"
+      ],
+      "death": [
+        "*clunk*",
+        "*crrrumble*"
+      ]
+    },
+    "aether:moa": {
+      "idle": [
+        "*squawk*",
+        "*kweee!*",
+        "*FLAP*",
+        "*peck peck*",
+        "*trrrill*"
+      ],
+      "idle_night": [
+        "*kwrrr...*"
+      ],
+      "idle_rain": [
+        "*pfff*"
+      ],
+      "greet": [
+        "*kwee?*",
+        "*trrrill*"
+      ],
+      "stared": [
+        "*kwah?*",
+        "*hrmp*"
+      ],
+      "hurt": [
+        "*SQUAWK!*",
+        "*HONK!*",
+        "*FLAP FLAP*"
+      ],
+      "low_health": [
+        "*kweh...*"
+      ],
+      "water": [
+        "*FLAP FLAP FLAP*"
+      ],
+      "sleeping": [
+        "*wheee... hff*",
+        "*hff... hff*"
+      ],
+      "death": [
+        "*trrr...*",
+        "*kweee...*"
+      ],
+      "tamed": [
+        "*KWEE!*",
+        "*trill trill*",
+        "*chirrup!*"
+      ]
+    },
+    "aether:phyg": {
+      "idle": [
+        "*oink*",
+        "*flutter flutter*",
+        "*snrrf*",
+        "*snort*",
+        "*wheee*",
+        "*oink oink*"
+      ],
+      "idle_rain": [
+        "*oink! oink!*"
+      ],
+      "greet": [
+        "*snort?*",
+        "*oink?*"
+      ],
+      "stared": [
+        "*oink...*"
+      ],
+      "hurt": [
+        "*SQUEAL!*",
+        "*REEEE!*",
+        "*OINK!*"
+      ],
+      "low_health": [
+        "*wheeze...*"
+      ],
+      "water": [
+        "*SQUEE splash*"
+      ],
+      "death": [
+        "*oink...*",
+        "*wheee...*"
+      ]
+    },
+    "aether:sentry": {
+      "idle": [
+        "*hmmmm*",
+        "*...*",
+        "*click*",
+        "*thrum*"
+      ],
+      "stared": [
+        "*whirr*",
+        "*hmmMM*"
+      ],
+      "hurt": [
+        "*KZZT*",
+        "*CLANG*",
+        "*bzzt*"
+      ],
+      "attack_start": [
+        "*WHEEEEE*",
+        "*thunk thunk*"
+      ],
+      "attacking": [
+        "*WHIIIIINE*",
+        "*tick... tick... tick...*"
+      ],
+      "death": [
+        "*hmmm...mm...*",
+        "*crrrumble*"
+      ]
+    },
+    "aether:sheepuff": {
+      "idle": [
+        "*baa*",
+        "*baaaa*",
+        "*munch munch*",
+        "*poof*",
+        "*baa?*"
+      ],
+      "idle_rain": [
+        "*squish*"
+      ],
+      "greet": [
+        "*baaa!*",
+        "*mehh*"
+      ],
+      "stared": [
+        "*meh?*"
+      ],
+      "hurt": [
+        "*BAA!*",
+        "*BAAAH!*",
+        "*MEHHH!*"
+      ],
+      "low_health": [
+        "*pfffff...*"
+      ],
+      "water": [
+        "*blub baa*"
+      ],
+      "death": [
+        "*baaa...*",
+        "*meh...*"
+      ]
+    },
+    "aether:slider": {
+      "idle": [
+        "*grrrind*",
+        "*rumble*",
+        "*grrk*",
+        "*...*"
+      ],
+      "stared": [
+        "*hmmmm*"
+      ],
+      "hurt": [
+        "*CRACK!*",
+        "*SKRRRRCH*",
+        "*GRRRIND*"
+      ],
+      "low_health": [
+        "*crk... crk...*",
+        "*grrrnd...*"
+      ],
+      "attack_start": [
+        "*GRRRRRIND*",
+        "*RUMBLE RUMBLE*"
+      ],
+      "attacking": [
+        "*SLAM!*",
+        "*KRRRSSHH*",
+        "*BOOM*"
+      ],
+      "death": [
+        "*KRRRACK*",
+        "*crumble...*"
+      ]
+    },
+    "aether:sun_spirit": {
+      "idle": [
+        "The sun sees all, mortal.",
+        "My light needs no worship.",
+        "Burn, and be made pure.",
+        "This temple is my throne."
+      ],
+      "greet": [
+        "You dare enter my temple?",
+        "Another moth, drawn to flame."
+      ],
+      "stared": [
+        "Look upon the sun, and burn."
+      ],
+      "hurt": [
+        "You strike at the sun itself?",
+        "Insolent spark!",
+        "Your ice cannot hold me!"
+      ],
+      "low_health": [
+        "My flame... dims?",
+        "How can the sun be dimmed?"
+      ],
+      "attack_start": [
+        "Then burn, little mortal!",
+        "I will scorch your soul!",
+        "Feel the wrath of the sun!"
+      ],
+      "attacking": [
+        "My minions will see you ash!",
+        "The heavens burn for me!",
+        "Kneel before the flame!"
+      ],
+      "death": [
+        "The sun... will rise... again.",
+        "My light... fades to ember..."
+      ]
+    },
+    "aether:valkyrie": {
+      "idle": [
+        "Only the worthy pass these halls.",
+        "The Queen's watch never ends.",
+        "Steel and sky, we endure.",
+        "These halls echo with old glory.",
+        "Wings ready, blade sharp."
+      ],
+      "idle_night": [
+        "Even at night, we stand guard."
+      ],
+      "greet": [
+        "State your purpose, traveler.",
+        "You walk among warriors here."
+      ],
+      "stared": [
+        "Do you seek a duel, {player}?",
+        "Your gaze is bold. Your blade?"
+      ],
+      "hurt": [
+        "A worthy strike!",
+        "You fight with honor.",
+        "Hah! Again!"
+      ],
+      "low_health": [
+        "I yield... nearly.",
+        "You fight like a Valkyrie!"
+      ],
+      "attack_start": [
+        "Then let us duel!",
+        "Prove yourself worthy!",
+        "For the Queen!"
+      ],
+      "attacking": [
+        "Is that the best you have?",
+        "Keep your guard up!",
+        "Faster, mortal!"
+      ],
+      "death": [
+        "You... are worthy.",
+        "Tell the Queen... I fought well."
+      ]
+    },
+    "aether:valkyrie_queen": {
+      "idle": [
+        "My Valkyries guard me well.",
+        "The skies answer to my blade.",
+        "Few reach this throne room.",
+        "I have waited long for a rival."
+      ],
+      "greet": [
+        "So, a challenger approaches.",
+        "Bow, or draw your weapon."
+      ],
+      "stared": [
+        "Your courage is noted.",
+        "Speak, or step aside."
+      ],
+      "hurt": [
+        "You strike true!",
+        "Impressive, mortal.",
+        "Not bad at all!"
+      ],
+      "low_health": [
+        "Your skill is undeniable.",
+        "I have not bled like this in ages."
+      ],
+      "attack_start": [
+        "Then face my wrath!",
+        "Let lightning decide this!",
+        "Show me your strength!"
+      ],
+      "attacking": [
+        "The storm is mine to command!",
+        "Can you outfly a Valkyrie?",
+        "Again! Strike again!"
+      ],
+      "death": [
+        "You have earned my respect.",
+        "Very well... the victory is yours."
+      ]
+    },
+    "aether:whirlwind": {
+      "idle": [
+        "*wheeeoo*",
+        "*swish swish*",
+        "*hmmmm*",
+        "*fwoosh*",
+        "*whoosh*"
+      ],
+      "idle_rain": [
+        "*whsssh*"
+      ],
+      "stared": [
+        "*whirrrr*"
+      ],
+      "hurt": [
+        "*FWOOSH!*",
+        "*WHOOSH*",
+        "*vwoom*"
+      ],
+      "death": [
+        "*fwoo...*",
+        "*hhhhhh...*"
+      ]
+    },
+    "aether:zephyr": {
+      "idle": [
+        "*hoooowl*",
+        "*whoooo*",
+        "*pfff*",
+        "*hmmmmm*",
+        "*whooosh*"
+      ],
+      "idle_rain": [
+        "*hrrrooom*"
+      ],
+      "stared": [
+        "*hmmph*"
+      ],
+      "hurt": [
+        "*HOOOOWL*",
+        "*WHOOOSH*",
+        "*SHRIIIEK*"
+      ],
+      "low_health": [
+        "*whooo...*"
+      ],
+      "attack_start": [
+        "*HHHHHUUUUH*",
+        "*HOOOOOWL*"
+      ],
+      "attacking": [
+        "*WHUMP*",
+        "*FWOOOSH*"
+      ],
+      "death": [
+        "*hhhhh...*",
+        "*whooo...*"
+      ]
+    }
+  }
+}

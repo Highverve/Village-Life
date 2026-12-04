@@ -1,0 +1,484 @@
+{
+  "entities": {
+    "mowziesmobs:ferrous_wroughtnaut": {
+      "idle": [
+        "*creeeak*",
+        "*hhhff... hhhff...*",
+        "*clank*",
+        "*hmmmmm*",
+        "*hssss*"
+      ],
+      "greet": [
+        "*grrrind*",
+        "*clink*"
+      ],
+      "stared": [
+        "*creak*",
+        "*hrmmm*"
+      ],
+      "attack_start": [
+        "*RAAAAWR*",
+        "*KSHHHH*",
+        "*SKRRRNCH*"
+      ],
+      "attacking": [
+        "*WHOOSH*",
+        "*BOOM*",
+        "*GRRRIND*"
+      ],
+      "hurt": [
+        "*CLANG*",
+        "*KLANNNG*",
+        "*GRRRR*"
+      ],
+      "low_health": [
+        "*hhhff... hhhff...*",
+        "*rattle rattle*"
+      ],
+      "death": [
+        "*KRASH*",
+        "*clang...*"
+      ]
+    },
+    "mowziesmobs:frostmaw": {
+      "idle": [
+        "*snorrrk*",
+        "*scritch scritch*",
+        "*sniff sniff*",
+        "*hwaaaugh*",
+        "*tink tink*",
+        "*hrrrumph*"
+      ],
+      "idle_night": [
+        "*hfffff*"
+      ],
+      "sleeping": [
+        "*hrrrrrk*",
+        "*hfff... hfff*"
+      ],
+      "greet": [
+        "*hrrm?*",
+        "*snff snff*"
+      ],
+      "stared": [
+        "*grrrrrmm*",
+        "*GRRR*"
+      ],
+      "attack_start": [
+        "*BWAAAUGH*",
+        "*THOOM THOOM*",
+        "*HHHHHHH*"
+      ],
+      "attacking": [
+        "*FWOOOSH*",
+        "*KRAKOOM*",
+        "*SHHRAK*"
+      ],
+      "hurt": [
+        "*RAAARGH*",
+        "*KSSHH*",
+        "*GRRAH*"
+      ],
+      "low_health": [
+        "*hhuff... hhuff...*",
+        "*grrnn...*"
+      ],
+      "burning": [
+        "*AWOOOARGH*"
+      ],
+      "death": [
+        "*WHUMP*",
+        "*hhhhhhh...*"
+      ]
+    },
+    "mowziesmobs:umvuthi": {
+      "idle": [
+        "The sun sees all.",
+        "My children, be watchful.",
+        "Light is the only law.",
+        "The Sunbird does not sleep.",
+        "Dance for the sun."
+      ],
+      "greet": [
+        "A stranger walks in my light.",
+        "Kneel, little shadow."
+      ],
+      "stared": [
+        "You dare look upon the Sunbird?",
+        "Your eyes will burn, {player}."
+      ],
+      "attack_start": [
+        "Burn in the sun's judgment!",
+        "Children, rise! Protect me!",
+        "The sun demands an offering!"
+      ],
+      "attacking": [
+        "The light will find you!",
+        "Kneel before the dawn!",
+        "Feel the heat of the sky!"
+      ],
+      "hurt": [
+        "You strike a god?",
+        "Insolent shadow!",
+        "My mask is unbroken!"
+      ],
+      "low_health": [
+        "The sun... cannot set...",
+        "Children! To me!"
+      ],
+      "death": [
+        "The sun... sets...",
+        "My light... fades...",
+        "The mask... falls..."
+      ]
+    },
+    "mowziesmobs:umvuthana": {
+      "idle": [
+        "*hm-hm-hmmm*",
+        "For the Sunbird!",
+        "*rattle rattle*",
+        "*stomp stomp*",
+        "Hah! Hah!"
+      ],
+      "greet": [
+        "*hmm?*",
+        "Outsider..."
+      ],
+      "attack_start": [
+        "Intruder! Intruder!",
+        "*AYAYAYAYA*",
+        "For Umvuthi!"
+      ],
+      "attacking": [
+        "*HUP!*",
+        "Hah! Hah! Hah!"
+      ],
+      "hurt": [
+        "*yip!*",
+        "Aah!",
+        "*KLAK*"
+      ],
+      "death": [
+        "Sunbird... forgive...",
+        "*thud*"
+      ]
+    },
+    "mowziesmobs:umvuthana_raptor": {
+      "idle": [
+        "Stay close, tribe.",
+        "*hmm...*",
+        "The Sunbird watches us.",
+        "*tok tok*"
+      ],
+      "greet": [
+        "You walk far from home.",
+        "*hmph*"
+      ],
+      "attack_start": [
+        "Tribe! Surround them!",
+        "*FWEEEET*",
+        "None pass the Raptor!"
+      ],
+      "attacking": [
+        "Close the circle!",
+        "Strike now!"
+      ],
+      "hurt": [
+        "*HNGH*",
+        "Hold the line!",
+        "*oof*"
+      ],
+      "low_health": [
+        "Tribe... to me!"
+      ],
+      "death": [
+        "The tribe... endures...",
+        "*klak-klatter*"
+      ]
+    },
+    "mowziesmobs:umvuthana_crane": {
+      "idle": [
+        "*mmm-mm-mmmm*",
+        "Rest, warriors.",
+        "*crackle*",
+        "The sun mends all wounds."
+      ],
+      "greet": [
+        "Peace, traveler... for now.",
+        "*hmm...*"
+      ],
+      "attack_start": [
+        "Warriors, I am with you!",
+        "*ha-ya-ya-ya*"
+      ],
+      "hurt": [
+        "*AIEE*",
+        "Protect the healer!",
+        "Ow!"
+      ],
+      "death": [
+        "My song... ends...",
+        "*klunk*"
+      ]
+    },
+    "mowziesmobs:naga": {
+      "idle": [
+        "*whoosh*",
+        "*hsssss*",
+        "*keeeer*",
+        "*flap... flap...*"
+      ],
+      "idle_rain": [
+        "*FWOOSH*"
+      ],
+      "attack_start": [
+        "*SKREEEEE*",
+        "*WHOOOOSH*",
+        "*hkkkkk*"
+      ],
+      "attacking": [
+        "*PTOOOO*",
+        "*SWOOSH*"
+      ],
+      "hurt": [
+        "*SKRAAA*",
+        "*KREEK*",
+        "*HSSSSS*"
+      ],
+      "low_health": [
+        "*flap-flap-flap*"
+      ],
+      "death": [
+        "*SPLOOSH*",
+        "*skreee... glrrk*"
+      ]
+    },
+    "mowziesmobs:sculptor": {
+      "idle": [
+        "Stone remembers everything.",
+        "*tik tik tik*",
+        "The peak was not made. It grew.",
+        "Patience. Like the mountain.",
+        "*hmmmmm*"
+      ],
+      "greet": [
+        "Ah. A climber.",
+        "Bring me a bluff rod, {player}."
+      ],
+      "stared": [
+        "You look at me as stone looks at rain.",
+        "Curious one, aren't you?"
+      ],
+      "attack_start": [
+        "Climb, if you can!",
+        "The mountain tests you now.",
+        "Show me your footing."
+      ],
+      "attacking": [
+        "Higher! Do not fall!",
+        "The stone moves. Do you?"
+      ],
+      "hurt": [
+        "Hm. Good.",
+        "A fair strike.",
+        "You learn quickly."
+      ],
+      "low_health": [
+        "Perhaps you are worthy."
+      ],
+      "death": [
+        "Return to stone...",
+        "The mountain... accepts..."
+      ]
+    },
+    "mowziesmobs:foliaath": {
+      "idle": [
+        "*rustle rustle*",
+        "*shhhff*",
+        "*click... click*",
+        "*sniff*"
+      ],
+      "greet": [
+        "*rrrstle*"
+      ],
+      "attack_start": [
+        "*SHHNAP*",
+        "*HSSSSS*"
+      ],
+      "attacking": [
+        "*SNAP*",
+        "*CHOMP*"
+      ],
+      "hurt": [
+        "*SKREEE*",
+        "*SHRRRK*",
+        "*GRRSHH*"
+      ],
+      "burning": [
+        "*SKREEEEEE*"
+      ],
+      "death": [
+        "*hsssss...*",
+        "*fwump*"
+      ]
+    },
+    "mowziesmobs:baby_foliaath": {
+      "idle": [
+        "*snap snap*",
+        "*snip*",
+        "*rustle*",
+        "*nyom*"
+      ],
+      "greet": [
+        "*nyap?*"
+      ],
+      "hurt": [
+        "*squeak!*",
+        "*eep!*",
+        "*skrrr*"
+      ],
+      "death": [
+        "*hsss...*",
+        "*fwip*"
+      ]
+    },
+    "mowziesmobs:grottol": {
+      "idle": [
+        "*clink clink*",
+        "*crunch crunch*",
+        "*tikka tikka*",
+        "*ting*",
+        "*chirp-chirp*"
+      ],
+      "greet": [
+        "*...tink?*",
+        "*tik... tik...*"
+      ],
+      "stared": [
+        "*...*"
+      ],
+      "hurt": [
+        "*CHI-CHI-CHI*",
+        "*SKITTER*",
+        "*KLINK KLINK*"
+      ],
+      "low_health": [
+        "*scrabble scrabble*"
+      ],
+      "death": [
+        "*KSHHINK*",
+        "*tink*"
+      ]
+    },
+    "mowziesmobs:lantern": {
+      "idle": [
+        "*whoo...*",
+        "*hmmmm*",
+        "*puff*",
+        "*bloop*",
+        "*fwoomp*"
+      ],
+      "greet": [
+        "*fwip*",
+        "*bwoom*"
+      ],
+      "stared": [
+        "*fzzt*"
+      ],
+      "hurt": [
+        "*FZZT*",
+        "*PWEEP*",
+        "*BOING*"
+      ],
+      "death": [
+        "*POP*",
+        "*fwsss...*"
+      ]
+    },
+    "mowziesmobs:bluff": {
+      "idle": [
+        "*boing*",
+        "*pfffff*",
+        "*chirp chirp*",
+        "*scritch*",
+        "*peep!*"
+      ],
+      "greet": [
+        "*PUFF!*"
+      ],
+      "stared": [
+        "*peep?*"
+      ],
+      "hurt": [
+        "*SQUEAK*",
+        "*PWOOF*",
+        "*bonk*"
+      ],
+      "death": [
+        "*pffffff...*",
+        "*plip*"
+      ]
+    },
+    "mowziesmobs:elokosa_howler": {
+      "idle": [
+        "*sniff sniff*",
+        "*grrrrrrr*",
+        "*pad pad*",
+        "*hff*"
+      ],
+      "idle_night": [
+        "*AWOOOOO*",
+        "*grrr...*",
+        "*awoooooo*"
+      ],
+      "greet": [
+        "*hrrm*"
+      ],
+      "attack_start": [
+        "*AROOOOOO*",
+        "*GRRRRRR*"
+      ],
+      "attacking": [
+        "*SNARL*",
+        "*RRAAGH*"
+      ],
+      "hurt": [
+        "*YELP*",
+        "*GRRAAH*",
+        "*grrrr...*"
+      ],
+      "low_health": [
+        "*whiiine... grrr*"
+      ],
+      "death": [
+        "*awooo...*",
+        "*hff...*"
+      ]
+    },
+    "mowziesmobs:elokosa_follower_howler": {
+      "idle": [
+        "*pad pad pad*",
+        "*snff snff*",
+        "*yip*",
+        "*hrr?*",
+        "*yip! yip!*"
+      ],
+      "idle_night": [
+        "*aroooo*"
+      ],
+      "attack_start": [
+        "*GRRRR*",
+        "*YAP*"
+      ],
+      "hurt": [
+        "*YELP*",
+        "*whimper*",
+        "*SNAP*"
+      ],
+      "death": [
+        "*whiiine...*",
+        "*hff...*"
+      ]
+    }
+  }
+}

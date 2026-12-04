@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "supplementaries:plunderer": {
+      "idle": [
+        "The sea's full of fat merchant ships.",
+        "*shiiing*",
+        "Load the cannons, lads.",
+        "Smell that salt? That's profit.",
+        "*hmmm...*"
+      ],
+      "idle_rain": [
+        "Storm's coming. Good cover for a raid."
+      ],
+      "greet": [
+        "Well, well. A lone landlubber.",
+        "Hand over your emeralds, nice and slow."
+      ],
+      "stared": [
+        "Lookin' for trouble, are ya?",
+        "*shink*"
+      ],
+      "hurt": [
+        "Argh!",
+        "Ye'll walk the plank for that!",
+        "*grrr!*"
+      ],
+      "low_health": [
+        "Abandon ship!",
+        "Not to the likes of you!"
+      ],
+      "attack_start": [
+        "Plunder 'em!",
+        "For gold and glory!",
+        "No quarter!"
+      ],
+      "attacking": [
+        "Your loot is mine!",
+        "Ha! Too slow!"
+      ],
+      "water": [
+        "At least it's the sea."
+      ],
+      "death": [
+        "Bury my treasure... deep...",
+        "The sea... calls me home..."
+      ]
+    },
+    "supplementaries:red_merchant": {
+      "idle": [
+        "Bombs! Fresh bombs!",
+        "*fzzzt*",
+        "Nothing here is stable, mind you.",
+        "*cough cough*",
+        "Explosive bargains, all day."
+      ],
+      "idle_night": [
+        "Fireworks look better in the dark."
+      ],
+      "idle_rain": [
+        "Keep the powder dry. Very dry."
+      ],
+      "greet": [
+        "Looking to blow something up?",
+        "Ah, a customer! Mind the fuses.",
+        "Hello, {player}! Best prices around."
+      ],
+      "stared": [
+        "Don't stare. Buy.",
+        "I promise it's mostly safe."
+      ],
+      "hurt": [
+        "Careful! I'm carrying bombs!",
+        "Ow! Do you want us both to explode?",
+        "Hey!"
+      ],
+      "low_health": [
+        "Not near the stock! Please!"
+      ],
+      "attack_start": [
+        "Fine! Have a sample!",
+        "You asked for it!"
+      ],
+      "burning": [
+        "Fire! FIRE! Not near the bombs!",
+        "This is how it ends!"
+      ],
+      "death": [
+        "At least... no refunds...",
+        "Tell them... it was a dud..."
+      ]
+    }
+  }
+}

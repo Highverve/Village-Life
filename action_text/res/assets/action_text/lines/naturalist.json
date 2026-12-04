@@ -1,0 +1,1376 @@
+{
+  "entities": {
+    "naturalist:alligator": {
+      "idle": [
+        "*blub*",
+        "*mmrrrrumm*",
+        "*hhhhh*",
+        "*swish*",
+        "*bloop*"
+      ],
+      "idle_night": [
+        "*blub blub*"
+      ],
+      "greet": [
+        "*hssss*"
+      ],
+      "stared": [
+        "*hhhh...*",
+        "*creak*"
+      ],
+      "hurt": [
+        "*HSSSSS*",
+        "*THWAP*",
+        "*SNAP*"
+      ],
+      "low_health": [
+        "*splash*",
+        "*hhhsss...*"
+      ],
+      "attack_start": [
+        "*RRRAAWR*",
+        "*SNAP*",
+        "*SPLOOSH*"
+      ],
+      "attacking": [
+        "*SPLASH SPLASH*",
+        "*SNAP SNAP*"
+      ],
+      "burning": [
+        "*HSSSS*"
+      ],
+      "death": [
+        "*glub...*",
+        "*hsss...*"
+      ]
+    },
+    "naturalist:anglerfish": {
+      "idle": [
+        "*blub*",
+        "*glub*",
+        "*bloop*",
+        "*blub blub*"
+      ],
+      "stared": [
+        "*bloop*"
+      ],
+      "hurt": [
+        "*BLUB*",
+        "*splish*"
+      ],
+      "attack_start": [
+        "*glub...*",
+        "*CHOMP*"
+      ],
+      "death": [
+        "*blub...*",
+        "*glub...*"
+      ]
+    },
+    "naturalist:ant": {
+      "idle": [
+        "*tik tik*",
+        "*tik*",
+        "*skritch*",
+        "*tik tik tik*",
+        "*chk*"
+      ],
+      "greet": [
+        "*tik?*"
+      ],
+      "hurt": [
+        "*TIK TIK*",
+        "*skrrt*",
+        "*tsss*"
+      ],
+      "attack_start": [
+        "*KRIK*",
+        "*TIKTIKTIK*"
+      ],
+      "water": [
+        "*splish*"
+      ],
+      "death": [
+        "*tik...*",
+        "*tk*"
+      ]
+    },
+    "naturalist:bear": {
+      "idle": [
+        "*sniff sniff*",
+        "*scritch scritch*",
+        "*grrrmm*",
+        "*huff*",
+        "*hrrawww*",
+        "*grrrumph*"
+      ],
+      "idle_rain": [
+        "*shhk shhk*"
+      ],
+      "greet": [
+        "*HUFF*",
+        "*huff huff*"
+      ],
+      "stared": [
+        "*chuff chuff*",
+        "*POP*"
+      ],
+      "hurt": [
+        "*RRAAARGH*",
+        "*GRRAH*",
+        "*BWAAARR*"
+      ],
+      "low_health": [
+        "*grrrr...*",
+        "*huff... huff...*"
+      ],
+      "attack_start": [
+        "*RROOOAAARR*",
+        "*GRRRAAH*",
+        "*HRRAAARGH*"
+      ],
+      "attacking": [
+        "*GRAAH*",
+        "*GRRRRR*"
+      ],
+      "burning": [
+        "*RAAWR*"
+      ],
+      "water": [
+        "*splash splash*",
+        "*SPLOSH*"
+      ],
+      "sleeping": [
+        "*hrrrrrnk*"
+      ],
+      "death": [
+        "*hhrrrnnn...*",
+        "*huff...*"
+      ]
+    },
+    "naturalist:bird": {
+      "idle": [
+        "*tweet tweet*",
+        "*chirp*",
+        "*twee-dee*",
+        "*cheep?*",
+        "*fweet fweet*"
+      ],
+      "idle_rain": [
+        "*cheep*"
+      ],
+      "greet": [
+        "*chirp chirp*",
+        "*chirp?*"
+      ],
+      "stared": [
+        "*peep!*"
+      ],
+      "hurt": [
+        "*SKRAWK*",
+        "*CHEEP*",
+        "*flap flap*"
+      ],
+      "water": [
+        "*splish flutter*"
+      ],
+      "death": [
+        "*peep...*",
+        "*cheep...*"
+      ]
+    },
+    "naturalist:blobfish": {
+      "idle": [
+        "*blub*",
+        "*blorp*",
+        "*bloop...*",
+        "*glub*"
+      ],
+      "stared": [
+        "*bluuub*"
+      ],
+      "hurt": [
+        "*BLORP*",
+        "*blub...*",
+        "*wobble*"
+      ],
+      "death": [
+        "*bluuub...*",
+        "*pfff...*"
+      ]
+    },
+    "naturalist:boar": {
+      "idle": [
+        "*snrrk*",
+        "*grunt grunt*",
+        "*scritch*",
+        "*sniff sniff*",
+        "*hrnk hrnk*"
+      ],
+      "greet": [
+        "*HRNK*",
+        "*snort?*"
+      ],
+      "stared": [
+        "*hrmph*"
+      ],
+      "hurt": [
+        "*SQUEEE*",
+        "*GRUNT*",
+        "*HRNK*"
+      ],
+      "low_health": [
+        "*snrrk... snrrk...*"
+      ],
+      "attack_start": [
+        "*HRRRNK*",
+        "*SQUEEEE*"
+      ],
+      "attacking": [
+        "*GRUNT GRUNT*",
+        "*HRNK HRNK*"
+      ],
+      "water": [
+        "*splash snort*"
+      ],
+      "death": [
+        "*hrnk...*",
+        "*snrrk...*"
+      ]
+    },
+    "naturalist:butterfly": {
+      "idle": [
+        "*flutter*",
+        "*flit flit*",
+        "*flutter flutter*",
+        "*sip*"
+      ],
+      "greet": [
+        "*flit*"
+      ],
+      "hurt": [
+        "*flutter!*",
+        "*flt flt*",
+        "*flit!*"
+      ],
+      "death": [
+        "*flutter...*",
+        "*flt...*"
+      ]
+    },
+    "naturalist:capybara": {
+      "idle": [
+        "*munch munch*",
+        "*hmmm*",
+        "*squeak*",
+        "*chirrup*",
+        "*purrrr*"
+      ],
+      "idle_rain": [
+        "*munch*"
+      ],
+      "greet": [
+        "*chrrp*",
+        "*chirp chirp*"
+      ],
+      "stared": [
+        "*munch*",
+        "*hm*"
+      ],
+      "hurt": [
+        "*SQUEAK*",
+        "*bark bark*",
+        "*WHEEEP*"
+      ],
+      "water": [
+        "*splish*",
+        "*blub blub*"
+      ],
+      "sleeping": [
+        "*hff...*"
+      ],
+      "death": [
+        "*chrrp...*",
+        "*squeak...*"
+      ]
+    },
+    "naturalist:caterpillar": {
+      "idle": [
+        "*munch*",
+        "*munch munch munch*",
+        "*sniff*",
+        "*wiggle*",
+        "*nom nom*"
+      ],
+      "hurt": [
+        "*squirm*",
+        "*squish*",
+        "*eep*"
+      ],
+      "death": [
+        "*squish...*",
+        "*nom...*"
+      ]
+    },
+    "naturalist:clam": {
+      "idle": [
+        "*creak*",
+        "*blub*",
+        "*pfft*",
+        "*bloop*"
+      ],
+      "greet": [
+        "*SNAP*"
+      ],
+      "hurt": [
+        "*CLAMP*",
+        "*SPLURT*",
+        "*clack clack*"
+      ],
+      "death": [
+        "*creeeak*",
+        "*blub...*"
+      ]
+    },
+    "naturalist:crab": {
+      "idle": [
+        "*skitter skitter*",
+        "*click click*",
+        "*blub blub*",
+        "*scritch*",
+        "*snip*",
+        "*clack clack*"
+      ],
+      "greet": [
+        "*clack!*",
+        "*click click*"
+      ],
+      "stared": [
+        "*SNAP*"
+      ],
+      "hurt": [
+        "*CLACK CLACK*",
+        "*skitter*",
+        "*SNIP*"
+      ],
+      "attack_start": [
+        "*snip snip snip*",
+        "*CLACKCLACK*"
+      ],
+      "attacking": [
+        "*pinch!*",
+        "*snip snip*"
+      ],
+      "death": [
+        "*clack...*",
+        "*click...*"
+      ]
+    },
+    "naturalist:deer": {
+      "idle": [
+        "*munch munch*",
+        "*flick*",
+        "*hmph?*",
+        "*crunch*",
+        "*tap tap*",
+        "*pfff*"
+      ],
+      "idle_night": [
+        "*snff*"
+      ],
+      "idle_rain": [
+        "*shhk shhk*"
+      ],
+      "greet": [
+        "*snff?*",
+        "*sniff*"
+      ],
+      "stared": [
+        "*wheeze!*",
+        "*stomp*"
+      ],
+      "hurt": [
+        "*BLEEEAT*",
+        "*MEHH*",
+        "*thump thump*"
+      ],
+      "low_health": [
+        "*bleat...*"
+      ],
+      "water": [
+        "*splash splash*"
+      ],
+      "death": [
+        "*mehh...*",
+        "*hhhh...*"
+      ]
+    },
+    "naturalist:desert_scorpion": {
+      "idle": [
+        "*swish*",
+        "*click click*",
+        "*skitter skitter*",
+        "*tk*"
+      ],
+      "idle_night": [
+        "*skitter*"
+      ],
+      "greet": [
+        "*click!*"
+      ],
+      "stared": [
+        "*clk clk*",
+        "*tsss*"
+      ],
+      "hurt": [
+        "*HSSS*",
+        "*THWIP*",
+        "*SNAP*"
+      ],
+      "attack_start": [
+        "*TSSSK*",
+        "*SKITTERSKITTER*"
+      ],
+      "attacking": [
+        "*THWIP*",
+        "*SNIP THWIP*"
+      ],
+      "water": [
+        "*splish splish*"
+      ],
+      "death": [
+        "*click...*",
+        "*tk...*"
+      ]
+    },
+    "naturalist:dragonfly": {
+      "idle": [
+        "*bzzzz*",
+        "*zzip*",
+        "*zzzzt*",
+        "*zip zip*",
+        "*bzzzt*"
+      ],
+      "greet": [
+        "*bzzzzz*"
+      ],
+      "hurt": [
+        "*BZZT*",
+        "*rattle rattle*",
+        "*bzz-zzt*"
+      ],
+      "death": [
+        "*bzzz...*",
+        "*zzt...*"
+      ]
+    },
+    "naturalist:duck": {
+      "idle": [
+        "*quack*",
+        "*waddle waddle*",
+        "*quack-quack-quack*",
+        "*dabble*",
+        "*quack quack*"
+      ],
+      "idle_rain": [
+        "*quaaack*"
+      ],
+      "greet": [
+        "*quack?!*",
+        "*QUACK quack*"
+      ],
+      "stared": [
+        "*quack?*"
+      ],
+      "hurt": [
+        "*QUAAACK*",
+        "*flap flap*",
+        "*HONK*"
+      ],
+      "sleeping": [
+        "*qua...*"
+      ],
+      "death": [
+        "*quack...*",
+        "*wheeze...*"
+      ]
+    },
+    "naturalist:elephant": {
+      "idle": [
+        "*flap flap*",
+        "*fwoosh*",
+        "*mmmrrmmm*",
+        "*hrrrmm*",
+        "*prrrrr*"
+      ],
+      "idle_rain": [
+        "*prrr-oo*"
+      ],
+      "greet": [
+        "*sniff sniff*",
+        "*rmmmm*"
+      ],
+      "stared": [
+        "*hrrrmm*"
+      ],
+      "hurt": [
+        "*BRRAAAAAP*",
+        "*STOMP*",
+        "*PWAAAH*"
+      ],
+      "low_health": [
+        "*hmmmrrmmm...*"
+      ],
+      "attack_start": [
+        "*PRAAAAAWW*",
+        "*BRAAAP*",
+        "*THOOM THOOM*"
+      ],
+      "attacking": [
+        "*STOMP STOMP*",
+        "*WHUMP*"
+      ],
+      "water": [
+        "*FWOOSH*",
+        "*splash splash*"
+      ],
+      "death": [
+        "*thoom*",
+        "*mmmrrr...*"
+      ]
+    },
+    "naturalist:firefly": {
+      "idle": [
+        "*blink*",
+        "*bzz*",
+        "*blink blink*",
+        "*zzz*"
+      ],
+      "idle_night": [
+        "*bzzz*",
+        "*blink-blink*"
+      ],
+      "greet": [
+        "*bzz?*"
+      ],
+      "hurt": [
+        "*bzzt!*",
+        "*fzzt*",
+        "*zip*"
+      ],
+      "death": [
+        "*fzz...*",
+        "*blink...*"
+      ]
+    },
+    "naturalist:giant_isopod": {
+      "idle": [
+        "*skitter*",
+        "*swish*",
+        "*scritch*",
+        "*click click*"
+      ],
+      "stared": [
+        "*clk*"
+      ],
+      "hurt": [
+        "*CLACK*",
+        "*skrrrtch*",
+        "*clatter*"
+      ],
+      "death": [
+        "*clk...*",
+        "*blub...*"
+      ]
+    },
+    "naturalist:giraffe": {
+      "idle": [
+        "*munch munch*",
+        "*swish*",
+        "*hmmm*",
+        "*creak*",
+        "*hmmmoo*"
+      ],
+      "greet": [
+        "*snff*",
+        "*snort?*"
+      ],
+      "stared": [
+        "*hmmm?*"
+      ],
+      "hurt": [
+        "*BWAAAH*",
+        "*THWACK*",
+        "*WHOOSH*"
+      ],
+      "low_health": [
+        "*clop... clop...*"
+      ],
+      "water": [
+        "*splosh*"
+      ],
+      "death": [
+        "*hmmmm...*",
+        "*THUD*"
+      ]
+    },
+    "naturalist:great_white_shark": {
+      "idle": [
+        "*swish*",
+        "*sploosh*",
+        "*swish swish*",
+        "*blub*"
+      ],
+      "greet": [
+        "*swish*"
+      ],
+      "stared": [
+        "*glub*"
+      ],
+      "hurt": [
+        "*SPLASH*",
+        "*SPLOOSH*",
+        "*SNAP*"
+      ],
+      "low_health": [
+        "*glub...*"
+      ],
+      "attack_start": [
+        "*WHOOSH*",
+        "*CHOMP*",
+        "*sniff*"
+      ],
+      "attacking": [
+        "*CHOMP CHOMP*",
+        "*swish*"
+      ],
+      "death": [
+        "*glub...*",
+        "*blub...*"
+      ]
+    },
+    "naturalist:hedgehog": {
+      "idle": [
+        "*snuffle snuffle*",
+        "*pitter patter*",
+        "*sniff sniff*",
+        "*snff snff*",
+        "*crunch*",
+        "*huff huff*"
+      ],
+      "idle_night": [
+        "*snuffle*"
+      ],
+      "greet": [
+        "*sniff?*",
+        "*huff*"
+      ],
+      "stared": [
+        "*hff!*"
+      ],
+      "hurt": [
+        "*HUFF HUFF*",
+        "*squeak*",
+        "*HFF*"
+      ],
+      "water": [
+        "*paddle paddle*"
+      ],
+      "sleeping": [
+        "*snff... snff*"
+      ],
+      "death": [
+        "*hff...*",
+        "*sniff...*"
+      ]
+    },
+    "naturalist:hippo": {
+      "idle": [
+        "*HAWWW*",
+        "*pfffbbt*",
+        "*squelch*",
+        "*hunh hunh*",
+        "*flick flick*"
+      ],
+      "greet": [
+        "*HUNH!*",
+        "*grunt grunt*"
+      ],
+      "stared": [
+        "*hrrmph*",
+        "*WAHN-WAHN*"
+      ],
+      "hurt": [
+        "*HWAAARGH*",
+        "*HUNH HUNH*",
+        "*STOMP*"
+      ],
+      "low_health": [
+        "*blub blub*"
+      ],
+      "attack_start": [
+        "*HWAAAH*",
+        "*HONK-HONK-HONK*"
+      ],
+      "attacking": [
+        "*CHOMP*",
+        "*WHUMP*"
+      ],
+      "death": [
+        "*blub...*",
+        "*pbbbt...*"
+      ]
+    },
+    "naturalist:jellyfish": {
+      "idle": [
+        "*bloop*",
+        "*blub*",
+        "*bloop bloop*",
+        "*glub*"
+      ],
+      "stared": [
+        "*bloop?*"
+      ],
+      "hurt": [
+        "*SPLISH*",
+        "*squelch*",
+        "*blorp*"
+      ],
+      "death": [
+        "*blub...*",
+        "*bloop...*"
+      ]
+    },
+    "naturalist:komodo_dragon": {
+      "idle": [
+        "*flick flick*",
+        "*thump*",
+        "*tsk tsk*",
+        "*hhhh*",
+        "*hsss*",
+        "*hsssss*"
+      ],
+      "greet": [
+        "*flick*"
+      ],
+      "stared": [
+        "*hssss...*",
+        "*sss*"
+      ],
+      "hurt": [
+        "*HSSSSS*",
+        "*HSST*",
+        "*SNAP*"
+      ],
+      "low_health": [
+        "*hsss... hsss...*"
+      ],
+      "attack_start": [
+        "*HSSSAAH*",
+        "*HISSS*"
+      ],
+      "attacking": [
+        "*CHOMP*",
+        "*THWAP*"
+      ],
+      "death": [
+        "*hhhsss...*",
+        "*hhh...*"
+      ]
+    },
+    "naturalist:lion": {
+      "idle": [
+        "*RRROOAARR*",
+        "*mrrrr*",
+        "*hrrrrawww*",
+        "*swish*",
+        "*hmmrrr*"
+      ],
+      "idle_night": [
+        "*ROOOAAAR*"
+      ],
+      "greet": [
+        "*mrrrrr*",
+        "*rmmmm*"
+      ],
+      "stared": [
+        "*grrr...*",
+        "*swish*"
+      ],
+      "hurt": [
+        "*RRAARGH*",
+        "*ROAR*",
+        "*GRRAH*"
+      ],
+      "low_health": [
+        "*grrrrr...*"
+      ],
+      "attack_start": [
+        "*RROOOOAAAR*",
+        "*RAWR*",
+        "*GRRRRAAH*"
+      ],
+      "attacking": [
+        "*GRRAAH*",
+        "*SNARL*"
+      ],
+      "water": [
+        "*grrmph*"
+      ],
+      "sleeping": [
+        "*hrrrr...*"
+      ],
+      "death": [
+        "*rrrr...*",
+        "*grrr...*"
+      ]
+    },
+    "naturalist:lizard": {
+      "idle": [
+        "*skitter*",
+        "*bob bob*",
+        "*scurry*",
+        "*flick flick*",
+        "*tk*"
+      ],
+      "greet": [
+        "*tk?*"
+      ],
+      "stared": [
+        "*bob bob bob*"
+      ],
+      "hurt": [
+        "*skrrt*",
+        "*SKITTER*",
+        "*hss!*"
+      ],
+      "water": [
+        "*splish splish*"
+      ],
+      "death": [
+        "*tk...*",
+        "*skrt...*"
+      ]
+    },
+    "naturalist:mammoth": {
+      "idle": [
+        "*hrrooooo*",
+        "*crunch crunch*",
+        "*shhk shhk*",
+        "*mmmrrrmm*",
+        "*munch munch*"
+      ],
+      "greet": [
+        "*sniff sniff*",
+        "*hrrrrm?*"
+      ],
+      "stared": [
+        "*hrrrmmm*"
+      ],
+      "hurt": [
+        "*BRAAAAAP*",
+        "*THOOM*",
+        "*HRAAAAH*"
+      ],
+      "low_health": [
+        "*hrooooo...*"
+      ],
+      "attack_start": [
+        "*HRRRMM*",
+        "*BRAAAAAOOO*",
+        "*THOOM THOOM THOOM*"
+      ],
+      "attacking": [
+        "*WHOOSH*",
+        "*STOMP*"
+      ],
+      "death": [
+        "*THOOOM*",
+        "*hhhhrrrm...*"
+      ]
+    },
+    "naturalist:mole": {
+      "idle": [
+        "*sniff sniff*",
+        "*dig dig dig*",
+        "*snff*",
+        "*eep*",
+        "*squeak*"
+      ],
+      "greet": [
+        "*snuffle*"
+      ],
+      "stared": [
+        "*sniff?*"
+      ],
+      "hurt": [
+        "*SQUEAK*",
+        "*dig dig*",
+        "*scrabble*"
+      ],
+      "death": [
+        "*eep...*",
+        "*squeak...*"
+      ]
+    },
+    "naturalist:ostrich": {
+      "idle": [
+        "*strut strut*",
+        "*peck peck*",
+        "*ffrrr*",
+        "*BOOOM*",
+        "*blink*",
+        "*boom... boom...*"
+      ],
+      "greet": [
+        "*boom?*",
+        "*bob bob*"
+      ],
+      "stared": [
+        "*hrrr*"
+      ],
+      "hurt": [
+        "*HSSSS*",
+        "*THWACK*",
+        "*THUD THUD*"
+      ],
+      "attack_start": [
+        "*HSSSSS*",
+        "*WHAM*"
+      ],
+      "water": [
+        "*splash splash*"
+      ],
+      "death": [
+        "*thud*",
+        "*honk...*"
+      ]
+    },
+    "naturalist:piranha": {
+      "idle": [
+        "*swish*",
+        "*chk chk*",
+        "*swish swish*",
+        "*blub*"
+      ],
+      "stared": [
+        "*chk*"
+      ],
+      "hurt": [
+        "*SPLASH*",
+        "*SNAP*",
+        "*splish*"
+      ],
+      "attack_start": [
+        "*CHOMPCHOMPCHOMP*",
+        "*SWISH*"
+      ],
+      "attacking": [
+        "*nip nip nip*",
+        "*CHOMP*"
+      ],
+      "death": [
+        "*blub...*",
+        "*glub...*"
+      ]
+    },
+    "naturalist:rat": {
+      "idle": [
+        "*squeak*",
+        "*sniff sniff*",
+        "*scritch scritch*",
+        "*scurry scurry*",
+        "*nibble nibble*"
+      ],
+      "idle_night": [
+        "*skitter skitter*"
+      ],
+      "greet": [
+        "*sniff?*",
+        "*squeak?*"
+      ],
+      "stared": [
+        "*eek?*"
+      ],
+      "hurt": [
+        "*SKREEEE*",
+        "*EEEK*",
+        "*scurry*"
+      ],
+      "attack_start": [
+        "*HSSS*",
+        "*SKREEK*"
+      ],
+      "water": [
+        "*splish splish*"
+      ],
+      "death": [
+        "*squeak...*",
+        "*eek...*"
+      ]
+    },
+    "naturalist:ray": {
+      "idle": [
+        "*swish*",
+        "*ripple*",
+        "*fwump*",
+        "*whoosh*"
+      ],
+      "stared": [
+        "*swish*"
+      ],
+      "hurt": [
+        "*FWOOMP*",
+        "*THWIP*",
+        "*SPLISH*"
+      ],
+      "death": [
+        "*fwump...*",
+        "*blub...*"
+      ]
+    },
+    "naturalist:rhino": {
+      "idle": [
+        "*SNORT*",
+        "*munch hrmph*",
+        "*scrape scrape*",
+        "*fwump*",
+        "*flick*",
+        "*hrrumph*"
+      ],
+      "greet": [
+        "*hrmph?*",
+        "*snort*"
+      ],
+      "stared": [
+        "*stomp stomp*",
+        "*hrrrnk*"
+      ],
+      "hurt": [
+        "*BRRAAAH*",
+        "*SNORT STOMP*",
+        "*HRRNK*"
+      ],
+      "low_health": [
+        "*hrff... hrff...*"
+      ],
+      "attack_start": [
+        "*THUD THUD THUD*",
+        "*HRRRRNK*"
+      ],
+      "attacking": [
+        "*WHAM*",
+        "*SNORT*"
+      ],
+      "water": [
+        "*splosh splosh*"
+      ],
+      "death": [
+        "*THOOM*",
+        "*hrrmph...*"
+      ]
+    },
+    "naturalist:snail": {
+      "idle": [
+        "*squelch*",
+        "*slurp*",
+        "*shlick*",
+        "*munch...*"
+      ],
+      "idle_rain": [
+        "*squish squish*"
+      ],
+      "greet": [
+        "*slorp*"
+      ],
+      "stared": [
+        "*shlup*"
+      ],
+      "hurt": [
+        "*SHLUP*",
+        "*rattle rattle*",
+        "*squelch*"
+      ],
+      "death": [
+        "*squelch...*",
+        "*slrp...*"
+      ]
+    },
+    "naturalist:snake": {
+      "idle": [
+        "*flick flick*",
+        "*sss*",
+        "*shhhff*",
+        "*ssss*",
+        "*flick*",
+        "*hssss*"
+      ],
+      "greet": [
+        "*tssss*",
+        "*hisssss*"
+      ],
+      "stared": [
+        "*TSSSSSS*",
+        "*sssss...*"
+      ],
+      "hurt": [
+        "*HSSSST*",
+        "*HSS*",
+        "*SSSSS*"
+      ],
+      "low_health": [
+        "*sss...*"
+      ],
+      "attack_start": [
+        "*HISSS*",
+        "*TSSSSS*",
+        "*HSSSSSS*"
+      ],
+      "attacking": [
+        "*SNAP*",
+        "*HSSS*"
+      ],
+      "water": [
+        "*shhhhh*"
+      ],
+      "sleeping": [
+        "*sss...*"
+      ],
+      "death": [
+        "*hhsss...*",
+        "*ssss...*"
+      ]
+    },
+    "naturalist:starfish": {
+      "idle": [
+        "*squish*",
+        "*shlp*",
+        "*blub*",
+        "*bloop*"
+      ],
+      "stared": [
+        "*shlp?*"
+      ],
+      "hurt": [
+        "*SQUISH*",
+        "*squelch*",
+        "*blorp*"
+      ],
+      "death": [
+        "*blub...*",
+        "*squish...*"
+      ]
+    },
+    "naturalist:tiger": {
+      "idle": [
+        "*pad pad*",
+        "*chuff*",
+        "*hrrrawww*",
+        "*lick lick*",
+        "*prrrr*",
+        "*chuff chuff*"
+      ],
+      "idle_night": [
+        "*grrrr*"
+      ],
+      "greet": [
+        "*chuff*",
+        "*prrrr-chuff*"
+      ],
+      "stared": [
+        "*grrrr*",
+        "*grrrr...*"
+      ],
+      "hurt": [
+        "*RRRAARGH*",
+        "*ROAR*",
+        "*HHRRAAH*"
+      ],
+      "low_health": [
+        "*grrr...*"
+      ],
+      "attack_start": [
+        "*RRAAAWR*",
+        "*ROOOAAAR*",
+        "*GRRRRRR*"
+      ],
+      "attacking": [
+        "*SHRAAK*",
+        "*SNARL*"
+      ],
+      "water": [
+        "*splosh*"
+      ],
+      "sleeping": [
+        "*chuff...*"
+      ],
+      "death": [
+        "*chuff...*",
+        "*hhhrrr...*"
+      ]
+    },
+    "naturalist:tortoise": {
+      "idle": [
+        "*plod plod*",
+        "*munch... munch...*",
+        "*hm*",
+        "*creak*",
+        "*hmmmm*"
+      ],
+      "greet": [
+        "*creak*"
+      ],
+      "stared": [
+        "*hmm*"
+      ],
+      "hurt": [
+        "*THUNK*",
+        "*hss*",
+        "*scraaape*"
+      ],
+      "water": [
+        "*paddle paddle*"
+      ],
+      "sleeping": [
+        "*hff...*"
+      ],
+      "death": [
+        "*hmm...*",
+        "*thunk*"
+      ]
+    },
+    "naturalist:turkey": {
+      "idle": [
+        "*gobble gobble*",
+        "*strut strut*",
+        "*FWOOMP*",
+        "*peck peck*",
+        "*blrrrbl*"
+      ],
+      "greet": [
+        "*gobble?*",
+        "*blrrbl?*"
+      ],
+      "stared": [
+        "*GOBBLE*"
+      ],
+      "hurt": [
+        "*SQUAWK*",
+        "*GOBBLEGOBBLE*",
+        "*bwak bwak*"
+      ],
+      "attack_start": [
+        "*GOBBLE GOBBLE*",
+        "*GOBBLLLE*"
+      ],
+      "water": [
+        "*glubble*",
+        "*splash gobble*"
+      ],
+      "death": [
+        "*gobble...*",
+        "*blrbl...*"
+      ]
+    },
+    "naturalist:vulture": {
+      "idle": [
+        "*whoosh*",
+        "*krrraa*",
+        "*flap flap*",
+        "*hsss*",
+        "*krrrk*"
+      ],
+      "greet": [
+        "*krrk?*"
+      ],
+      "stared": [
+        "*krrrrk...*",
+        "*hsss...*"
+      ],
+      "hurt": [
+        "*HSSSS*",
+        "*KRRAAK*",
+        "*flap flap*"
+      ],
+      "low_health": [
+        "*flap... flap...*"
+      ],
+      "attack_start": [
+        "*KRRRAAAWW*",
+        "*SKREEEE*"
+      ],
+      "attacking": [
+        "*peck peck*",
+        "*SKREE*"
+      ],
+      "death": [
+        "*krrk...*",
+        "*thud*"
+      ]
+    },
+    "naturalist:whale": {
+      "idle": [
+        "*wooooOOOooo*",
+        "*whoosh*",
+        "*PFFFSSSH*",
+        "*hhhhoooo*",
+        "*ooooOOOOoo*"
+      ],
+      "greet": [
+        "*hmmmmmm*",
+        "*wooo?*"
+      ],
+      "stared": [
+        "*hmmmmm*"
+      ],
+      "hurt": [
+        "*WOOOOOOAA*",
+        "*SPLASH*",
+        "*SPLOOSH*"
+      ],
+      "low_health": [
+        "*ooooooo...*"
+      ],
+      "death": [
+        "*glub...*",
+        "*ooo...*"
+      ]
+    },
+    "naturalist:zebra": {
+      "idle": [
+        "*munch munch*",
+        "*swish*",
+        "*ha-ha-ha*",
+        "*flick*",
+        "*nicker*",
+        "*yip-yip-hee-haw*"
+      ],
+      "greet": [
+        "*snort*",
+        "*hm?*"
+      ],
+      "stared": [
+        "*stomp*"
+      ],
+      "hurt": [
+        "*HEE-HAW*",
+        "*THWACK*",
+        "*clop clop clop*"
+      ],
+      "low_health": [
+        "*clop... clop...*"
+      ],
+      "attack_start": [
+        "*HEEEE*",
+        "*CHOMP*"
+      ],
+      "water": [
+        "*splash splash*"
+      ],
+      "death": [
+        "*thud*",
+        "*hee...*"
+      ]
+    }
+  }
+}

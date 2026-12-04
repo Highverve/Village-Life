@@ -1,0 +1,222 @@
+{
+  "entities": {
+    "deep_aether:aerglow_fish": {
+      "idle": [
+        "*blip*",
+        "*swish*",
+        "*plip*",
+        "*nibble nibble*",
+        "*blub*"
+      ],
+      "idle_night": [
+        "*glub*"
+      ],
+      "stared": [
+        "*bloop*"
+      ],
+      "hurt": [
+        "*SPLISH*",
+        "*FLIP FLOP*",
+        "*SPLASH SPLASH*"
+      ],
+      "death": [
+        "*blub...*",
+        "*flop*"
+      ]
+    },
+    "deep_aether:baby_zephyr": {
+      "idle": [
+        "*hoo*",
+        "*pfff*",
+        "*whee*",
+        "*fwip fwip*",
+        "*whffff*",
+        "*fwoo*"
+      ],
+      "idle_rain": [
+        "*hoo hoo*"
+      ],
+      "greet": [
+        "*hoo-whee?*",
+        "*pfft*"
+      ],
+      "stared": [
+        "*PFFFFF*",
+        "*hoo...*"
+      ],
+      "hurt": [
+        "*SQUEE*",
+        "*PFOOF*",
+        "*hwiii*"
+      ],
+      "low_health": [
+        "*fff...*"
+      ],
+      "death": [
+        "*whoooo...*",
+        "*hfff...*"
+      ]
+    },
+    "deep_aether:eots_controller": {
+      "idle": [
+        "*WHOOOOOO*",
+        "*rrrumble*",
+        "*vwoooom*",
+        "*HOOOOWL*"
+      ],
+      "stared": [
+        "*RRRMMMM*"
+      ],
+      "hurt": [
+        "*SHRIEEEEK*",
+        "*KRAKOOM*",
+        "*WHAAAASH*"
+      ],
+      "low_health": [
+        "*whooo... sshh*",
+        "*fff-fff-fff*"
+      ],
+      "attack_start": [
+        "*ROOOAAAR*",
+        "*WHEEEEEEE*",
+        "*KRAKA-BOOM*"
+      ],
+      "attacking": [
+        "*VWOOOOOSH*",
+        "*FWOOM FWOOM*",
+        "*HOOOWL*"
+      ],
+      "death": [
+        "*KRSSSHHH*",
+        "*hhhhhh...*"
+      ]
+    },
+    "deep_aether:gentle_wind": {
+      "idle": [
+        "*fwoosh*",
+        "*swirl*",
+        "*shhhhh*",
+        "*hmmmmm*",
+        "*whooo*"
+      ],
+      "greet": [
+        "*fwip*",
+        "*whffff*"
+      ],
+      "stared": [
+        "*shff*"
+      ],
+      "hurt": [
+        "*FWOOSH*",
+        "*WHSSSH*",
+        "*WHOOSH*"
+      ],
+      "death": [
+        "*hhhhhh...*",
+        "*fff...*"
+      ]
+    },
+    "deep_aether:quail": {
+      "idle": [
+        "*chirrup chirrup*",
+        "*peck peck*",
+        "*bob-white*",
+        "*pip pip pip*",
+        "*fluff*",
+        "*chirp chirp*"
+      ],
+      "idle_night": [
+        "*purrrp*"
+      ],
+      "idle_rain": [
+        "*pip...*"
+      ],
+      "greet": [
+        "*chirrup?*",
+        "*pip?*"
+      ],
+      "stared": [
+        "*...pip*"
+      ],
+      "hurt": [
+        "*CHEEP!*",
+        "*BRRRRT*",
+        "*FLAP FLAP*"
+      ],
+      "low_health": [
+        "*cheep... cheep...*"
+      ],
+      "water": [
+        "*FLAP FLAP FLAP*"
+      ],
+      "death": [
+        "*cheep...*",
+        "*fwump*"
+      ]
+    },
+    "deep_aether:venomite": {
+      "idle": [
+        "*vvvvvvv*",
+        "*bzz bzz*",
+        "*hmmmmm*",
+        "*vrrrrr*",
+        "*thrummm*",
+        "*bzzzzz*"
+      ],
+      "stared": [
+        "*BZZZZZZ*",
+        "*vrrr?*"
+      ],
+      "hurt": [
+        "*EEEEEEEE*",
+        "*BZZZZRT*",
+        "*BZZT BZZT*"
+      ],
+      "low_health": [
+        "*bzz... bzt...*"
+      ],
+      "attack_start": [
+        "*VREEEEEE*",
+        "*BZZRRRRK*"
+      ],
+      "attacking": [
+        "*PTOO*",
+        "*ZZZZZIP*"
+      ],
+      "water": [
+        "*BZBZBZBZ*"
+      ],
+      "death": [
+        "*bzzt...*",
+        "*vvvv... thump*"
+      ]
+    },
+    "deep_aether:windfly": {
+      "idle": [
+        "*flit flit*",
+        "*ffffft*",
+        "*bzz*",
+        "*whirr*",
+        "*zzz-zip*"
+      ],
+      "idle_rain": [
+        "*pit... pit*"
+      ],
+      "greet": [
+        "*zzzip*"
+      ],
+      "stared": [
+        "*vvvvvv*"
+      ],
+      "hurt": [
+        "*BZZT*",
+        "*ZZEEE*",
+        "*ZIP*"
+      ],
+      "death": [
+        "*bzz...*",
+        "*flit...*"
+      ]
+    }
+  }
+}

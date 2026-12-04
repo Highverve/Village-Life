@@ -1,0 +1,1719 @@
+package com.local.villagelife;
+
+import com.local.villagelife.ui.Net;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+
+/**
+ * The village jail. Every village puts up three cells side by side (iron bars round a 2x2 room, two high, with a floor
+ * and a roof of its most common building block) somewhere quiet 20-45 blocks from the bell, and Marshals can mark cells
+ * they've built themselves with the Rallying Flag. A guard or golem blow that would leave a player on 2 health or less
+ * throws them in a free cell instead (the middle default cell is kept for players); a guard comes along to read their
+ * fines: pay and walk free, refuse (or can't) and be banished. Breaking the bars or roof is breaking out.
+ */
+final class Jails {
+    private Jails() {
+    }
+
+    /** A cell: its room's low corner (the 2x2x2 of air), and who's in it. */
+    static final class Cell {
+        int x, y, z;
+        /** The room's size (width along x, depth along z, height). */
+        int w = 2, d = 2, h = 2;
+        /** One of the village's own (it mends them), and the one kept for players. */
+        boolean auto, reserved;
+        /** The prisoner: UUID, name, and "player" or the entity type's id. */
+        String who = "", name = "", kind = "";
+        long since;
+        /**
+         * A player's stay: 0 waiting for a guard, 1 a guard on the way, 2 fines read, 3 waiting it out (a guard looks
+         * in now and then); when the next step (or patrol) falls due.
+         */
+        int stage;
+        long due;
+        String guard = "";
+        /** On patrol: when the guard looking in walks off again (0 = not there yet). */
+        long leave;
+        /** What the prisoner killed in the village: "villager", "guard", "golem", "livestock". */
+        List<String> kills = new ArrayList<>();
+
+        boolean empty() {
+            return who == null || who.isEmpty();
+        }
+
+        boolean player() {
+            return "player".equals(kind);
+        }
+
+        void free() {
+            who = "";
+            name = "";
+            kind = "";
+            stage = 0;
+            guard = "";
+            kills = new ArrayList<>();
+        }
+
+        BlockPos room() {
+            return new BlockPos(x, y, z);
+        }
+
+        Vec3 centre() {
+            return new Vec3(x + w / 2.0, y, z + d / 2.0);
+        }
+
+        /** Part of this cell's floor, bars or roof. */
+        boolean shell(BlockPos p) {
+            int dx = p.getX() - x, dy = p.getY() - y, dz = p.getZ() - z;
+            if (dx < -1 || dx > w || dy < -1 || dy > h || dz < -1 || dz > d) {
+                return false;
+            }
+            return !(dx >= 0 && dx < w && dz >= 0 && dz < d && dy >= 0 && dy < h);
+        }
+    }
+
+    /** A village's jail: its cells, and what its own are built of. */
+    static final class Book {
+        List<Cell> cells = new ArrayList<>();
+        String block = "";
+        boolean made;
+        long nextTry;
+        /** The day its last Trial Day was held. */
+        long trialDone = -1;
+        /** Pickaxes and axes taken off repeat escapees (by player UUID, saved stacks), kept in the supplies. */
+        Map<String, List<String>> tools = new HashMap<>();
+    }
+
+    private static final Random RNG = new Random();
+
+    static Book of(String vk) {
+        return LifeState.data.jails.computeIfAbsent(vk, k -> new Book());
+    }
+
+    // ---------------------------------------------------------------- who's held
+
+    /** Each jailed player's cell ("vk#x,y,z"), rebuilt from the books after a load. */
+    private static final Map<UUID, String> HELD = new HashMap<>();
+    private static Object indexed;
+    /** Jailed players with their fines read and a guard waiting on an answer (for the "@jail" chat). */
+    private static volatile Set<UUID> asked = Set.of();
+
+    private static void index() {
+        if (indexed == LifeState.data) {
+            return;
+        }
+        indexed = LifeState.data;
+        HELD.clear();
+        for (var en : LifeState.data.jails.entrySet()) {
+            for (Cell c : en.getValue().cells) {
+                if (!c.empty() && c.player()) {
+                    try {
+                        HELD.put(UUID.fromString(c.who), key(en.getKey(), c));
+                        c.stage = Math.min(c.stage, 0); // after a reload the guard comes round again
+                    } catch (IllegalArgumentException ignored) {
+                        c.free();
+                    }
+                }
+            }
+        }
+    }
+
+    private static String key(String vk, Cell c) {
+        return vk + "#" + c.x + "," + c.y + "," + c.z;
+    }
+
+    private record Loc(String vk, Book book, Cell cell) {
+    }
+
+    private static Loc find(String key) {
+        int h = key.lastIndexOf('#');
+        String vk = key.substring(0, h);
+        Book b = LifeState.data.jails.get(vk);
+        if (b == null) {
+            return null;
+        }
+        String at = key.substring(h + 1);
+        for (Cell c : b.cells) {
+            if ((c.x + "," + c.y + "," + c.z).equals(at)) {
+                return new Loc(vk, b, c);
+            }
+        }
+        return null;
+    }
+
+    /** In a cell right now: guards and golems leave them be. */
+    static boolean held(LivingEntity p) {
+        index();
+        return HELD.containsKey(p.getUUID());
+    }
+
+    /** Jailed, fines read, a guard waiting for an answer: chat starts with "@jail". Safe from any thread. */
+    static boolean asked(UUID p) {
+        return asked.contains(p);
+    }
+
+    // ---------------------------------------------------------------- the ticks
+
+    static void tick(MinecraftServer srv) {
+        if (!LifeSettings.get().jails) {
+            return;
+        }
+        int t = srv.getTickCount();
+        if (t % 20 == 7) {
+            index();
+            hold(srv);
+            prisoners(srv);
+        }
+        if (t % 200 == 57) {
+            villages(srv, t % 600 == 57);
+        }
+    }
+
+    /** Villages near players: their jail put up once there's a spot, and their own cells kept mended. */
+    private static void villages(MinecraftServer srv, boolean mend) {
+        Set<String> seen = new HashSet<>();
+        for (ServerLevel level : srv.getAllLevels()) {
+            for (ServerPlayer p : level.players()) {
+                BlockPos bell = Crimes.bell(level, p.blockPosition(), 96);
+                if (bell == null) {
+                    continue;
+                }
+                BlockPos main = Crimes.main(level, bell);
+                String vk = Builds.vkey(level, main);
+                if (!seen.add(vk) || !level.hasChunkAt(main)) {
+                    continue;
+                }
+                Book b = of(vk);
+                long now = level.getGameTime();
+                if (!b.made && now >= b.nextTry && !Settlements.dayOne(level, main)) {
+                    if (!build(level, main, b)) {
+                        b.nextTry = now + 2400; // two minutes on, the land round about may be loaded, or cleared
+                    }
+                    LifeState.save();
+                }
+                if (mend) {
+                    mend(level, b);
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- putting up the village's own cells
+
+    /** Natural ground (where the cells may go, and what isn't a building block). */
+    private static boolean ground(BlockState s) {
+        return s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.GRAVEL)
+                || s.is(Blocks.SNOW_BLOCK) || s.is(Blocks.SNOW) || s.is(Blocks.SANDSTONE) || s.is(BlockTags.TERRACOTTA)
+                || s.is(Blocks.CLAY) || s.is(Blocks.MOSS_BLOCK) || s.is(BlockTags.ICE);
+    }
+
+    private static boolean open(BlockState s) {
+        return s.isAir() || s.is(BlockTags.REPLACEABLE) || s.is(BlockTags.FLOWERS) || s.is(BlockTags.SAPLINGS);
+    }
+
+    /** The village's most common building block (its houses' planks, cobblestone, sandstone...). */
+    static BlockState material(ServerLevel level, BlockPos main) {
+        Map<Block, Integer> n = new HashMap<>();
+        for (int dx = -40; dx <= 40; dx += 2) {
+            for (int dz = -40; dz <= 40; dz += 2) {
+                if (dx * dx + dz * dz > 1600 || !level.hasChunkAt(main.offset(dx, 0, dz))) {
+                    continue;
+                }
+                for (int y = main.getY() - 4; y <= main.getY() + 10; y++) {
+                    BlockPos q = new BlockPos(main.getX() + dx, y, main.getZ() + dz);
+                    BlockState s = level.getBlockState(q);
+                    if (s.isAir() || !s.getFluidState().isEmpty() || s.hasBlockEntity() || ground(s) || s.is(BlockTags.LOGS)
+                            || s.is(BlockTags.LEAVES) || s.is(Blocks.HAY_BLOCK) || s.is(Blocks.GLASS) || s.is(BlockTags.WOOL)
+                            || s.is(Blocks.DIRT_PATH) || s.is(Blocks.FARMLAND) || s.is(Blocks.SMOOTH_SANDSTONE) && Builds.isRoad(level, q)
+                            || s.is(Blocks.PUMPKIN) || s.is(Blocks.MELON) || s.is(Blocks.BELL) || !s.isCollisionShapeFullBlock(level, q)) {
+                        continue;
+                    }
+                    n.merge(s.getBlock(), 1, Integer::sum);
+                }
+            }
+        }
+        Block best = null;
+        int most = 0;
+        for (var en : n.entrySet()) {
+            if (en.getValue() > most) {
+                best = en.getKey();
+                most = en.getValue();
+            }
+        }
+        if (best == null || most < 8) {
+            String st = Builds.styleOf(level, main);
+            return st != null && st.contains("desert") ? Blocks.CUT_SANDSTONE.defaultBlockState()
+                    : Blocks.COBBLESTONE.defaultBlockState();
+        }
+        return best.defaultBlockState();
+    }
+
+    private record Site(int ox, int oz, boolean alongX, int y0, double score) {
+    }
+
+    /** Three cells in a row: 10 blocks long and 4 wide (shared bars between them). */
+    private static Site site(ServerLevel level, BlockPos main, int cx, int cz, boolean alongX, Settlements.Settlement wall) {
+        int w = alongX ? 10 : 4, d = alongX ? 4 : 10;
+        int ox = cx - w / 2, oz = cz - d / 2;
+        if (!level.hasChunkAt(new BlockPos(ox - 3, 0, oz - 3)) || !level.hasChunkAt(new BlockPos(ox + w + 3, 0, oz + d + 3))
+                || !level.hasChunkAt(new BlockPos(ox - 3, 0, oz + d + 3)) || !level.hasChunkAt(new BlockPos(ox + w + 3, 0, oz - 3))) {
+            return null;
+        }
+        if (wall != null && wall.wallR > 0) {
+            for (int[] k : new int[][] {{ox, oz}, {ox + w, oz}, {ox, oz + d}, {ox + w, oz + d}}) {
+                double r = Math.sqrt(Math.pow(k[0] - wall.x, 2) + Math.pow(k[1] - wall.z, 2));
+                if (r > wall.wallR - 5) {
+                    return null; // inside the palisade, and clear of it
+                }
+            }
+        }
+        int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+        for (int x = ox; x < ox + w; x++) {
+            for (int z = oz; z < oz + d; z++) {
+                BlockPos g = Builds.groundAtPublic(level, x, z);
+                BlockState gs = level.getBlockState(g);
+                if (!gs.getFluidState().isEmpty() || !ground(gs) || Builds.isRoad(level, g) || Builds.inside(level, g)
+                        || Palisades.colY(level, main, x, z) != Integer.MIN_VALUE) {
+                    return null;
+                }
+                for (int k = 1; k <= 5; k++) {
+                    if (!open(level.getBlockState(g.above(k)))) {
+                        return null; // a tree or something overhead
+                    }
+                }
+                lo = Math.min(lo, g.getY());
+                hi = Math.max(hi, g.getY());
+            }
+        }
+        if (hi - lo > 1 || Math.abs(hi - main.getY()) > 12) {
+            return null;
+        }
+        // room round it: nothing built within two blocks, and the land not falling away; a street alongside is good
+        int road = 0;
+        for (int x = ox - 2; x < ox + w + 2; x++) {
+            for (int z = oz - 2; z < oz + d + 2; z++) {
+                if (x >= ox && x < ox + w && z >= oz && z < oz + d) {
+                    continue;
+                }
+                BlockPos g = Builds.groundAtPublic(level, x, z);
+                if (Builds.isRoad(level, g)) {
+                    road++;
+                    continue;
+                }
+                BlockState gs = level.getBlockState(g);
+                if (Math.abs(g.getY() - hi) > 2 || !gs.getFluidState().isEmpty() && g.getY() >= hi || !ground(gs) && !gs.is(Blocks.FARMLAND)
+                        || Builds.inside(level, g) || gs.is(Blocks.FARMLAND)) {
+                    return null;
+                }
+            }
+        }
+        double dist = Math.sqrt(Math.pow(ox + w / 2.0 - main.getX(), 2) + Math.pow(oz + d / 2.0 - main.getZ(), 2));
+        double score = (hi - lo) * 2 + Math.abs(dist - 32) * 0.25 - Math.min(road, 6) * 2;
+        return new Site(ox, oz, alongX, hi, score);
+    }
+
+    /** Puts up the village's three cells, if there's a spot for them. */
+    private static boolean build(ServerLevel level, BlockPos main, Book b) {
+        Settlements.Settlement wall = Settlements.wall(level, main);
+        Site best = null;
+        for (int r = 22; r <= 42; r += 2) {
+            for (int a = 0; a < 32; a++) {
+                double ang = a * Math.PI / 16 + r * 0.37;
+                int cx = main.getX() + (int) Math.round(Math.cos(ang) * r), cz = main.getZ() + (int) Math.round(Math.sin(ang) * r);
+                for (boolean ax : new boolean[] {true, false}) {
+                    Site s = site(level, main, cx, cz, ax, wall);
+                    if (s != null && (best == null || s.score < best.score)) {
+                        best = s;
+                    }
+                }
+            }
+        }
+        if (best == null) {
+            return false;
+        }
+        BlockState mat = material(level, main);
+        int w = best.alongX ? 10 : 4, d = best.alongX ? 4 : 10, y0 = best.y0;
+        List<BlockPos> bars = new ArrayList<>();
+        List<Cell> made = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            Cell c = new Cell();
+            c.x = best.alongX ? best.ox + 1 + 3 * i : best.ox + 1;
+            c.z = best.alongX ? best.oz + 1 : best.oz + 1 + 3 * i;
+            c.y = y0 + 1;
+            c.auto = true;
+            c.reserved = i == 1;
+            made.add(c);
+        }
+        for (int x = best.ox; x < best.ox + w; x++) {
+            for (int z = best.oz; z < best.oz + d; z++) {
+                BlockPos g = Builds.groundAtPublic(level, x, z);
+                for (int y = g.getY() + 1; y < y0; y++) {
+                    level.setBlock(new BlockPos(x, y, z), mat, 3); // the lower ground made up
+                }
+                level.setBlock(new BlockPos(x, y0, z), mat, 3);
+                for (int y = y0 + 1; y <= y0 + 5; y++) {
+                    level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+                }
+                boolean room = false;
+                for (Cell c : made) {
+                    room |= x >= c.x && x <= c.x + 1 && z >= c.z && z <= c.z + 1;
+                }
+                if (room) {
+                    level.setBlock(new BlockPos(x, y0 + 3, z), mat, 3);
+                } else {
+                    for (int y = y0 + 1; y <= y0 + 3; y++) {
+                        BlockPos q = new BlockPos(x, y, z);
+                        level.setBlock(q, Blocks.IRON_BARS.defaultBlockState(), 3);
+                        bars.add(q);
+                    }
+                }
+            }
+        }
+        for (BlockPos q : bars) {
+            level.setBlock(q, Block.updateFromNeighbourShapes(level.getBlockState(q), level, q), 3);
+        }
+        b.cells.addAll(made);
+        b.block = BuiltInRegistries.BLOCK.getKey(mat.getBlock()).toString();
+        b.made = true;
+        LifeState.save();
+        String place = Standing.placeName(level, main);
+        int far = (int) Math.round(Math.sqrt(main.distSqr(new BlockPos(best.ox + w / 2, y0, best.oz + d / 2))));
+        VillageLife.LOG.info("[village_life] {} put up its jail at {},{},{} ({} blocks from the bell, {})", place,
+                best.ox, y0, best.oz, far, b.block);
+        for (ServerPlayer p : level.players()) {
+            if (p.distanceToSqr(main.getX(), main.getY(), main.getZ()) < 128 * 128) {
+                Works.say(p, Msg.b(place) + " has put up a " + Msg.g("jail") + ": three cells, " + Msg.g(far + " blocks")
+                        + " from the bell. ~~See it on the Ledger's Threats page.~~", ChatFormatting.GOLD);
+            }
+        }
+        return true;
+    }
+
+    /** The village's own cells, put back as they were where something's knocked out (explosions, break-outs). */
+    private static void mend(ServerLevel level, Book b) {
+        if (!b.made || b.block.isEmpty()) {
+            return;
+        }
+        Block mat = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(b.block));
+        if (mat == Blocks.AIR) {
+            mat = Blocks.COBBLESTONE;
+        }
+        List<BlockPos> bars = new ArrayList<>();
+        for (Cell c : b.cells) {
+            if (!c.auto || !level.hasChunkAt(c.room())) {
+                continue;
+            }
+            for (int dx = -1; dx <= 2; dx++) {
+                for (int dz = -1; dz <= 2; dz++) {
+                    boolean inner = dx >= 0 && dx <= 1 && dz >= 0 && dz <= 1;
+                    for (int dy = -1; dy <= 2; dy++) {
+                        BlockPos q = new BlockPos(c.x + dx, c.y + dy, c.z + dz);
+                        if (inner && dy >= 0 && dy <= 1 || !level.getBlockState(q).isAir()
+                                || !level.getEntitiesOfClass(LivingEntity.class, new AABB(q)).isEmpty()) {
+                            continue;
+                        }
+                        if (dy == -1 || inner) {
+                            level.setBlock(q, mat.defaultBlockState(), 3);
+                        } else {
+                            level.setBlock(q, Blocks.IRON_BARS.defaultBlockState(), 3);
+                            bars.add(q);
+                        }
+                    }
+                }
+            }
+        }
+        for (BlockPos q : bars) {
+            level.setBlock(q, Block.updateFromNeighbourShapes(level.getBlockState(q), level, q), 3);
+        }
+    }
+
+    // ---------------------------------------------------------------- cells a Marshal builds
+
+    private static boolean solid(ServerLevel level, BlockPos q) {
+        return !level.getBlockState(q).getCollisionShape(level, q).isEmpty();
+    }
+
+    /** A cell: 2x2x2 of room, a floor under it, a roof over it, and closed in on every side. */
+    static boolean sound(ServerLevel level, int x, int y, int z) {
+        for (int dx = 0; dx <= 1; dx++) {
+            for (int dz = 0; dz <= 1; dz++) {
+                if (!solid(level, new BlockPos(x + dx, y - 1, z + dz)) || level.getBlockState(new BlockPos(x + dx, y + 2, z + dz)).isAir()) {
+                    return false;
+                }
+                for (int dy = 0; dy <= 1; dy++) {
+                    BlockPos q = new BlockPos(x + dx, y + dy, z + dz);
+                    if (solid(level, q) || !level.getBlockState(q).getFluidState().isEmpty()) {
+                        return false;
+                    }
+                }
+            }
+        }
+        int[][] side = {{-1, 0}, {-1, 1}, {2, 0}, {2, 1}, {0, -1}, {1, -1}, {0, 2}, {1, 2}};
+        for (int dy = 0; dy <= 1; dy++) {
+            for (int[] s : side) {
+                if (!solid(level, new BlockPos(x + s[0], y + dy, z + s[1]))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** The Rallying Flag (Jail): marks the cell clicked (or the one by it), or with {@code remove} takes the mark off. */
+    static void mark(ServerLevel level, BlockPos main, ServerPlayer p, BlockPos clicked, BlockPos at, boolean remove) {
+        String vk = Builds.vkey(level, main);
+        Book b = of(vk);
+        if (remove) {
+            Cell near = null;
+            double nd = 9;
+            for (Cell c : b.cells) {
+                double d = c.centre().add(0, 1, 0).distanceToSqr(Vec3.atCenterOf(at));
+                if (d < nd) {
+                    near = c;
+                    nd = d;
+                }
+            }
+            if (near == null) {
+                Works.say(p, "~~There's no marked cell here.~~", ChatFormatting.GOLD);
+                return;
+            }
+            if (!near.empty()) {
+                Works.say(p, "!!Someone's in that cell!!: let them out first.", ChatFormatting.GOLD);
+                return;
+            }
+            b.cells.remove(near);
+            LifeState.save();
+            Works.say(p, "That cell is " + Msg.g("no longer") + " part of the jail. ~~" + b.cells.size()
+                    + (b.cells.size() == 1 ? " cell" : " cells") + " left.~~", ChatFormatting.GOLD);
+            return;
+        }
+        int[] best = room(level, at, clicked);
+        if (best == null) {
+            Works.say(p, "~~There's no room to stand there: click the floor inside the cell.~~", ChatFormatting.GOLD);
+            return;
+        }
+        for (Cell c : b.cells) {
+            if (best[0] < c.x + c.w && c.x < best[0] + best[3] && best[2] < c.z + c.d && c.z < best[2] + best[4]
+                    && best[1] < c.y + c.h && c.y < best[1] + 2) {
+                Works.say(p, c.x == best[0] && c.y == best[1] && c.z == best[2] ? "~~That cell is already part of the jail.~~"
+                        : "!!That overlaps a cell!! already marked.", ChatFormatting.GOLD);
+                return;
+            }
+        }
+        Cell c = new Cell();
+        c.x = best[0];
+        c.y = best[1];
+        c.z = best[2];
+        c.w = best[3];
+        c.d = best[4];
+        b.cells.add(c);
+        LifeState.save();
+        BlockPos q = c.room();
+        level.sendParticles(p, net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, true, q.getX() + 1.0, q.getY() + 1.0,
+                q.getZ() + 1.0, 20, 0.6, 0.6, 0.6, 0);
+        level.playSound(null, q, SoundEvents.IRON_DOOR_CLOSE, SoundSource.PLAYERS, 0.7f, 1f);
+        Works.say(p, "Marked as a " + Msg.g("jail cell") + " (" + c.w + "x" + c.d + "). ~~The jail has " + b.cells.size()
+                + " cells now.~~", ChatFormatting.GOLD);
+    }
+
+    /** Room to stand: neither the block nor the one over it in the way. */
+    private static boolean standable(ServerLevel level, int x, int y, int z) {
+        return !solid(level, new BlockPos(x, y, z)) && !solid(level, new BlockPos(x, y + 1, z));
+    }
+
+    /** The room's floor-level corner, width and depth ({x, y, z, w, d}), or null with no room to stand. */
+    private static int[] room(ServerLevel level, BlockPos at, BlockPos clicked) {
+        BlockPos s = solid(level, at) ? clicked.above() : at;
+        if (solid(level, s)) {
+            return null;
+        }
+        for (int i = 0; i < 3 && !solid(level, s.below()); i++) {
+            s = s.below(); // down to its floor
+        }
+        int y = s.getY();
+        // walled in: everything you can walk to from here, if that's 4x4 or less
+        java.util.ArrayDeque<int[]> q = new java.util.ArrayDeque<>();
+        Set<Long> seen = new HashSet<>();
+        if (standable(level, s.getX(), y, s.getZ())) {
+            q.add(new int[] {s.getX(), s.getZ()});
+            seen.add(BlockPos.asLong(s.getX(), 0, s.getZ()));
+        }
+        int x0 = s.getX(), x1 = s.getX(), z0 = s.getZ(), z1 = s.getZ();
+        boolean leaks = q.isEmpty();
+        while (!q.isEmpty() && !leaks) {
+            int[] c = q.poll();
+            x0 = Math.min(x0, c[0]);
+            x1 = Math.max(x1, c[0]);
+            z0 = Math.min(z0, c[1]);
+            z1 = Math.max(z1, c[1]);
+            if (x1 - x0 >= 4 || z1 - z0 >= 4) {
+                leaks = true;
+                break;
+            }
+            for (int[] n : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int nx = c[0] + n[0], nz = c[1] + n[1];
+                if (standable(level, nx, y, nz) && seen.add(BlockPos.asLong(nx, 0, nz))) {
+                    q.add(new int[] {nx, nz});
+                }
+            }
+        }
+        if (!leaks) {
+            return new int[] {x0, y, z0, x1 - x0 + 1, z1 - z0 + 1};
+        }
+        // open on some side: the 2x2 here with the most wall (or corners) round it
+        int[] best = null;
+        int most = -1;
+        int[][] side = {{-1, 0}, {-1, 1}, {2, 0}, {2, 1}, {0, -1}, {1, -1}, {0, 2}, {1, 2}};
+        for (int ox = s.getX() - 1; ox <= s.getX(); ox++) {
+            for (int oz = s.getZ() - 1; oz <= s.getZ(); oz++) {
+                boolean clear = true;
+                for (int dx = 0; dx <= 1; dx++) {
+                    for (int dz = 0; dz <= 1; dz++) {
+                        clear &= standable(level, ox + dx, y, oz + dz);
+                    }
+                }
+                if (!clear) {
+                    continue;
+                }
+                int walls = 0;
+                for (int[] w : side) {
+                    for (int dy = 0; dy <= 1; dy++) {
+                        if (solid(level, new BlockPos(ox + w[0], y + dy, oz + w[1]))) {
+                            walls++;
+                        }
+                    }
+                }
+                if (walls > most) {
+                    most = walls;
+                    best = new int[] {ox, y, oz, 2, 2};
+                }
+            }
+        }
+        return best != null ? best : new int[] {s.getX(), y, s.getZ(), 1, 1};
+    }
+
+    /** Somewhere to put a prisoner: the room clear, and the village's own cells whole. */
+    static boolean usable(ServerLevel level, Cell c) {
+        if (c.auto) {
+            return sound(level, c.x, c.y, c.z);
+        }
+        for (int dx = 0; dx < c.w; dx++) {
+            for (int dz = 0; dz < c.d; dz++) {
+                for (int dy = 0; dy < c.h; dy++) {
+                    if (solid(level, new BlockPos(c.x + dx, c.y + dy, c.z + dz))) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    /** While the flag's on Jail: each cell's room outlined (gold kept for players, red with someone in it). */
+    static void outline(ServerLevel level, BlockPos main, Outlines.Out out) {
+        Book b = LifeState.data.jails.get(Builds.vkey(level, main));
+        if (b == null) {
+            return;
+        }
+        for (Cell c : b.cells) {
+            int col = !c.empty() ? 0xFF5040 : c.reserved ? 0xFFD24A : 0xD0D0D0;
+            for (int dx = 0; dx < c.w; dx++) {
+                for (int dz = 0; dz < c.d; dz++) {
+                    for (int dy = 0; dy < c.h; dy++) {
+                        out.add(c.x + dx, c.y + dy, c.z + dz, col);
+                    }
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- arrests
+
+    /** A guard or golem blow that would leave a player on 2 health or less: into a cell with them instead. */
+    static void onDamage(LivingDamageEvent.Pre e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || !LifeSettings.get().jails || Crimes.exempt(p) || held(p)
+                || !(e.getSource().getEntity() instanceof Mob m) || !(GuardCompat.isGuard(m) || m instanceof IronGolem)
+                || p.getHealth() - e.getNewDamage() > 2f) {
+            return;
+        }
+        if (arrest(p.serverLevel(), p, m)) {
+            e.setNewDamage(0);
+        }
+    }
+
+    /** The cell for a player: the one kept for players if it's free, else any free one, whole and loaded. */
+    private static Cell freeCell(ServerLevel level, Book b, boolean forPlayer) {
+        Cell any = null;
+        for (Cell c : b.cells) {
+            if (!c.empty() || !level.hasChunkAt(c.room()) || !usable(level, c) || c.reserved && !forPlayer) {
+                continue;
+            }
+            if (c.reserved) {
+                return c;
+            }
+            if (any == null) {
+                any = c;
+            }
+        }
+        return any;
+    }
+
+    private static boolean arrest(ServerLevel level, ServerPlayer p, Mob by) {
+        BlockPos bell = Crimes.bell(level, p.blockPosition(), 96);
+        if (bell == null) {
+            bell = Crimes.bell(level, by.blockPosition(), 96);
+        }
+        if (bell == null) {
+            return false;
+        }
+        BlockPos main = Crimes.main(level, bell);
+        String vk = Builds.vkey(level, main);
+        Book b = LifeState.data.jails.get(vk);
+        Cell c = b == null ? null : freeCell(level, b, true);
+        if (c == null) {
+            return false; // nowhere to put them: the guards fight on
+        }
+        long now = level.getGameTime();
+        standDown(level, p);
+        Crimes.standDown(level, p.blockPosition(), p);
+        p.stopRiding();
+        p.teleportTo(level, c.centre().x, c.y, c.centre().z, p.getYRot(), p.getXRot());
+        p.setDeltaMovement(Vec3.ZERO);
+        p.hurtMarked = true;
+        p.fallDistance = 0;
+        p.setRemainingFireTicks(0);
+        c.who = p.getUUID().toString();
+        c.name = p.getName().getString();
+        c.kind = "player";
+        c.since = now;
+        c.stage = 0;
+        c.due = now + 300 + RNG.nextInt(301); // 15 to 30 seconds
+        c.guard = "";
+        index();
+        HELD.put(p.getUUID(), key(vk, c));
+        LifeState.save();
+        level.playSound(null, c.room(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.HOSTILE, 1f, 0.8f);
+        if (Crimes.brokeOut(level, main, p)) {
+            confiscate(level, main, b, p);
+        }
+        String place = Standing.placeName(level, main);
+        Works.say(p, "You're beaten down and thrown in " + Msg.g("jail") + " in " + Msg.b(place)
+                + ".\n~~A guard will be along to read out your fines.~~", ChatFormatting.GOLD);
+        Rumors.add(level, main, p, "was thrown in jail in");
+        if (GuardCompat.isGuard(by)) {
+            VillageLifeApi.fire(by, p, "jailed", "");
+        }
+        VillageLife.LOG.info("[village_life] {} was jailed in {} (cell at {},{},{})", c.name, place, c.x, c.y, c.z);
+        return true;
+    }
+
+    private static boolean tool(net.minecraft.world.item.ItemStack s) {
+        return s.is(net.minecraft.tags.ItemTags.PICKAXES) || s.is(net.minecraft.tags.ItemTags.AXES)
+                || s.getItem() instanceof net.minecraft.world.item.PickaxeItem || s.getItem() instanceof net.minecraft.world.item.AxeItem;
+    }
+
+    /** Broke out before: their pickaxes and axes go into the village's supplies until the fine's paid. */
+    private static void confiscate(ServerLevel level, BlockPos main, Book b, ServerPlayer p) {
+        if (b.tools == null) {
+            b.tools = new HashMap<>();
+        }
+        Storehouse.Box box = Storehouse.box(level, main, Storehouse.SUPPLIES);
+        List<String> took = b.tools.computeIfAbsent(p.getUUID().toString(), k -> new ArrayList<>());
+        var inv = p.getInventory();
+        int n = 0;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            net.minecraft.world.item.ItemStack s = inv.getItem(i);
+            if (s.isEmpty() || !tool(s)) {
+                continue;
+            }
+            net.minecraft.world.item.ItemStack rest = box.addItem(s.copy());
+            int moved = s.getCount() - rest.getCount();
+            if (moved <= 0) {
+                continue; // the supplies are full: they keep it
+            }
+            net.minecraft.world.item.ItemStack taken = s.copy();
+            taken.setCount(moved);
+            took.add(taken.save(level.registryAccess()).toString());
+            inv.setItem(i, rest);
+            n += moved;
+        }
+        if (took.isEmpty()) {
+            b.tools.remove(p.getUUID().toString());
+        }
+        LifeState.save();
+        if (n > 0) {
+            p.inventoryMenu.broadcastChanges();
+            Works.say(p, "You broke out before, so the guards take your " + Msg.g("pickaxes and axes") + " (" + n
+                    + ") into the village's supplies.\n~~You get them back when your fine is paid.~~", ChatFormatting.GOLD);
+            VillageLife.LOG.info("[village_life] Took {} tools off {} (broke out before)", n, p.getName().getString());
+        }
+    }
+
+    /** Fine paid: whatever's left in the supplies of their confiscated tools goes back to them. */
+    static void returnTools(ServerLevel level, BlockPos bell, ServerPlayer p) {
+        BlockPos main = Crimes.main(level, bell);
+        Book b = LifeState.data.jails.get(Builds.vkey(level, main));
+        List<String> took = b == null || b.tools == null ? null : b.tools.remove(p.getUUID().toString());
+        if (took == null || took.isEmpty()) {
+            return;
+        }
+        Storehouse.Box box = Storehouse.box(level, main, Storehouse.SUPPLIES);
+        int back = 0, gone = 0;
+        for (String saved : took) {
+            net.minecraft.world.item.ItemStack want;
+            try {
+                want = net.minecraft.world.item.ItemStack.parse(level.registryAccess(),
+                        net.minecraft.nbt.TagParser.parseTag(saved)).orElse(net.minecraft.world.item.ItemStack.EMPTY);
+            } catch (Exception ex) {
+                continue;
+            }
+            int need = want.getCount();
+            for (int i = 0; i < box.getContainerSize() && need > 0; i++) {
+                net.minecraft.world.item.ItemStack s = box.getItem(i);
+                if (net.minecraft.world.item.ItemStack.isSameItemSameComponents(s, want)) {
+                    int k = Math.min(need, s.getCount());
+                    net.minecraft.world.item.ItemStack give = s.split(k);
+                    need -= k;
+                    back += k;
+                    if (!p.getInventory().add(give)) {
+                        p.drop(give, false);
+                    }
+                }
+            }
+            gone += need;
+        }
+        box.setChanged();
+        LifeState.save();
+        if (back > 0 || gone > 0) {
+            Works.say(p, back > 0 ? "Your " + Msg.g("pickaxes and axes") + " are handed back (" + back + ")."
+                    + (gone > 0 ? "\n~~" + gone + " had already been taken from the supplies.~~" : "")
+                    : "~~Your confiscated tools had already been taken from the supplies.~~", ChatFormatting.GOLD);
+        }
+    }
+
+    /** Every guard and golem after the player lets them be. */
+    private static void standDown(ServerLevel level, ServerPlayer p) {
+        for (Mob m : level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(48),
+                m -> m.isAlive() && (GuardCompat.isGuard(m) || m instanceof IronGolem))) {
+            if (m.getTarget() == p) {
+                m.setTarget(null);
+            }
+            if (m instanceof NeutralMob n && p.getUUID().equals(n.getPersistentAngerTarget())) {
+                n.stopBeingAngry();
+            }
+            if (m.getLastHurtByMob() == p) {
+                m.setLastHurtByMob(null);
+            }
+            m.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+        }
+    }
+
+    private static Mob nearestGuard(ServerLevel level, Vec3 at, double r) {
+        Mob best = null;
+        for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(r, 24, r),
+                m -> m.isAlive() && !m.isSleeping() && GuardCompat.isGuard(m))) {
+            if (best == null || m.distanceToSqr(at) < best.distanceToSqr(at)) {
+                best = m;
+            }
+        }
+        return best;
+    }
+
+    private static Mob guardOf(ServerLevel level, Cell c) {
+        if (c.guard == null || c.guard.isEmpty()) {
+            return null;
+        }
+        try {
+            Entity e = level.getEntity(UUID.fromString(c.guard));
+            return e instanceof Mob m && m.isAlive() ? m : null;
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
+    }
+
+    private static boolean inCell(Cell c, Entity e) {
+        return e.getX() > c.x - 0.4 && e.getX() < c.x + c.w + 0.4 && e.getZ() > c.z - 0.4 && e.getZ() < c.z + c.d + 0.4
+                && e.getY() > c.y - 1.2 && e.getY() < c.y + c.h + 0.2;
+    }
+
+    /** Every second: each jailed player's stay, step by step. */
+    private static void hold(MinecraftServer srv) {
+        Set<UUID> waiting = new HashSet<>();
+        for (var en : new ArrayList<>(HELD.entrySet())) {
+            ServerPlayer p = srv.getPlayerList().getPlayer(en.getKey());
+            if (p == null) {
+                continue; // away: the cell waits for them
+            }
+            Loc loc = find(en.getValue());
+            if (loc == null || !p.getUUID().toString().equals(loc.cell.who)) {
+                HELD.remove(en.getKey());
+                continue;
+            }
+            Cell c = loc.cell;
+            ServerLevel level = p.serverLevel();
+            if (!loc.vk.startsWith(level.dimension().location() + "|")) {
+                escaped(srv, p, loc, "leaving the jail");
+                continue;
+            }
+            if (!p.isAlive()) {
+                continue; // onDeath frees the cell
+            }
+            if (!inCell(c, p)) {
+                escaped(srv, p, loc, "breaking out of jail");
+                continue;
+            }
+            long now = level.getGameTime();
+            Mob guard = guardOf(level, c);
+            switch (c.stage) {
+                case 0 -> {
+                    if (now < c.due) {
+                        break;
+                    }
+                    Mob g = nearestGuard(level, c.centre(), 64);
+                    if (g != null) {
+                        c.stage = 1;
+                        c.guard = g.getUUID().toString();
+                        c.due = now + 800;
+                        g.getNavigation().moveTo(c.centre().x, c.y, c.centre().z, 0.8);
+                        LifeState.save();
+                    } else if (now >= c.due + 600) {
+                        read(level, p, loc, null); // no guard about: the fines come from the village all the same
+                    }
+                }
+                case 1 -> {
+                    if (guard == null) {
+                        c.stage = 0;
+                        c.due = now;
+                        break;
+                    }
+                    double dx = guard.getX() - c.centre().x, dz = guard.getZ() - c.centre().z;
+                    if (dx * dx + dz * dz < 3.6 * 3.6 && Math.abs(guard.getY() - c.y) < 3 || now >= c.due) {
+                        read(level, p, loc, guard);
+                    } else {
+                        guard.getNavigation().moveTo(c.centre().x, c.y, c.centre().z, 0.8);
+                    }
+                }
+                case 3 -> {
+                    if (Crimes.owed(level, c.room(), p) <= 0) {
+                        release(level, p, loc, guard, "Your fines are paid. The guard " + Msg.g("lets you out") + ".", true);
+                        break;
+                    }
+                    patrol(level, p, c, guard, now);
+                    if (guard != null && guard.distanceTo(p) < 16) {
+                        waiting.add(p.getUUID());
+                    }
+                }
+                default -> {
+                    if (Crimes.owed(level, c.room(), p) <= 0) {
+                        release(level, p, loc, guard, "Your fines are paid. The guard " + Msg.g("lets you out") + ".", true);
+                        break;
+                    }
+                    if (now >= c.due) {
+                        banish(level, p, loc, guard, "You give no answer, and that's taken as a refusal.");
+                        break;
+                    }
+                    if (guard != null) {
+                        guard.getNavigation().stop();
+                        guard.getLookControl().setLookAt(p);
+                    }
+                    if (guard == null || guard.distanceTo(p) < 16) {
+                        waiting.add(p.getUUID());
+                    }
+                }
+            }
+        }
+        asked = Set.copyOf(waiting);
+    }
+
+    /**
+     * Waiting it out: every 20-40 seconds a guard walks over, stands at the cell looking in for a few seconds, and goes
+     * back to their rounds. Not a word: just a reminder someone's watching.
+     */
+    private static void patrol(ServerLevel level, ServerPlayer p, Cell c, Mob guard, long now) {
+        if (guard == null) {
+            if (!c.guard.isEmpty()) {
+                c.guard = ""; // lost them (died, or wandered out of reach): the next one comes in time
+                c.leave = 0;
+                c.due = now + 400 + RNG.nextInt(401);
+            }
+            if (now < c.due) {
+                return;
+            }
+            Mob g = nearestGuard(level, c.centre(), 64);
+            if (g == null) {
+                c.due = now + 400;
+                return;
+            }
+            c.guard = g.getUUID().toString();
+            c.leave = 0;
+            c.due = now + 800; // forty seconds to get here
+            g.getNavigation().moveTo(c.centre().x, c.y, c.centre().z, 0.7);
+            return;
+        }
+        double dx = guard.getX() - c.centre().x, dz = guard.getZ() - c.centre().z;
+        boolean there = dx * dx + dz * dz < 3.6 * 3.6 && Math.abs(guard.getY() - c.y) < 3;
+        if (c.leave == 0 && there) {
+            c.leave = now + 100 + RNG.nextInt(61); // five to eight seconds' look
+        }
+        if (c.leave > 0 && now >= c.leave || c.leave == 0 && now >= c.due) {
+            guard.getNavigation().stop(); // back to their rounds
+            c.guard = "";
+            c.leave = 0;
+            c.due = now + 400 + RNG.nextInt(401); // the next in twenty to forty seconds
+            return;
+        }
+        if (c.leave > 0) {
+            guard.getNavigation().stop();
+            guard.getLookControl().setLookAt(p);
+        } else {
+            guard.getNavigation().moveTo(c.centre().x, c.y, c.centre().z, 0.7);
+        }
+    }
+
+    /** The guard reads out the fines: pay and go free, refuse (or can't) and be banished. */
+    private static void read(ServerLevel level, ServerPlayer p, Loc loc, Mob guard) {
+        Cell c = loc.cell;
+        int owed = Crimes.owed(level, c.room(), p);
+        if (owed <= 0) {
+            release(level, p, loc, guard, "You owe nothing, so you're " + Msg.g("let go") + " with a warning.", false);
+            return;
+        }
+        c.stage = 2;
+        c.due = level.getGameTime() + 1800; // a minute and a half to answer
+        LifeState.save();
+        String fine = Msg.g(owed + (owed == 1 ? " emerald" : " emeralds"));
+        Works.say(p, (guard != null ? Msg.b(guard.getName().getString()) + " reads out your fines: " : "Your fines are read out: ")
+                + fine + ". Pay and you " + Msg.g("walk free") + "; refuse, or come up short, and you're "
+                + Msg.g("banished") + ".\n~~Answer in chat (@jail): pay, refuse, or wait. Or sneak and hand the emeralds to the guard.~~",
+                ChatFormatting.GOLD);
+        if (guard != null) {
+            guard.getNavigation().stop();
+            guard.getLookControl().setLookAt(p);
+            VillageLifeApi.fire(guard, p, "jail_fines", String.valueOf(owed));
+        }
+    }
+
+    /** "@jail ...": 1 pay, -1 refuse, 2 wait, 0 unclear. What to tell them (or null when it's been said). Server thread. */
+    static String answer(ServerPlayer p, int verdict) {
+        index();
+        String key = HELD.get(p.getUUID());
+        Loc loc = key == null ? null : find(key);
+        if (loc == null || loc.cell.stage < 2) {
+            return key == null ? "You're not in jail." : "No one's asked you anything yet.";
+        }
+        ServerLevel level = p.serverLevel();
+        Mob guard = guardOf(level, loc.cell);
+        if (verdict == 0) {
+            return "The guard wants a plain answer: pay, refuse, or wait.";
+        }
+        if (verdict == 2) {
+            if (loc.cell.stage == 3) {
+                return "You're already waiting it out.";
+            }
+            Cell c = loc.cell;
+            c.stage = 3;
+            c.guard = "";
+            c.leave = 0;
+            c.due = level.getGameTime() + 400 + RNG.nextInt(401);
+            LifeState.save();
+            if (guard != null) {
+                guard.getNavigation().stop();
+            }
+            Works.say(p, "The guard leaves you to " + Msg.g("think it over") + ".\n~~Guards will look in now and then."
+                    + " Answer any time with @jail: pay or refuse.~~", ChatFormatting.GOLD);
+            return null;
+        }
+        if (verdict < 0) {
+            banish(level, p, loc, guard, "You refuse to pay.");
+            return null;
+        }
+        int owed = Crimes.owed(level, loc.cell.room(), p);
+        if (!Crimes.payFromPockets(level, loc.cell.room(), p, guard)) {
+            banish(level, p, loc, guard, "You can't pay the " + Msg.g(owed + " emeralds") + ".");
+            return null;
+        }
+        release(level, p, loc, guard, "You pay " + Msg.g(owed + (owed == 1 ? " emerald" : " emeralds"))
+                + ", and the guard " + Msg.g("lets you out") + ".", true);
+        return null;
+    }
+
+    /** Out of the cell, beside it (on the side nearest the bell). */
+    private static void putOutside(ServerLevel level, ServerPlayer p, Loc loc) {
+        Cell c = loc.cell;
+        BlockPos main = Works.bellOf(level, loc.vk);
+        BlockPos best = null;
+        double bd = Double.MAX_VALUE;
+        int[][] spots = {{-2, 0}, {-2, 1}, {3, 0}, {3, 1}, {0, -2}, {1, -2}, {0, 3}, {1, 3}};
+        for (int[] s : spots) {
+            for (int dy = -1; dy <= 2; dy++) {
+                BlockPos q = new BlockPos(c.x + s[0], c.y + dy, c.z + s[1]);
+                if (solid(level, q.below()) && !solid(level, q) && !solid(level, q.above())) {
+                    double d = main == null ? 0 : q.distSqr(main);
+                    if (d < bd) {
+                        best = q;
+                        bd = d;
+                    }
+                    break;
+                }
+            }
+        }
+        if (best == null) {
+            int x = c.x - 2, z = c.z;
+            best = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+        }
+        p.teleportTo(level, best.getX() + 0.5, best.getY(), best.getZ() + 0.5, p.getYRot(), p.getXRot());
+    }
+
+    private static void free(Loc loc, UUID who) {
+        loc.cell.free();
+        HELD.remove(who);
+        LifeState.save();
+    }
+
+    private static void release(ServerLevel level, ServerPlayer p, Loc loc, Mob guard, String msg, boolean paid) {
+        free(loc, p.getUUID());
+        putOutside(level, p, loc);
+        level.playSound(null, p.blockPosition(), SoundEvents.IRON_DOOR_OPEN, SoundSource.HOSTILE, 1f, 1f);
+        Works.say(p, msg, ChatFormatting.GOLD);
+        if (guard != null && paid) {
+            VillageLifeApi.fire(guard, p, "jail_paid", "");
+        }
+        VillageLife.LOG.info("[village_life] {} was let out of jail{}", p.getName().getString(), paid ? " (paid)" : "");
+    }
+
+    private static void banish(ServerLevel level, ServerPlayer p, Loc loc, Mob guard, String why) {
+        Cell c = loc.cell;
+        BlockPos main = Works.bellOf(level, loc.vk);
+        if (main == null) {
+            main = c.room();
+        }
+        Crimes.banishFromJail(level, c.room(), p, "refusing to pay their fines");
+        free(loc, p.getUUID());
+        // marched out past the edge of the village, the way the jail faces
+        Vec3 dir = new Vec3(c.centre().x - main.getX(), 0, c.centre().z - main.getZ());
+        dir = dir.lengthSqr() < 1 ? new Vec3(1, 0, 0) : dir.normalize();
+        double r = LifeSettings.get().banishRadius + 8;
+        int x = (int) Math.floor(main.getX() + dir.x * r), z = (int) Math.floor(main.getZ() + dir.z * r);
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        p.teleportTo(level, x + 0.5, y, z + 0.5, p.getYRot(), p.getXRot());
+        p.fallDistance = 0;
+        String place = Standing.placeName(level, main);
+        Works.say(p, why + " You're " + Msg.g("banished") + " from " + Msg.b(place)
+                + " for a day and marched out past its edge.\n~~Paying your fine to a guard lifts it.~~", ChatFormatting.GOLD);
+        if (guard != null) {
+            VillageLifeApi.fire(guard, p, "banished", String.valueOf(Crimes.owed(level, main, p)));
+        }
+        VillageLife.LOG.info("[village_life] {} was banished from {} from jail", p.getName().getString(), place);
+    }
+
+    private static void escaped(MinecraftServer srv, ServerPlayer p, Loc loc, String why) {
+        free(loc, p.getUUID());
+        ServerLevel level = null;
+        for (ServerLevel l : srv.getAllLevels()) {
+            if (loc.vk.startsWith(l.dimension().location() + "|")) {
+                level = l;
+            }
+        }
+        if (level == null) {
+            return;
+        }
+        int fine = Laws.fine(level, loc.cell.room(), LifeSettings.get().jailBreakFine);
+        Crimes.breakout(level, loc.cell.room(), p, LifeSettings.get().jailBreakFine, why);
+        Works.say(p, "!!You broke out of jail!!: a fine of " + Msg.g(fine + (fine == 1 ? " emerald" : " emeralds"))
+                + ", and the guards are after you.", ChatFormatting.GOLD);
+        Mob g = nearestGuard(level, loc.cell.centre(), 48);
+        if (g != null && g.level() == p.level()) {
+            VillageLifeApi.fire(g, p, "jail_break", "");
+        }
+        VillageLife.LOG.info("[village_life] {} broke out of jail", p.getName().getString());
+    }
+
+    /** Breaking a cell's bars, roof or floor: from inside it's breaking out; letting someone else out is a crime too. */
+    static void onBreak(BlockEvent.BreakEvent e) {
+        if (!(e.getLevel() instanceof ServerLevel level) || !(e.getPlayer() instanceof ServerPlayer p) || Crimes.exempt(p)
+                || !LifeSettings.get().jails) {
+            return;
+        }
+        String dim = level.dimension().location() + "|";
+        for (var en : LifeState.data.jails.entrySet()) {
+            if (!en.getKey().startsWith(dim)) {
+                continue;
+            }
+            for (Cell c : en.getValue().cells) {
+                if (!c.shell(e.getPos()) || c.empty()) {
+                    continue;
+                }
+                index();
+                if (c.who.equals(p.getUUID().toString())) {
+                    escaped(level.getServer(), p, new Loc(en.getKey(), en.getValue(), c), "breaking out of jail");
+                } else {
+                    int fine = Laws.fine(level, c.room(), LifeSettings.get().jailBreakFine);
+                    Crimes.breakout(level, c.room(), p, LifeSettings.get().jailBreakFine, "breaking into the jail");
+                    Works.say(p, "!!Breaking into the jail!!: a fine of " + Msg.g(fine + (fine == 1 ? " emerald" : " emeralds"))
+                            + ", and the guards are after you.", ChatFormatting.GOLD);
+                }
+                return;
+            }
+        }
+    }
+
+    /** A prisoner dying frees the cell; a monster killing one of the village's own has it on its record. */
+    static void onDeath(LivingDeathEvent e) {
+        if (e.getEntity().level().isClientSide()) {
+            return;
+        }
+        LivingEntity v = e.getEntity();
+        if (e.getSource().getEntity() instanceof Mob killer && killer instanceof net.minecraft.world.entity.monster.Enemy) {
+            String what = v instanceof net.minecraft.world.entity.npc.Villager ? "villager" : GuardCompat.isGuard(v) ? "guard"
+                    : v instanceof IronGolem ? "golem" : v.getPersistentData().getBoolean(Livestock.TAG) ? "livestock" : null;
+            if (what != null) {
+                String had = killer.getPersistentData().getString(KILLS);
+                killer.getPersistentData().putString(KILLS, had.isEmpty() ? what : had + "," + what);
+            }
+        }
+        if (LifeState.data.jails.isEmpty()) {
+            return;
+        }
+        String id = e.getEntity().getUUID().toString();
+        for (var en : LifeState.data.jails.entrySet()) {
+            for (Cell c : en.getValue().cells) {
+                if (id.equals(c.who)) {
+                    c.free();
+                    HELD.remove(e.getEntity().getUUID());
+                    LifeState.save();
+                    return;
+                }
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- captures
+
+    /** A monster's record: what it's killed of the village's own ("villager,golem"). */
+    static final String KILLS = "village_life:kills";
+    /** A prisoner: the cell it's in ("vk#x,y,z"). */
+    static final String PRISONER = "village_life:prisoner";
+    /** Put to death on Trial Day: its drops go to the village's Disposal (its vk). */
+    static final String EXECUTED = "village_life:executed";
+
+    static boolean prisoner(Entity e) {
+        return e.getPersistentData().contains(PRISONER);
+    }
+
+    /** Fits a cell and stays in one: no endermen, shulkers, vexes or bosses, nothing over 2 wide or 2 high. */
+    private static boolean capturable(Mob m) {
+        return (m instanceof net.minecraft.world.entity.monster.Enemy || m.level() instanceof ServerLevel sl && Targets.targeted(sl, m))
+                && !(m instanceof net.minecraft.world.entity.monster.EnderMan)
+                && !(m instanceof net.minecraft.world.entity.monster.Shulker) && !(m instanceof net.minecraft.world.entity.monster.Vex)
+                && !m.getType().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES) && m.getBbWidth() < 1.95f
+                && m.getBbHeight() < 1.99f && !m.hasCustomName() && !m.isLeashed() && !prisoner(m);
+    }
+
+    /** A guard's blow that leaves a monster on a tenth of its health or less: now and then, into a cell with it. */
+    static void onMobDamage(LivingDamageEvent.Pre e) {
+        if (!(e.getEntity() instanceof Mob m) || !(m.level() instanceof ServerLevel level) || !LifeSettings.get().jails
+                || !(e.getSource().getEntity() instanceof Mob by) || !GuardCompat.isGuard(by) || m.getHealth() - e.getNewDamage() > m.getMaxHealth() * 0.1f
+                || !capturable(m) || RNG.nextInt(100) >= LifeSettings.get().captureChance) {
+            return;
+        }
+        BlockPos bell = Crimes.bell(level, m.blockPosition(), 96);
+        if (bell == null) {
+            return;
+        }
+        BlockPos main = Crimes.main(level, bell);
+        String vk = Builds.vkey(level, main);
+        Book b = LifeState.data.jails.get(vk);
+        Cell c = b == null ? null : freeCell(level, b, false);
+        if (c == null) {
+            return; // no room: they fight it out
+        }
+        e.setNewDamage(0);
+        capture(level, m, vk, c, by);
+    }
+
+    private static void capture(ServerLevel level, Mob m, String vk, Cell c, Mob guard) {
+        m.stopRiding();
+        m.ejectPassengers();
+        m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+        m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
+        calm(m);
+        m.setPersistenceRequired();
+        String name = m.getType().getDescription().getString();
+        m.setCustomName(net.minecraft.network.chat.Component.literal(name));
+        m.getPersistentData().putString(PRISONER, key(vk, c));
+        m.teleportTo(c.centre().x, c.y, c.centre().z);
+        m.setDeltaMovement(Vec3.ZERO);
+        m.getNavigation().stop();
+        m.setRemainingFireTicks(0);
+        guard.setTarget(null);
+        c.who = m.getUUID().toString();
+        c.name = name;
+        c.kind = BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).toString();
+        c.since = level.getGameTime();
+        c.stage = 0;
+        c.kills = new ArrayList<>();
+        for (String k : m.getPersistentData().getString(KILLS).split(",")) {
+            if (!k.isBlank()) {
+                c.kills.add(k);
+            }
+        }
+        LifeState.save();
+        level.playSound(null, c.room(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.HOSTILE, 1f, 0.9f);
+        String k = killText(c.kills);
+        for (ServerPlayer p : level.players()) {
+            if (p.distanceToSqr(c.centre()) < 96 * 96) {
+                Works.say(p, "The guards have caught " + article(name) + Msg.b(name) + " and locked it in the " + Msg.g("jail")
+                        + "." + (k.isEmpty() ? "" : " ~~" + k + ".~~"), ChatFormatting.GOLD);
+            }
+        }
+        VillageLife.LOG.info("[village_life] Guards caught a {} for the jail at {},{},{}", name, c.x, c.y, c.z);
+    }
+
+    private static String article(String name) {
+        return "AEIOU".indexOf(Character.toUpperCase(name.charAt(0))) >= 0 ? "an " : "a ";
+    }
+
+    private static void calm(Mob m) {
+        m.setTarget(null);
+        if (m instanceof NeutralMob n) {
+            n.stopBeingAngry();
+        }
+        m.setLastHurtByMob(null);
+        m.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+    }
+
+    /** Prisoners go after no one, and no mob goes after them (guards would shoot through the bars). */
+    static void onTarget(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent e) {
+        LivingEntity to = e.getNewAboutToBeSetTarget();
+        if (to != null && !e.getEntity().level().isClientSide() && (prisoner(e.getEntity()) || prisoner(to))) {
+            e.setCanceled(true);
+        }
+    }
+
+    /** Every second: prisoners kept harmless and in their cells (put back, or loose if the cell's broken). */
+    private static void prisoners(MinecraftServer srv) {
+        for (ServerLevel level : srv.getAllLevels()) {
+            String dim = level.dimension().location() + "|";
+            for (var en : LifeState.data.jails.entrySet()) {
+                if (!en.getKey().startsWith(dim)) {
+                    continue;
+                }
+                for (Cell c : en.getValue().cells) {
+                    if (c.empty() || c.player() || !level.hasChunkAt(c.room())) {
+                        continue;
+                    }
+                    Entity e;
+                    try {
+                        e = level.getEntity(UUID.fromString(c.who));
+                    } catch (IllegalArgumentException ex) {
+                        c.free();
+                        continue;
+                    }
+                    if (!(e instanceof Mob m) || !m.isAlive()) {
+                        continue; // not loaded yet
+                    }
+                    if (m.getTarget() != null) {
+                        calm(m);
+                    }
+                    if (!m.getMainHandItem().isEmpty()) {
+                        m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
+                    }
+                    if (inCell(c, m)) {
+                        continue;
+                    }
+                    if (usable(level, c) && m.distanceToSqr(c.centre()) < 8 * 8) {
+                        m.teleportTo(c.centre().x, c.y, c.centre().z); // slipped through somehow: back it goes
+                        continue;
+                    }
+                    loose(level, m, c);
+                }
+            }
+            trials(level);
+        }
+    }
+
+    /** A prisoner out of a broken cell: a monster again. */
+    private static void loose(ServerLevel level, Mob m, Cell c) {
+        m.getPersistentData().remove(PRISONER);
+        m.setCustomName(null);
+        c.free();
+        LifeState.save();
+        for (ServerPlayer p : level.players()) {
+            if (p.distanceToSqr(m) < 64 * 64) {
+                Works.say(p, "!!The " + m.getType().getDescription().getString() + " has escaped the jail!!", ChatFormatting.GOLD);
+            }
+        }
+    }
+
+    /** Executed prisoners' drops go to the village's Disposal. */
+    static void onDrops(net.neoforged.neoforge.event.entity.living.LivingDropsEvent e) {
+        if (!(e.getEntity().level() instanceof ServerLevel level) || !e.getEntity().getPersistentData().contains(EXECUTED)) {
+            return;
+        }
+        BlockPos main = Works.bellOf(level, e.getEntity().getPersistentData().getString(EXECUTED));
+        if (main == null) {
+            return;
+        }
+        Storehouse.Box box = Storehouse.box(level, main, Storehouse.DISPOSAL);
+        List<net.minecraft.world.entity.item.ItemEntity> left = new ArrayList<>();
+        for (net.minecraft.world.entity.item.ItemEntity it : e.getDrops()) {
+            net.minecraft.world.item.ItemStack rest = box.addItem(it.getItem().copy());
+            if (!rest.isEmpty()) {
+                it.setItem(rest);
+                left.add(it);
+            }
+        }
+        e.getDrops().clear();
+        e.getDrops().addAll(left);
+    }
+
+    // ---------------------------------------------------------------- Trial Day
+
+    /** Trials under way: village -> where the folk gather, and when the next prisoner goes. */
+    private static final Map<String, long[]> TRIALS = new HashMap<>();
+
+    private static List<Cell> held(Book b) {
+        List<Cell> out = new ArrayList<>();
+        for (Cell c : b.cells) {
+            if (!c.empty() && !c.player()) {
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
+    /** On Trial Day, from midday: the village gathers by the cells, and the prisoners are put to death one by one. */
+    private static void trials(ServerLevel level) {
+        if (!level.dimensionType().hasSkyLight()) {
+            return; // no moon, no calendar (and no clearing the Overworld's trials)
+        }
+        if (!Calendar.TRIAL.equals(Calendar.today(level))) {
+            String dim = level.dimension().location() + "|";
+            TRIALS.keySet().removeIf(k -> k.startsWith(dim));
+            return;
+        }
+        long tod = level.getDayTime() % 24000L, day = Calendar.day(level), now = level.getGameTime();
+        if (tod < 6000 || tod >= 12000) {
+            return;
+        }
+        Set<String> seen = new HashSet<>();
+        for (ServerPlayer p : level.players()) {
+            BlockPos bell = Crimes.bell(level, p.blockPosition(), 96);
+            if (bell == null) {
+                continue;
+            }
+            BlockPos main = Crimes.main(level, bell);
+            String vk = Builds.vkey(level, main);
+            Book b = LifeState.data.jails.get(vk);
+            if (!seen.add(vk) || b == null || b.trialDone == day) {
+                continue;
+            }
+            List<Cell> left = held(b);
+            String place = Standing.placeName(level, main);
+            long[] tr = TRIALS.get(vk);
+            if (tr == null) {
+                if (left.isEmpty()) {
+                    b.trialDone = day; // an empty jail: nothing to try
+                    LifeState.save();
+                    continue;
+                }
+                BlockPos spot = front(level, left.get(0), main, 4);
+                tr = new long[] {spot.asLong(), now + 400};
+                TRIALS.put(vk, tr);
+                BlockPos look = left.get(0).room();
+                int i = 0;
+                for (net.minecraft.world.entity.npc.Villager v : Laws.folk(level, main)) {
+                    if (v.isSleeping() || v.isBaby()) {
+                        continue;
+                    }
+                    double a = i++ * 2.4;
+                    int x = spot.getX() + (int) Math.round(Math.cos(a) * (2 + i % 3)), z = spot.getZ() + (int) Math.round(Math.sin(a) * (2 + i % 3));
+                    Builds.keepFor(level, v, Builds.groundAtPublic(level, x, z).above(), look, 2400);
+                }
+                for (ServerPlayer o : level.players()) {
+                    if (o.distanceToSqr(main.getX(), main.getY(), main.getZ()) < 128 * 128) {
+                        Works.say(o, "**It's [[Trial Day]]** in " + Msg.g(place) + ": the village gathers at the jail, where "
+                                + Msg.g(left.size() + (left.size() == 1 ? " prisoner" : " prisoners")) + " will be put to death.",
+                                ChatFormatting.GOLD);
+                    }
+                }
+                LifeState.save();
+                continue;
+            }
+            if (now < tr[1]) {
+                continue;
+            }
+            if (left.isEmpty()) {
+                b.trialDone = day;
+                TRIALS.remove(vk);
+                LifeState.save();
+                for (ServerPlayer o : level.players()) {
+                    if (o.distanceToSqr(main.getX(), main.getY(), main.getZ()) < 128 * 128) {
+                        Works.say(o, "The trial in " + Msg.g(place) + " is over. ~~What they left behind is in the Disposal.~~",
+                                ChatFormatting.GOLD);
+                    }
+                }
+                continue;
+            }
+            Cell c = left.get(0);
+            Entity e = null;
+            try {
+                e = level.getEntity(UUID.fromString(c.who));
+            } catch (IllegalArgumentException ignored) {
+            }
+            tr[1] = now + 100; // five seconds between them
+            if (!(e instanceof Mob m) || !m.isAlive()) {
+                if (level.hasChunkAt(c.room())) {
+                    c.free(); // gone (and not just unloaded)
+                    LifeState.save();
+                }
+                continue;
+            }
+            Mob g = nearestGuard(level, c.centre(), 16);
+            if (g != null) {
+                g.getLookControl().setLookAt(m);
+                g.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            }
+            String k = killText(c.kills), name = c.name; // (the death clears the cell)
+            m.getPersistentData().putString(EXECUTED, vk);
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, m.getX(), m.getY() + 1, m.getZ(), 20, 0.3, 0.5, 0.3, 0.1);
+            level.playSound(null, m.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 1f, 0.8f);
+            m.kill();
+            for (ServerPlayer o : level.players()) {
+                if (o.distanceToSqr(m) < 96 * 96) {
+                    Works.say(o, "The village puts the " + Msg.b(name) + " to death." + (k.isEmpty() ? "" : " ~~" + k + ".~~"),
+                            ChatFormatting.GOLD);
+                }
+            }
+            VillageLife.LOG.info("[village_life] Trial Day in {}: the {} was put to death", place, name);
+        }
+    }
+
+    /** A spot {@code out} blocks out from a cell, on the side facing the bell. */
+    private static BlockPos front(ServerLevel level, Cell c, BlockPos main, int out) {
+        BlockPos best = null;
+        double bd = Double.MAX_VALUE;
+        for (int[] d : new int[][] {{-out, 0}, {out + 1, 0}, {0, -out}, {0, out + 1}}) {
+            int x = c.x + d[0] + (d[0] == 0 ? 1 : 0), z = c.z + d[1] + (d[1] == 0 ? 1 : 0);
+            BlockPos g = Builds.groundAtPublic(level, x, z).above();
+            double dd = g.distSqr(main);
+            if (dd < bd) {
+                best = g;
+                bd = dd;
+            }
+        }
+        return best;
+    }
+
+    // ---------------------------------------------------------------- pardons
+
+    /** The next Trial Day from today (today included). */
+    private static long nextTrial(long day) {
+        long d = day;
+        while (!Calendar.TRIAL.equals(Calendar.kind(d))) {
+            d++;
+        }
+        return d;
+    }
+
+    /** A pardon vote held that day would come before the prisoners are tried. */
+    static boolean beforeTrial(ServerLevel level, long voteDay) {
+        return voteDay < nextTrial(Calendar.day(level));
+    }
+
+    /** The monsters in this village's jail. */
+    static List<Cell> prisoners(ServerLevel level, BlockPos bell) {
+        Book b = LifeState.data.jails.get(Builds.vkey(level, Crimes.main(level, bell)));
+        return b == null ? List.of() : held(b);
+    }
+
+    private static Cell cellOf(ServerLevel level, BlockPos bell, String who) {
+        for (Cell c : prisoners(level, bell)) {
+            if (c.who.equals(who)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    /** A pardon vote item for this prisoner, or null. */
+    static Votes.Item pardonItem(ServerLevel level, BlockPos bell, String who) {
+        Cell c = cellOf(level, bell, who);
+        return c == null ? null : Votes.item("pardon", "", c.who, c.name, "Pardon the " + c.name);
+    }
+
+    /** Now and then a villager wants a prisoner spared: a pardon for one of them, if the vote's before Trial Day. */
+    static Votes.Item pardonSuggestion(ServerLevel level, BlockPos bell, long voteDay) {
+        List<Cell> in = prisoners(level, bell);
+        if (in.isEmpty() || !beforeTrial(level, voteDay)) {
+            return null;
+        }
+        return pardonItem(level, bell, in.get(RNG.nextInt(in.size())).who);
+    }
+
+    /**
+     * How much the village wants this prisoner spared: zombies and skeletons hardly ever, spiders seldom, slimes
+     * readily enough; every villager, guard, golem or animal it killed weighs heavily against it.
+     */
+    static int pardonNeed(ServerLevel level, BlockPos bell, String who) {
+        Cell c = cellOf(level, bell, who);
+        if (c == null) {
+            return -60;
+        }
+        String k = c.kind.substring(c.kind.indexOf(':') + 1);
+        int s = k.contains("zombie") || k.contains("skeleton") || k.equals("husk") || k.equals("drowned") || k.equals("stray")
+                || k.equals("bogged") ? -45 : k.contains("spider") ? -22 : k.contains("slime") || k.equals("magma_cube") ? 2 : -30;
+        return s - Math.min(75, c.kills.size() * 25);
+    }
+
+    /** Pardoned: an animal joins the village's livestock in the pen; anything else is led out past the palisade. */
+    static void pardon(ServerLevel level, BlockPos bell, String who) {
+        Cell c = cellOf(level, bell, who);
+        if (c == null) {
+            return;
+        }
+        Entity e = null;
+        try {
+            e = level.getEntity(UUID.fromString(who));
+        } catch (IllegalArgumentException ignored) {
+        }
+        String name = c.name;
+        c.free();
+        LifeState.save();
+        BlockPos main = Crimes.main(level, bell);
+        boolean animal = e instanceof net.minecraft.world.entity.animal.Animal;
+        if (e instanceof Mob m) {
+            m.getPersistentData().remove(PRISONER);
+            m.setCustomName(null);
+            BlockPos to;
+            if (animal) {
+                BlockPos pen = Recruits.pen(level, main);
+                to = pen != null ? pen : main;
+                to = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, to.offset(RNG.nextInt(3) - 1, 0, RNG.nextInt(3) - 1));
+                m.getPersistentData().putBoolean(Livestock.TAG, true); // one of the village's own now
+            } else {
+                // out past the palisade (or the village's edge), on the jail's side
+                Vec3 dir = new Vec3(c.centre().x - main.getX(), 0, c.centre().z - main.getZ());
+                dir = dir.lengthSqr() < 1 ? new Vec3(1, 0, 0) : dir.normalize();
+                double r = Targets.bounds(level, main) + 6;
+                int x = (int) Math.floor(main.getX() + dir.x * r), z = (int) Math.floor(main.getZ() + dir.z * r);
+                to = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            }
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, m.getX(), m.getY() + 1, m.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
+            m.teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
+            m.getNavigation().stop();
+        }
+        for (ServerPlayer p : level.players()) {
+            if (p.distanceToSqr(main.getX(), main.getY(), main.getZ()) < 128 * 128) {
+                Works.say(p, "The " + Msg.b(name) + " is " + Msg.g("pardoned") + (animal ? " and joins the village's livestock."
+                        : ", led out past the edge of " + Msg.g(Standing.placeName(level, main)) + " and let go."), ChatFormatting.GOLD);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- the Ledger
+
+    /** "killed 2 villagers and a golem", or "". */
+    static String killText(List<String> kills) {
+        if (kills == null || kills.isEmpty()) {
+            return "";
+        }
+        Map<String, Integer> n = new java.util.LinkedHashMap<>();
+        for (String k : kills) {
+            n.merge(k, 1, Integer::sum);
+        }
+        List<String> parts = new ArrayList<>();
+        for (var en : n.entrySet()) {
+            String w = en.getKey();
+            int k = en.getValue();
+            parts.add(k == 1 ? ("aeiou".indexOf(w.charAt(0)) >= 0 ? "an " : "a ") + w
+                    : k + " " + (w.equals("livestock") ? w : w + "s"));
+        }
+        String s = parts.size() == 1 ? parts.get(0)
+                : String.join(", ", parts.subList(0, parts.size() - 1)) + " and " + parts.get(parts.size() - 1);
+        return "Killed " + s;
+    }
+
+    private static String ago(ServerLevel level, long since) {
+        long m = Math.max(0, level.getGameTime() - since) / 1200;
+        return m < 1 ? "just now" : m < 60 ? m + (m == 1 ? " minute ago" : " minutes ago")
+                : (m / 60) + ((m / 60) == 1 ? " hour ago" : " hours ago");
+    }
+
+    /** Threats → Jail: each cell, who's in it, what they've done, and a camera on it. */
+    static void show(ServerPlayer p, ServerLevel level, BlockPos bell) {
+        BlockPos main = Crimes.main(level, bell);
+        Book b = LifeState.data.jails.get(Builds.vkey(level, main));
+        List<Net.Row> rows = new ArrayList<>();
+        int i = 0, full = 0;
+        if (b != null) {
+            for (Cell c : b.cells) {
+                i++;
+                String title = "Cell " + i + (c.auto ? "" : " · built by hand");
+                String sub;
+                List<String> icon;
+                if (c.empty()) {
+                    sub = c.reserved ? "Empty · kept for lawbreakers" : "Empty";
+                    icon = List.of("minecraft:iron_bars");
+                } else {
+                    full++;
+                    String k = killText(c.kills);
+                    if (c.player()) {
+                        sub = c.name + " · jailed " + ago(level, c.since) + (c.stage == 3 ? " · waiting it out" : c.stage == 2 ? " · fines read" : " · waiting for a guard");
+                        icon = List.of("minecraft:player_head");
+                    } else {
+                        sub = c.name + " · caught " + ago(level, c.since);
+                        icon = Threats.egg(c.kind);
+                        if (icon.isEmpty()) {
+                            icon = List.of("minecraft:iron_bars");
+                        }
+                    }
+                    if (!k.isEmpty()) {
+                        sub += " · " + k;
+                    }
+                }
+                rows.add(new Net.Row(title, sub, icon, "View", Net.view(c.x - 1, c.y - 1, c.z - 1, c.x + c.w, c.y + c.h, c.z + c.d)));
+            }
+        }
+        if (rows.isEmpty()) {
+            rows.add(new Net.Row("No cells yet", b != null && b.made ? "Mark cells you've built with the Rallying Flag (Jail)"
+                    : "The village will put up its jail once there's a quiet spot near the bell"));
+        }
+        rows.add(Net.divider("Your own cells"));
+        rows.add(new Net.Row("Mark a cell anywhere", "Click the floor inside it with the Rallying Flag (Jail); walls round it keep prisoners in",
+                List.of("minecraft:iron_bars"), "", ""));
+        Net.show(p, new Net.Board("ledger", "Jail", Standing.placeName(level, main) + " · " + (i - full) + " of " + i
+                + (i == 1 ? " cell" : " cells") + " free", List.of(new Net.Page("Cells", rows, List.of())), 0, true));
+    }
+}

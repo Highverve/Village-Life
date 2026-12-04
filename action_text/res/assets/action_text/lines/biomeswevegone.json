@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "biomeswevegone:man_o_war": {
+      "idle": [
+        "*bloop*",
+        "*blub*",
+        "*plish*",
+        "*bloop bloop*",
+        "*glub*"
+      ],
+      "stared": [
+        "*bloop?*"
+      ],
+      "hurt": [
+        "*SQUELCH*",
+        "*ZZT*",
+        "*blorp*"
+      ],
+      "attack_start": [
+        "*ZZZT*",
+        "*TSSS*"
+      ],
+      "death": [
+        "*glub...*",
+        "*blub...*"
+      ]
+    },
+    "biomeswevegone:oddion": {
+      "idle": [
+        "*wiggle wiggle*",
+        "*pop*",
+        "*boing boing*",
+        "*squeak*",
+        "*shk shk*"
+      ],
+      "idle_rain": [
+        "*squee!*"
+      ],
+      "greet": [
+        "*POP*",
+        "*squeak!*"
+      ],
+      "stared": [
+        "*eep...*",
+        "*squee...*"
+      ],
+      "hurt": [
+        "*SQUEEEE*",
+        "*PFFFT*",
+        "*EEK*"
+      ],
+      "water": [
+        "*bloop*"
+      ],
+      "death": [
+        "*squee...*",
+        "*eep...*"
+      ]
+    },
+    "biomeswevegone:pumpkin_warden": {
+      "idle": [
+        "*crackle*",
+        "*thump thump*",
+        "*rustle*",
+        "*creeeak*",
+        "*thonk*"
+      ],
+      "idle_night": [
+        "*crackle crackle*"
+      ],
+      "greet": [
+        "*creak*",
+        "*creak creak*"
+      ],
+      "stared": [
+        "*heh heh*",
+        "*rustle rustle*"
+      ],
+      "hurt": [
+        "*SNAP*",
+        "*THONK*",
+        "*SPLUTCH*"
+      ],
+      "low_health": [
+        "*fzzz...*"
+      ],
+      "attack_start": [
+        "*WHIP CRACK*",
+        "*CREEEAAAK*"
+      ],
+      "burning": [
+        "*sizzle*"
+      ],
+      "death": [
+        "*fff...*",
+        "*creeak...*"
+      ]
+    }
+  }
+}

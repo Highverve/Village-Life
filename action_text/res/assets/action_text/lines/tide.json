@@ -1,0 +1,134 @@
+{
+  "entities": {
+    "tide:great_white_shark": {
+      "idle": [
+        "*sploosh*",
+        "*swish*",
+        "*swish swish*",
+        "*glub*"
+      ],
+      "stared": [
+        "*blub*"
+      ],
+      "hurt": [
+        "*SPLASH*",
+        "*SNAP*",
+        "*SPLOOSH*"
+      ],
+      "attack_start": [
+        "*WHOOSH*",
+        "*CHOMP*"
+      ],
+      "attacking": [
+        "*CHOMP CHOMP*"
+      ],
+      "death": [
+        "*glub...*",
+        "*blub...*"
+      ]
+    },
+    "tide:manta_ray": {
+      "idle": [
+        "*whooosh*",
+        "*swish*",
+        "*fwoom*",
+        "*blub*"
+      ],
+      "greet": [
+        "*whoosh*"
+      ],
+      "hurt": [
+        "*FWOOSH*",
+        "*SWISH*",
+        "*ripple*"
+      ],
+      "death": [
+        "*blub...*",
+        "*fwump*"
+      ]
+    },
+    "tide:pentapus": {
+      "idle": [
+        "*squish*",
+        "*blub*",
+        "*squelch*",
+        "*bloop*"
+      ],
+      "stared": [
+        "*blub?*"
+      ],
+      "hurt": [
+        "*PFFFT*",
+        "*WHOOSH*",
+        "*SPLISH*"
+      ],
+      "death": [
+        "*squish...*",
+        "*glub...*"
+      ]
+    },
+    "tide:snatcher_squid": {
+      "idle": [
+        "*squelch*",
+        "*blub*",
+        "*glub glub*",
+        "*bloop*"
+      ],
+      "stared": [
+        "*shlup*"
+      ],
+      "hurt": [
+        "*PFFT*",
+        "*WHOOSH*",
+        "*SQUELCH*"
+      ],
+      "attack_start": [
+        "*SHLAP*"
+      ],
+      "death": [
+        "*squish...*",
+        "*glub...*"
+      ]
+    },
+    "tide:saturn_cuttlefish": {
+      "idle": [
+        "*bloop*",
+        "*blub*",
+        "*flutter*",
+        "*bloop bloop*"
+      ],
+      "stared": [
+        "*blip*"
+      ],
+      "hurt": [
+        "*PFFT*",
+        "*ZIP*",
+        "*BLOOP*"
+      ],
+      "death": [
+        "*blub...*",
+        "*bloop...*"
+      ]
+    },
+    "tide:luminescent_jellyfish": {
+      "idle": [
+        "*bloop*",
+        "*blub*",
+        "*glub*",
+        "*bloop bloop*"
+      ],
+      "stared": [
+        "*blip...*"
+      ],
+      "hurt": [
+        "*SPLISH*",
+        "*squelch*",
+        "*blorp*"
+      ],
+      "death": [
+        "*bloop...*",
+        "*blub...*"
+      ]
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "entities": {
+    "guardvillagers:guard": {
+      "idle": [
+        "All quiet on the watch.",
+        "*shink shink*",
+        "Stay alert. Stay alive.",
+        "Another day, another patrol.",
+        "*hmm...*",
+        "Hrm. My boots need mending."
+      ],
+      "idle_night": [
+        "Keep to the lights, traveler.",
+        "Zombies about. Stay close."
+      ],
+      "idle_rain": [
+        "Rain again. Armor will rust."
+      ],
+      "greet": [
+        "Good day, {player}.",
+        "Safe travels, friend.",
+        "Hail, traveler."
+      ],
+      "stared": [
+        "Move along, citizen.",
+        "Something on my helmet?"
+      ],
+      "attack_start": [
+        "To arms!",
+        "Protect the village!",
+        "Halt, fiend!"
+      ],
+      "attacking": [
+        "Hold the line!",
+        "For the village!",
+        "You won't pass!"
+      ],
+      "hurt": [
+        "Hrk!",
+        "Just a scratch!",
+        "Blast!",
+        "*grrgh*"
+      ],
+      "low_health": [
+        "I need a healer!",
+        "Fall back... regroup..."
+      ],
+      "burning": [
+        "Fire! Get water!"
+      ],
+      "water": [
+        "Not in full armor...!"
+      ],
+      "death": [
+        "Protect... the village...",
+        "My watch... has ended...",
+        "Tell them... I stood..."
+      ]
+    }
+  }
+}

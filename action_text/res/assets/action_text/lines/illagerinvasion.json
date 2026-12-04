@@ -1,0 +1,379 @@
+{
+  "entities": {
+    "illagerinvasion:alchemist": {
+      "idle": [
+        "*blub blub*",
+        "Hmm. Needs more toadstool.",
+        "*sniff... blech*",
+        "Volatile. Perfect.",
+        "*clink clink*"
+      ],
+      "greet": [
+        "Care to taste-test?",
+        "Stand back. It's unstable."
+      ],
+      "stared": [
+        "What? Never seen a genius?"
+      ],
+      "attack_start": [
+        "Catch!",
+        "Let's test this one on you!",
+        "Bottoms up!"
+      ],
+      "attacking": [
+        "Ha! Breathe deep!",
+        "Another batch, coming up!"
+      ],
+      "hurt": [
+        "My flasks!",
+        "Gah!",
+        "Careful, I'm fragile!"
+      ],
+      "low_health": [
+        "Where's that healing brew?"
+      ],
+      "death": [
+        "The formula... was wrong...",
+        "*KSSSHH*"
+      ]
+    },
+    "illagerinvasion:archivist": {
+      "idle": [
+        "*fwip*",
+        "Hm. Fascinating.",
+        "The old texts warned of you.",
+        "*hmmm*",
+        "Knowledge is the sharpest blade."
+      ],
+      "greet": [
+        "Shh. I am reading.",
+        "Another chapter walks in."
+      ],
+      "stared": [
+        "You'd make a fine footnote."
+      ],
+      "attack_start": [
+        "Rise, pages!",
+        "I've read how this ends.",
+        "Let me write your ending."
+      ],
+      "attacking": [
+        "Chapter closed!",
+        "Levitate, fool!"
+      ],
+      "hurt": [
+        "My books!",
+        "Barbarian!",
+        "*FWAP-FWAP*"
+      ],
+      "death": [
+        "The final... page...",
+        "*THUMP*"
+      ]
+    },
+    "illagerinvasion:basher": {
+      "idle": [
+        "*THUNK THUNK*",
+        "Hrmm.",
+        "*crk*",
+        "*hmph*"
+      ],
+      "greet": [
+        "Hrmph. Move."
+      ],
+      "attack_start": [
+        "*RRRAAAH*",
+        "Smash!",
+        "Hrrah!"
+      ],
+      "attacking": [
+        "*BONK*",
+        "Break!"
+      ],
+      "hurt": [
+        "Hrk!",
+        "*HNGH*",
+        "Is that all?"
+      ],
+      "death": [
+        "Hrrgh...",
+        "*CRASH*"
+      ]
+    },
+    "illagerinvasion:firecaller": {
+      "idle": [
+        "*fwoosh*",
+        "Everything burns, eventually.",
+        "*crackle*",
+        "The pyre awaits.",
+        "*heh heh*"
+      ],
+      "greet": [
+        "You look flammable."
+      ],
+      "stared": [
+        "Do you see the fire in me?"
+      ],
+      "attack_start": [
+        "Burn!",
+        "Let the fire take you!",
+        "Ash and embers!"
+      ],
+      "attacking": [
+        "Feel the heat!",
+        "Ha! Dance in the flames!"
+      ],
+      "hurt": [
+        "Aargh!",
+        "You'll burn for that!",
+        "*KSSHT*"
+      ],
+      "water": [
+        "No! Not water!"
+      ],
+      "death": [
+        "The flame... dies...",
+        "*fssss...*"
+      ]
+    },
+    "illagerinvasion:inquisitor": {
+      "idle": [
+        "*shhk shhk*",
+        "Heresy is everywhere.",
+        "Confess.",
+        "*hrrm*",
+        "None escape judgment."
+      ],
+      "greet": [
+        "State your crimes.",
+        "You are under suspicion."
+      ],
+      "stared": [
+        "Your guilt is plain to see."
+      ],
+      "attack_start": [
+        "Judgment falls!",
+        "Heretic!",
+        "Your sentence is death!"
+      ],
+      "attacking": [
+        "Repent!",
+        "Kneel before the law!"
+      ],
+      "hurt": [
+        "Insolence!",
+        "*HRNGH*",
+        "You add to your crimes!"
+      ],
+      "low_health": [
+        "Justice... will prevail..."
+      ],
+      "death": [
+        "I... am judged...",
+        "The court... falls..."
+      ]
+    },
+    "illagerinvasion:invoker": {
+      "idle": [
+        "*hmmmmm*",
+        "Power flows through me.",
+        "The vexes whisper to me.",
+        "Kneel, and you may live.",
+        "*clink*"
+      ],
+      "greet": [
+        "You stand before the Invoker.",
+        "A worm, at my feet."
+      ],
+      "stared": [
+        "Yes. Behold true power."
+      ],
+      "attack_start": [
+        "Kneel before the Invoker!",
+        "Vexes! Tear them apart!",
+        "Witness my wrath!"
+      ],
+      "attacking": [
+        "Pathetic!",
+        "The earth itself obeys me!",
+        "You cannot touch me!"
+      ],
+      "hurt": [
+        "You dare?!",
+        "Impossible!",
+        "My shield!"
+      ],
+      "low_health": [
+        "No... I am the Invoker!",
+        "This cannot be!"
+      ],
+      "death": [
+        "My power... gone...",
+        "Curse... you...",
+        "The magic... fades..."
+      ]
+    },
+    "illagerinvasion:marauder": {
+      "idle": [
+        "*whff whff*",
+        "Hah. Easy pickings.",
+        "*hmm?*",
+        "*heh heh*"
+      ],
+      "greet": [
+        "What's in your pockets?"
+      ],
+      "attack_start": [
+        "Plunder!",
+        "Catch this!",
+        "Raid! Raid!"
+      ],
+      "attacking": [
+        "*HYAH*",
+        "Come here!"
+      ],
+      "hurt": [
+        "Argh!",
+        "*OOF*",
+        "You'll pay!"
+      ],
+      "death": [
+        "Not... my loot...",
+        "*clunk*"
+      ]
+    },
+    "illagerinvasion:necromancer": {
+      "idle": [
+        "The dead are restless today.",
+        "*click clack*",
+        "Every grave is an army.",
+        "*heh heh heh*",
+        "Rest is for the living."
+      ],
+      "idle_night": [
+        "The night belongs to my servants."
+      ],
+      "greet": [
+        "Ah. Fresh material.",
+        "Not dead yet? Pity."
+      ],
+      "stared": [
+        "I wonder how you'd look... risen."
+      ],
+      "attack_start": [
+        "Rise, my servants!",
+        "Arise! Feast!",
+        "Death obeys me!"
+      ],
+      "attacking": [
+        "More! Rise again!",
+        "Join my legion!"
+      ],
+      "hurt": [
+        "Hah! Pain is fleeting.",
+        "*HSSS*",
+        "Insolent wretch!"
+      ],
+      "low_health": [
+        "I will not join them!"
+      ],
+      "death": [
+        "I... join my servants...",
+        "The dead... take me..."
+      ]
+    },
+    "illagerinvasion:provoker": {
+      "idle": [
+        "*hee hee*",
+        "Heh heh heh.",
+        "*tsk*",
+        "Bored. So bored."
+      ],
+      "greet": [
+        "Oh, a playmate!"
+      ],
+      "attack_start": [
+        "Vexes, fetch!",
+        "Let's play!",
+        "Hah! Got you now!"
+      ],
+      "attacking": [
+        "Too slow!",
+        "Over here!"
+      ],
+      "hurt": [
+        "Ow! Not fair!",
+        "Hey!",
+        "*AIEE*"
+      ],
+      "death": [
+        "Game... over...",
+        "*eeee...*"
+      ]
+    },
+    "illagerinvasion:sorcerer": {
+      "idle": [
+        "*vwoom*",
+        "The weave is thin here.",
+        "*mmrrm mmrrm*",
+        "Magic is everything.",
+        "*hmmm...*"
+      ],
+      "greet": [
+        "You reek of mundanity."
+      ],
+      "stared": [
+        "I could unmake you, {player}."
+      ],
+      "attack_start": [
+        "Feel true power!",
+        "Vanish!",
+        "The arcane obeys me!"
+      ],
+      "attacking": [
+        "Blink and you miss me!",
+        "You cannot catch smoke!"
+      ],
+      "hurt": [
+        "How dare you!",
+        "*ZZT*",
+        "Ugh!"
+      ],
+      "death": [
+        "The spell... breaks...",
+        "*shiiing...*"
+      ]
+    },
+    "illagerinvasion:surrendered": {
+      "idle": [
+        "*hhhaaah...*",
+        "We surrendered... and still...",
+        "*whooo*",
+        "Chained... forever...",
+        "*creeak*"
+      ],
+      "stared": [
+        "Do not pity me.",
+        "*hhhh*"
+      ],
+      "attack_start": [
+        "*WOOOOOAH*",
+        "Join our chains!",
+        "Serve, as we serve!"
+      ],
+      "attacking": [
+        "*SHHHRAAA*",
+        "Fall!"
+      ],
+      "hurt": [
+        "*SKREEEE*",
+        "*CLATTER*",
+        "Again... pain..."
+      ],
+      "death": [
+        "Released... at last...",
+        "*hssss...*"
+      ]
+    }
+  }
+}

@@ -1,0 +1,701 @@
+{
+  "entities": {
+    "irons_spellbooks:apothecarist": {
+      "idle": [
+        "A pinch of nightshade, a drop of dew...",
+        "The swamp keeps many remedies.",
+        "*blub blub*",
+        "Every poison is a cure in small doses.",
+        "*sniff... ugh*"
+      ],
+      "idle_rain": [
+        "Rainwater. Excellent for diluting."
+      ],
+      "greet": [
+        "Ailing, traveler? Or merely curious?",
+        "Touch nothing on my belt."
+      ],
+      "stared": [
+        "Looking for a test subject? So am I.",
+        "You have the pallor of the unbrewed."
+      ],
+      "hurt": [
+        "You'll regret that!",
+        "My vials!",
+        "Ungrateful wretch!"
+      ],
+      "low_health": [
+        "Where is my tonic...",
+        "This is not the dose I wanted!"
+      ],
+      "attack_start": [
+        "Let the roots take you!",
+        "A taste of my finest venom!",
+        "Nature does not forgive."
+      ],
+      "attacking": [
+        "Breathe deep.",
+        "The thorns grow hungry."
+      ],
+      "death": [
+        "I never... finished the antidote...",
+        "Return me... to the soil..."
+      ]
+    },
+    "irons_spellbooks:archevoker": {
+      "idle": [
+        "*mrrmm mrrmm*",
+        "The fangs hunger.",
+        "*vwoom*",
+        "Illagers once ruled these lands.",
+        "*heh heh heh*"
+      ],
+      "greet": [
+        "Another fool wandering too close.",
+        "Hmph. A villager's ally, I suspect."
+      ],
+      "stared": [
+        "Look away, or be made to.",
+        "*hmph*"
+      ],
+      "hurt": [
+        "Insolent!",
+        "*HSSS*",
+        "You dare?"
+      ],
+      "low_health": [
+        "The fangs... protect me...",
+        "This cannot be!"
+      ],
+      "attack_start": [
+        "Rise, fangs of the earth!",
+        "Vexes, to me!",
+        "You will kneel before the Illagers!"
+      ],
+      "attacking": [
+        "Dance for me!",
+        "There is no escape."
+      ],
+      "death": [
+        "My magic... unravels...",
+        "The totem... where is the totem..."
+      ]
+    },
+    "irons_spellbooks:catacombs_zombie": {
+      "idle": [
+        "*ooohhh...*",
+        "*hhhff*",
+        "*shff shff*",
+        "*hrrkk...*"
+      ],
+      "greet": [
+        "*uhhh?*"
+      ],
+      "hurt": [
+        "*KRAK*",
+        "*UURGH*",
+        "*HRRK*"
+      ],
+      "attack_start": [
+        "*UUUAAARGH*",
+        "*hhhAAAH*"
+      ],
+      "attacking": [
+        "*GRAAH*",
+        "*mmmrrrgh*"
+      ],
+      "burning": [
+        "*AAAGHH*"
+      ],
+      "death": [
+        "*hhhhh...*",
+        "*ooh...*"
+      ]
+    },
+    "irons_spellbooks:citadel_keeper": {
+      "idle": [
+        "*creeeak*",
+        "*...*",
+        "*hhhoooh*",
+        "*skrrch*",
+        "*clank... clank*"
+      ],
+      "greet": [
+        "*grrrind*",
+        "None shall pass the ward."
+      ],
+      "stared": [
+        "*SHRRING*",
+        "Begone, trespasser."
+      ],
+      "hurt": [
+        "*SKREEEN*",
+        "*KLANK*",
+        "*HRMF*"
+      ],
+      "low_health": [
+        "*hrrr... HRRAH*",
+        "The Citadel... must stand..."
+      ],
+      "attack_start": [
+        "*SHHING*",
+        "Intruder!",
+        "For the Citadel!"
+      ],
+      "attacking": [
+        "*WHOOM*",
+        "*SKRRRANG*"
+      ],
+      "death": [
+        "My watch... is ended.",
+        "*CLANG clatter*"
+      ]
+    },
+    "irons_spellbooks:cryomancer": {
+      "idle": [
+        "Cold is merely patience made solid.",
+        "*crrrkle*",
+        "*hhhaaa*",
+        "The winter remembers.",
+        "*hmm... tink*"
+      ],
+      "idle_night": [
+        "The night chill sharpens the mind."
+      ],
+      "greet": [
+        "You look cold. You'll get colder.",
+        "Tread carefully. Ice is thin here."
+      ],
+      "stared": [
+        "Your gaze will not warm me.",
+        "*crrrsh*"
+      ],
+      "hurt": [
+        "A crack in the ice, nothing more.",
+        "*SSSST*",
+        "Fool!"
+      ],
+      "low_health": [
+        "The cold... is leaving me...",
+        "I will not thaw!"
+      ],
+      "attack_start": [
+        "Freeze where you stand!",
+        "Feel the bite of winter!",
+        "Ice will be your tomb."
+      ],
+      "attacking": [
+        "Shatter!",
+        "How brittle you are."
+      ],
+      "burning": [
+        "Fire! Get it off!",
+        "I am melting!"
+      ],
+      "death": [
+        "The frost... fades...",
+        "Winter... take me home..."
+      ]
+    },
+    "irons_spellbooks:cultist": {
+      "idle": [
+        "*psss psss psss*",
+        "The crimson tide approaches.",
+        "*shhhhink*",
+        "Blood is the oldest magic.",
+        "*mmm-mmm-mmm*"
+      ],
+      "idle_night": [
+        "The moon thirsts tonight."
+      ],
+      "greet": [
+        "Your veins sing, stranger.",
+        "Have you come to join us?"
+      ],
+      "stared": [
+        "I can hear your heartbeat.",
+        "*hee hee*"
+      ],
+      "hurt": [
+        "Yes... bleed for me too!",
+        "Pain is an offering!",
+        "*HEH HEH HEH*"
+      ],
+      "low_health": [
+        "My blood... feeds the ritual...",
+        "Not yet... not yet!"
+      ],
+      "attack_start": [
+        "Your blood will serve!",
+        "For the crimson rite!",
+        "Bleed!"
+      ],
+      "attacking": [
+        "Every drop is mine.",
+        "Struggle. It flows faster."
+      ],
+      "death": [
+        "The rite... must go on...",
+        "My blood... is spent..."
+      ]
+    },
+    "irons_spellbooks:cursed_armor_stand": {
+      "idle": [
+        "*creak*",
+        "*tchk*",
+        "*rattle rattle*",
+        "*...*"
+      ],
+      "stared": [
+        "*skrrrk*",
+        "*clink*"
+      ],
+      "hurt": [
+        "*CLONG*",
+        "*RATTLE*",
+        "*KLUNK*"
+      ],
+      "attack_start": [
+        "*KA-CHUNK*",
+        "*SHRANK*"
+      ],
+      "attacking": [
+        "*WHAM*",
+        "*CLANK CLANK*"
+      ],
+      "death": [
+        "*CRASH clatter*",
+        "*hssshhh...*"
+      ]
+    },
+    "irons_spellbooks:dead_king": {
+      "idle": [
+        "This crown is heavier than my sins.",
+        "*creeeak*",
+        "My kingdom is dust, yet I reign.",
+        "*whoooooo*",
+        "Kneel, or be buried."
+      ],
+      "greet": [
+        "Another pilgrim to my tomb.",
+        "You disturb a king's slumber."
+      ],
+      "stared": [
+        "Do you covet my crown, mortal?",
+        "I have outlived better than you."
+      ],
+      "hurt": [
+        "Insolence!",
+        "You scratch at eternity.",
+        "*HSSSKRRR*"
+      ],
+      "low_health": [
+        "My servants! Rise!",
+        "I will not die twice!"
+      ],
+      "attack_start": [
+        "Rise, my loyal dead!",
+        "Bow before the Dead King!",
+        "Your soul joins my court."
+      ],
+      "attacking": [
+        "Your blood is mine.",
+        "Kneel!",
+        "The grave is patient."
+      ],
+      "burning": [
+        "Fire cannot burn what is dead!"
+      ],
+      "death": [
+        "My crown... falls at last...",
+        "The kingdom... is yours...",
+        "Finally... rest..."
+      ]
+    },
+    "irons_spellbooks:fire_boss": {
+      "idle": [
+        "The first flame still burns in me.",
+        "*fwoosh*",
+        "I am an echo. Nothing more.",
+        "*hhhssss*",
+        "Ash remembers what fire forgets."
+      ],
+      "greet": [
+        "You seek the Flamebearer's legacy?",
+        "Approach, if you can bear the heat."
+      ],
+      "stared": [
+        "You stare into the fire. It stares back.",
+        "*FWOOM*"
+      ],
+      "hurt": [
+        "You only stoke the blaze!",
+        "*RRROOOAR*",
+        "Pathetic spark!"
+      ],
+      "low_health": [
+        "The flame... gutters...",
+        "I will burn brighter still!"
+      ],
+      "attack_start": [
+        "Burn in the first flame!",
+        "Ash to ash!",
+        "Behold the Flamebearer!"
+      ],
+      "attacking": [
+        "Burn!",
+        "The fire hungers.",
+        "Feel the heat of ages."
+      ],
+      "death": [
+        "The echo... fades...",
+        "My flame... passes to you...",
+        "At last... the embers cool..."
+      ]
+    },
+    "irons_spellbooks:ice_spider": {
+      "idle": [
+        "*click clack*",
+        "*tik tik tik*",
+        "*crrk*",
+        "*hisssss*"
+      ],
+      "idle_night": [
+        "*tsss*"
+      ],
+      "greet": [
+        "*KSSSH*"
+      ],
+      "stared": [
+        "*chk*",
+        "*click click click*"
+      ],
+      "hurt": [
+        "*SKREEE*",
+        "*KRSSH*",
+        "*HISSSSS*"
+      ],
+      "low_health": [
+        "*hsss... hsss*"
+      ],
+      "attack_start": [
+        "*SKRIIISSH!*",
+        "*TIKTIKTIK*",
+        "*KLAK*"
+      ],
+      "attacking": [
+        "*CHOMP*",
+        "*SKSSH!*"
+      ],
+      "burning": [
+        "*SSSSSZZT*"
+      ],
+      "death": [
+        "*krrsh... tik*",
+        "*click...*"
+      ]
+    },
+    "irons_spellbooks:magehunter_vindicator": {
+      "idle": [
+        "Smells like spellcraft around here.",
+        "*shhk*",
+        "Magic is a disease.",
+        "*sniff sniff*",
+        "Mages bleed like anyone else."
+      ],
+      "greet": [
+        "Carrying a spellbook? Pity.",
+        "I can smell the arcane on you."
+      ],
+      "stared": [
+        "Go on. Cast something.",
+        "*hrrm*"
+      ],
+      "hurt": [
+        "Your tricks won't save you!",
+        "*GRRAH*",
+        "Grr!"
+      ],
+      "low_health": [
+        "Not to some hedge wizard!"
+      ],
+      "attack_start": [
+        "Another mage for the pyre!",
+        "Your magic ends here!",
+        "*RRAAAGH*"
+      ],
+      "attacking": [
+        "Cast now, if you can!",
+        "Hold still!"
+      ],
+      "death": [
+        "The magic... wins...",
+        "*clunk*"
+      ]
+    },
+    "irons_spellbooks:necromancer": {
+      "idle": [
+        "*rattle rattle*",
+        "Death is merely a door.",
+        "*mmrrm... mm*",
+        "The dead are such good listeners.",
+        "*sshhhk*"
+      ],
+      "idle_night": [
+        "The night belongs to my servants."
+      ],
+      "greet": [
+        "Ah. Fresh material.",
+        "Your bones look sturdy."
+      ],
+      "stared": [
+        "I wonder how you'd look as bones.",
+        "*heh*"
+      ],
+      "hurt": [
+        "You only hasten your death!",
+        "*HSSST*",
+        "Insolent!"
+      ],
+      "low_health": [
+        "Servants! Protect your master!",
+        "Death... cannot claim me!"
+      ],
+      "attack_start": [
+        "Rise, my servants!",
+        "Join my legion!",
+        "From the grave, I call!"
+      ],
+      "attacking": [
+        "The dead do not tire.",
+        "Soon you'll serve me too."
+      ],
+      "burning": [
+        "Fire! Not the robes!"
+      ],
+      "death": [
+        "I know... what waits for me...",
+        "The door... opens..."
+      ]
+    },
+    "irons_spellbooks:priest": {
+      "idle": [
+        "May the light guide your path.",
+        "*mmm... amen*",
+        "The weary always find rest here.",
+        "*fff*",
+        "Have faith, even in dark places."
+      ],
+      "idle_night": [
+        "Even night shall pass, child."
+      ],
+      "idle_rain": [
+        "The heavens weep, and the land is fed."
+      ],
+      "greet": [
+        "Blessings upon you, {player}.",
+        "Peace, traveler. You look tired.",
+        "Welcome. Do you need healing?"
+      ],
+      "stared": [
+        "Is something troubling your soul?",
+        "I see great burdens on you."
+      ],
+      "hurt": [
+        "Why would you do this?",
+        "Light preserve me!",
+        "Have mercy!"
+      ],
+      "low_health": [
+        "Light, give me strength...",
+        "Forgive them..."
+      ],
+      "attack_start": [
+        "The light will judge you!",
+        "I will not suffer evil!"
+      ],
+      "attacking": [
+        "Repent!",
+        "Be cleansed!"
+      ],
+      "death": [
+        "I go... into the light...",
+        "Forgive... them..."
+      ]
+    },
+    "irons_spellbooks:pyromancer": {
+      "idle": [
+        "*fwip fwip*",
+        "Everything burns, given time.",
+        "*crackle*",
+        "Fire is honest. It hides nothing.",
+        "*ahhh*"
+      ],
+      "idle_rain": [
+        "Wretched rain. Wretched!",
+        "*tsk tsk*"
+      ],
+      "greet": [
+        "Stand back. I'm a little warm.",
+        "Come closer. I won't bite. Much."
+      ],
+      "stared": [
+        "Admiring the glow?",
+        "*KRRSSHT*"
+      ],
+      "hurt": [
+        "You'll burn for that!",
+        "*FWOOSH*",
+        "Ow! Hot temper incoming!"
+      ],
+      "low_health": [
+        "My flame is fading...",
+        "Not yet! Burn brighter!"
+      ],
+      "attack_start": [
+        "Burn!",
+        "Let's see you dance in the fire!",
+        "Kindling!"
+      ],
+      "attacking": [
+        "Feel the heat!",
+        "Smells like victory. And you."
+      ],
+      "water": [
+        "Ugh, no! My flame!",
+        "*PSSSHHH*"
+      ],
+      "death": [
+        "Just... embers now...",
+        "The fire... goes out..."
+      ]
+    },
+    "irons_spellbooks:spectral_steed": {
+      "idle": [
+        "*...*",
+        "*hrrrnn...*",
+        "*wooom*",
+        "*fwff*"
+      ],
+      "greet": [
+        "*hff*",
+        "*hnnn-hn*"
+      ],
+      "hurt": [
+        "*VWZZT*",
+        "*HRRRNN*",
+        "*vwoo*"
+      ],
+      "death": [
+        "*hssssh...*",
+        "*neeeigh...*"
+      ]
+    },
+    "irons_spellbooks:summoned_polar_bear": {
+      "idle": [
+        "*grrrumble*",
+        "*chuff*",
+        "*snff snff*",
+        "*hrrmf*"
+      ],
+      "greet": [
+        "*huff*"
+      ],
+      "hurt": [
+        "*RAAWR*",
+        "*GRRAH*",
+        "*GRRRRR*"
+      ],
+      "attack_start": [
+        "*RRRAAAWR*",
+        "*HRRAGH*"
+      ],
+      "attacking": [
+        "*RRRAAH*",
+        "*GRAAH*"
+      ],
+      "death": [
+        "*hfff...*",
+        "*grrr...*"
+      ]
+    },
+    "irons_spellbooks:summoned_skeleton": {
+      "idle": [
+        "*clackety clack*",
+        "*click*",
+        "*chatter chatter*",
+        "*hmmmm*"
+      ],
+      "hurt": [
+        "*KRAK*",
+        "*RATTLE*",
+        "*CLATTER*"
+      ],
+      "attack_start": [
+        "*clak clak clak*",
+        "*SHNK*"
+      ],
+      "attacking": [
+        "*RRRATTLE*",
+        "*CLACK CLACK*"
+      ],
+      "death": [
+        "*clatter...*",
+        "*hsss...*"
+      ]
+    },
+    "irons_spellbooks:summoned_vex": {
+      "idle": [
+        "*hee hee hee*",
+        "*bzzzip*",
+        "*eeeeee*",
+        "*fwoosh*"
+      ],
+      "hurt": [
+        "*SKREEE*",
+        "*zzt*",
+        "*HSSS*"
+      ],
+      "attack_start": [
+        "*VWEEEE!*",
+        "*EEE-HEE!*"
+      ],
+      "attacking": [
+        "*SHING hee*",
+        "*EEE-HEE-HEE*"
+      ],
+      "death": [
+        "*pop*",
+        "*eeee...*"
+      ]
+    },
+    "irons_spellbooks:summoned_zombie": {
+      "idle": [
+        "*uhhh*",
+        "*shff shff*",
+        "*hrrrm*",
+        "*gllrrrgh*"
+      ],
+      "hurt": [
+        "*UUUGH*",
+        "*HURK*",
+        "*HNGH*"
+      ],
+      "attack_start": [
+        "*UUUAAAGH*",
+        "*HUUURRR*"
+      ],
+      "attacking": [
+        "*GRAAAH*",
+        "*UUURGH*"
+      ],
+      "burning": [
+        "*AAARGH*"
+      ],
+      "death": [
+        "*hhhuuh...*",
+        "*uuugh...*"
+      ]
+    }
+  }
+}

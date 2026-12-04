@@ -1,0 +1,830 @@
+{
+  "groups": {
+    "creature": {
+      "idle": [
+        "*hm?*",
+        "*sniff sniff*",
+        "*rustle*",
+        "*hmm*"
+      ],
+      "hurt": [
+        "*YIPE*",
+        "*EEP*",
+        "*AAH*"
+      ],
+      "low_health": [
+        "*whimper*",
+        "*eep...*"
+      ],
+      "attack_start": [
+        "*grrr*",
+        "*RAH*"
+      ],
+      "burning": [
+        "*AIEEE*"
+      ],
+      "water": [
+        "*splash splash*"
+      ],
+      "death": [
+        "*ngh...*",
+        "*hhhh...*"
+      ]
+    },
+    "animal_small": {
+      "idle": [
+        "*sniff*",
+        "*squeak*",
+        "*nom nom*",
+        "*pat pat*",
+        "*scritch scritch*",
+        "*lick lick*"
+      ],
+      "idle_night": [
+        "*eep*",
+        "*squeak?*"
+      ],
+      "idle_rain": [
+        "*fwip fwip*",
+        "*meep*"
+      ],
+      "greet": [
+        "*sniff sniff*",
+        "*squeak?*",
+        "*...eep*"
+      ],
+      "stared": [
+        "*squeak*",
+        "*hm?*"
+      ],
+      "hurt": [
+        "*SQUEAK*",
+        "*EEEP*",
+        "*YIP*"
+      ],
+      "low_health": [
+        "*eep...*",
+        "*whimper*"
+      ],
+      "burning": [
+        "*SQUEEE*"
+      ],
+      "water": [
+        "*splish splish*"
+      ],
+      "sleeping": [
+        "*squeak...*",
+        "*snff*"
+      ],
+      "death": [
+        "*squeak...*",
+        "*eep...*"
+      ]
+    },
+    "animal_large": {
+      "idle": [
+        "*munch munch*",
+        "*fwsh*",
+        "*snrrt*",
+        "*stomp*",
+        "*chomp*",
+        "*hrmf*"
+      ],
+      "idle_night": [
+        "*zzz*",
+        "*huff*"
+      ],
+      "idle_rain": [
+        "*hrmph*",
+        "*fwump fwump*"
+      ],
+      "greet": [
+        "*hmmf*",
+        "*snort*",
+        "*sniff*"
+      ],
+      "stared": [
+        "*hrmf*",
+        "*pfff*"
+      ],
+      "hurt": [
+        "*BWOOOHH*",
+        "*HRAWW*",
+        "*SNRRT*"
+      ],
+      "low_health": [
+        "*hrrn...*",
+        "*huff... huff*"
+      ],
+      "attack_start": [
+        "*SNORT*",
+        "*HRRMF*"
+      ],
+      "attacking": [
+        "*stomp stomp*",
+        "*THUD THUD*"
+      ],
+      "burning": [
+        "*BWAAAH*"
+      ],
+      "water": [
+        "*splash*"
+      ],
+      "sleeping": [
+        "*hrrnnk*"
+      ],
+      "death": [
+        "*hrrrooo...*",
+        "*hhhhhh...*"
+      ]
+    },
+    "pet": {
+      "idle": [
+        "*thump thump*",
+        "*mrrp?*",
+        "*pitter patter*",
+        "*yawwn*",
+        "*mrrr*"
+      ],
+      "idle_night": [
+        "*hmf*",
+        "*mmrrr*"
+      ],
+      "idle_rain": [
+        "*fwap fwap fwap*",
+        "*whine*"
+      ],
+      "greet": [
+        "*yip!*",
+        "*mrrp!*"
+      ],
+      "stared": [
+        "*hrr?*",
+        "*purr*"
+      ],
+      "hurt": [
+        "*whimper*",
+        "*YELP*"
+      ],
+      "low_health": [
+        "*whine...*",
+        "*whimper...*"
+      ],
+      "attack_start": [
+        "*GRRRR*",
+        "*RAWR*"
+      ],
+      "attacking": [
+        "*GRRAR*"
+      ],
+      "sleeping": [
+        "*yip...*",
+        "*snff... snff*"
+      ],
+      "death": [
+        "*whine...*",
+        "*hnn...*"
+      ]
+    },
+    "flyer": {
+      "idle": [
+        "*flap flap*",
+        "*fwoosh*",
+        "*chirp chirp*",
+        "*whoosh*",
+        "*ruffle*"
+      ],
+      "idle_night": [
+        "*flit flit*"
+      ],
+      "idle_rain": [
+        "*fwip fwip*"
+      ],
+      "greet": [
+        "*chirp?*"
+      ],
+      "hurt": [
+        "*SKREEE*",
+        "*SQUAWK*",
+        "*SKREE*"
+      ],
+      "low_health": [
+        "*flap... flap...*"
+      ],
+      "attack_start": [
+        "*SKRAAA*",
+        "*SKRAWK*"
+      ],
+      "burning": [
+        "*FLAP FLAP*"
+      ],
+      "death": [
+        "*skreee...*",
+        "*flap...*"
+      ]
+    },
+    "fish": {
+      "idle": [
+        "*blub*",
+        "*blub blub*",
+        "*swish*",
+        "*bloop*",
+        "*nibble*"
+      ],
+      "greet": [
+        "*bloop?*",
+        "*blub?*"
+      ],
+      "stared": [
+        "*blub*"
+      ],
+      "hurt": [
+        "*FLOP FLOP*",
+        "*SPLASH*"
+      ],
+      "death": [
+        "*blub...*",
+        "*glub...*"
+      ]
+    },
+    "aquatic": {
+      "idle": [
+        "*swish*",
+        "*blub blub*",
+        "*bloop*",
+        "*click click*"
+      ],
+      "greet": [
+        "*bloop?*"
+      ],
+      "hurt": [
+        "*FWOOSH*",
+        "*SPLASH*"
+      ],
+      "low_health": [
+        "*glub...*"
+      ],
+      "attack_start": [
+        "*KRRAA*"
+      ],
+      "death": [
+        "*blub...*"
+      ]
+    },
+    "aquatic_monster": {
+      "idle": [
+        "*glorrb*",
+        "*swish*",
+        "*glub glub*",
+        "*bwoorrb*"
+      ],
+      "hurt": [
+        "*SPLOOSH*",
+        "*GRLLAAA*"
+      ],
+      "attack_start": [
+        "*FWOOSH*",
+        "*GLORRB*"
+      ],
+      "attacking": [
+        "*GRRBLL*"
+      ],
+      "death": [
+        "*glub...*"
+      ]
+    },
+    "arthropod": {
+      "idle": [
+        "*click click*",
+        "*skitter*",
+        "*chitter*",
+        "*tik tik*",
+        "*tap tap tap*"
+      ],
+      "idle_night": [
+        "*chitter chitter*",
+        "*chk chk*"
+      ],
+      "stared": [
+        "*click?*"
+      ],
+      "hurt": [
+        "*HSSSS*",
+        "*SKREE*",
+        "*SKREEEK*"
+      ],
+      "low_health": [
+        "*skrrt... skrrt*"
+      ],
+      "attack_start": [
+        "*HSSKK*",
+        "*hssss*",
+        "*CLICK CLICK*"
+      ],
+      "attacking": [
+        "*skitter skitter*",
+        "*clack clack*"
+      ],
+      "burning": [
+        "*SKREEEE*"
+      ],
+      "water": [
+        "*splish splish*"
+      ],
+      "death": [
+        "*skrrk...*",
+        "*tik... tik...*"
+      ]
+    },
+    "slime": {
+      "idle": [
+        "*blorp*",
+        "*wibble*",
+        "*squelch*",
+        "*blub blub*"
+      ],
+      "hurt": [
+        "*splat!*",
+        "*SPLORT*",
+        "*blorp?!*"
+      ],
+      "attack_start": [
+        "*boing boing*"
+      ],
+      "attacking": [
+        "*squelch squelch*"
+      ],
+      "death": [
+        "*splorch*",
+        "*sploosh*"
+      ]
+    },
+    "undead": {
+      "idle": [
+        "*urrrgh*",
+        "*rattle rattle*",
+        "*groan*",
+        "*hrrrnnn*",
+        "*shuffle shuffle*",
+        "*mmmrrrh*"
+      ],
+      "idle_night": [
+        "*hrrrrr*",
+        "*groan*",
+        "*mmrraaah*"
+      ],
+      "idle_rain": [
+        "*drip... groan*"
+      ],
+      "greet": [
+        "*hrrn?*",
+        "*sniff*",
+        "*creak*"
+      ],
+      "stared": [
+        "*hhhhh*",
+        "*uhhh*",
+        "*grrrooan*"
+      ],
+      "hurt": [
+        "*HRRROOO*",
+        "*CRACK*",
+        "*grunt*",
+        "*HRRK*",
+        "*UNGH*"
+      ],
+      "low_health": [
+        "*crrk... crrk*",
+        "*hhhrrrk...*",
+        "*shuffle... drag*"
+      ],
+      "attack_start": [
+        "*HRRRAAH*",
+        "*RRAAAGH*",
+        "*GRRAAH*",
+        "*MRRRAAH*"
+      ],
+      "attacking": [
+        "*URRGH*",
+        "*snarl*",
+        "*gnash*",
+        "*RRGH*"
+      ],
+      "burning": [
+        "*hssss*",
+        "*sizzle*",
+        "*AAARGH*"
+      ],
+      "water": [
+        "*blub*",
+        "*gurgle*"
+      ],
+      "death": [
+        "*krrssshh*",
+        "*urrrgh...*",
+        "*thud*"
+      ]
+    },
+    "ghost": {
+      "idle": [
+        "*shhhhh*",
+        "Do you hear them too?",
+        "*ooooo*",
+        "This was my home, once.",
+        "*mmmmm...*"
+      ],
+      "idle_night": [
+        "*oooOOOooo*",
+        "The veil is thin tonight."
+      ],
+      "greet": [
+        "You can see me?",
+        "*whoosh*"
+      ],
+      "stared": [
+        "Why do you look at me so?",
+        "*fzzt*"
+      ],
+      "hurt": [
+        "*EEEEEE*",
+        "*FZZZT*"
+      ],
+      "low_health": [
+        "*ooo...*"
+      ],
+      "attack_start": [
+        "Leave this place!",
+        "*WOOOOOO*"
+      ],
+      "attacking": [
+        "You do not belong here."
+      ],
+      "death": [
+        "*ooooo...*",
+        "Finally... free."
+      ]
+    },
+    "ender": {
+      "idle": [
+        "*vwoop*",
+        "...why is it so bright here...",
+        "*vrrmmm*",
+        "*hmmm*"
+      ],
+      "idle_rain": [
+        "*SKREE*"
+      ],
+      "stared": [
+        "...you looked.",
+        "*vwrrr?*"
+      ],
+      "hurt": [
+        "*SKREEEK*",
+        "*vwoop!*"
+      ],
+      "attack_start": [
+        "*AAAAAHH*",
+        "...you should not have looked."
+      ],
+      "attacking": [
+        "*vwoop*"
+      ],
+      "water": [
+        "*SKREEEE*"
+      ],
+      "death": [
+        "*kssshhh...*"
+      ]
+    },
+    "monster": {
+      "idle": [
+        "*grrrr*",
+        "*hrrr*",
+        "*sniff sniff*",
+        "*snrrl*",
+        "*rrrrmm*",
+        "*growl*"
+      ],
+      "idle_night": [
+        "*hrrrrr*"
+      ],
+      "greet": [
+        "*grrr...*"
+      ],
+      "stared": [
+        "*grrrr*",
+        "*SNRRL*"
+      ],
+      "hurt": [
+        "*RAAARGH*",
+        "*GRRAH*",
+        "*HRRK*"
+      ],
+      "low_health": [
+        "*grrr...*",
+        "*AROOO*"
+      ],
+      "attack_start": [
+        "*ROAAAR*",
+        "*RAAAH*",
+        "*GRRRR*"
+      ],
+      "attacking": [
+        "*SNAP*",
+        "*grrrrr*"
+      ],
+      "burning": [
+        "*AWOOOO*"
+      ],
+      "water": [
+        "*SPLASH*"
+      ],
+      "death": [
+        "*rrraaah...*",
+        "*thud*"
+      ]
+    },
+    "neutral": {
+      "idle": [
+        "*hm*",
+        "*hmm?*",
+        "*hmm hmm*"
+      ],
+      "greet": [
+        "*hrm?*"
+      ],
+      "hurt": [
+        "*grrr*",
+        "*HRRR*"
+      ],
+      "attack_start": [
+        "*GRRRAH*",
+        "*RRAH*"
+      ],
+      "death": [
+        "*hnnn...*"
+      ]
+    },
+    "villager": {
+      "idle": [
+        "Hrmm.",
+        "Another fine day.",
+        "Have you seen my emeralds?",
+        "Fresh goods, fair prices!",
+        "Hrm hrm.",
+        "The crops look good this year."
+      ],
+      "idle_night": [
+        "Best get indoors soon.",
+        "Strange noises at night..."
+      ],
+      "idle_rain": [
+        "Good for the crops, at least.",
+        "Hrm. Soaked again."
+      ],
+      "greet": [
+        "Hello, traveler!",
+        "Hrm? Ah, a visitor.",
+        "Looking to trade?"
+      ],
+      "stared": [
+        "Something on my face?",
+        "Hrm? Can I help you?"
+      ],
+      "hurt": [
+        "Hey! Ouch!",
+        "What was that for?!",
+        "Hrrm!"
+      ],
+      "low_health": [
+        "Help! Someone help!"
+      ],
+      "burning": [
+        "Fire! FIRE!"
+      ],
+      "water": [
+        "I can't swim well!"
+      ],
+      "sleeping": [
+        "*hrrrnk*",
+        "*mumble*",
+        "mmh... bread..."
+      ],
+      "death": [
+        "Tell my family...",
+        "Hrrmmm..."
+      ]
+    },
+    "illager": {
+      "idle": [
+        "*mutter mutter*",
+        "The mansion will rise again.",
+        "Hmph.",
+        "Villagers... pathetic.",
+        "*shhk shhk*"
+      ],
+      "idle_night": [
+        "A fine night for a raid."
+      ],
+      "greet": [
+        "You're far from home, stranger."
+      ],
+      "stared": [
+        "What are you looking at?"
+      ],
+      "hurt": [
+        "Argh!",
+        "You'll pay for that!",
+        "Hrngh!"
+      ],
+      "low_health": [
+        "Fall back!",
+        "Retreat!"
+      ],
+      "attack_start": [
+        "Get them!",
+        "For the Illagers!",
+        "Another one for the raid!"
+      ],
+      "attacking": [
+        "Surround them!",
+        "There's nowhere to run!"
+      ],
+      "burning": [
+        "Put it out! Put it out!"
+      ],
+      "death": [
+        "The raid... will continue...",
+        "Ugh..."
+      ]
+    },
+    "golem": {
+      "idle": [
+        "*creak*",
+        "*hrmm*",
+        "*whirrr*",
+        "*bzzt*"
+      ],
+      "greet": [
+        "*grind*"
+      ],
+      "hurt": [
+        "*clang!*",
+        "*KRRAK*"
+      ],
+      "low_health": [
+        "*crrk... crrk...*"
+      ],
+      "attack_start": [
+        "*STOMP*",
+        "*VRRMM*"
+      ],
+      "attacking": [
+        "*WHUMP*"
+      ],
+      "death": [
+        "*CRASH*"
+      ]
+    },
+    "boss": {
+      "idle": [
+        "*hmmmmm*",
+        "Who dares enter my domain?",
+        "*rrrrmmmm*"
+      ],
+      "greet": [
+        "You should not be here."
+      ],
+      "stared": [
+        "You dare meet my gaze?"
+      ],
+      "hurt": [
+        "Insolent!",
+        "*RRRAAAGH*",
+        "Is that all?"
+      ],
+      "low_health": [
+        "This is not over!",
+        "Impossible...!",
+        "*ROOOAAAR*"
+      ],
+      "attack_start": [
+        "Then face me!",
+        "You will fall like the rest!",
+        "*BOOM*"
+      ],
+      "attacking": [
+        "Kneel!",
+        "Your strength fails you.",
+        "*KRA-KOOM*"
+      ],
+      "death": [
+        "How...?",
+        "*RAAAAAGH...*",
+        "This world... is yours..."
+      ]
+    },
+    "realm_nether": {
+      "idle": [
+        "*sizzle*",
+        "*crackle*",
+        "*hsss... pop*"
+      ]
+    },
+    "realm_end": {
+      "idle": [
+        "*vmmmm*",
+        "*hmmm*",
+        "*...*"
+      ]
+    },
+    "realm_aether": {
+      "idle": [
+        "*whoosh*",
+        "*fwoo*",
+        "*ahh*",
+        "*hff*"
+      ]
+    },
+    "realm_undergarden": {
+      "idle": [
+        "*hmm?*",
+        "*pff*",
+        "*drip... drip*"
+      ]
+    },
+    "realm_deep_void": {
+      "idle": [
+        "*hmmmmmm*",
+        "*tk... tk...*",
+        "*krrk*"
+      ]
+    },
+    "villager_jobless": {
+      "idle": [
+        "Hrmm.",
+        "Hrm hrm.",
+        "Nothing to do today...",
+        "Maybe I'll find a workstation.",
+        "Hrm... where do I fit in?",
+        "Another lazy day.",
+        "The crops look good this year."
+      ],
+      "idle_night": [
+        "Best get indoors soon.",
+        "Strange noises at night..."
+      ],
+      "idle_rain": [
+        "Hrm. Soaked again.",
+        "Rain, rain..."
+      ],
+      "greet": [
+        "Hello, traveler!",
+        "Hrm? Ah, a visitor.",
+        "Hrm. Hello.",
+        "Oh! Hello there."
+      ],
+      "stared": [
+        "Something on my face?",
+        "Hrm? What is it?"
+      ],
+      "sleeping": [
+        "*hrrrnk*",
+        "*mumble*",
+        "mmh... bread..."
+      ]
+    },
+    "villager_child": {
+      "idle": [
+        "Hehe!",
+        "Wheee!",
+        "Tag! You're it!",
+        "*giggle*",
+        "Can't catch me!"
+      ],
+      "idle_night": [
+        "I'm not sleepy!"
+      ],
+      "idle_rain": [
+        "Puddles!"
+      ],
+      "greet": [
+        "Hi!",
+        "Who are you?",
+        "Hi there!"
+      ],
+      "stared": [
+        "What?",
+        "Hehe!"
+      ],
+      "hurt": [
+        "Owww!",
+        "Waaah!"
+      ],
+      "sleeping": [
+        "*mumble*",
+        "*snrk*"
+      ]
+    }
+  }
+}

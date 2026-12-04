@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "ribbits:ribbit": {
+      "idle": [
+        "Ribbit! Lovely day for a swim.",
+        "*hmm-hm-hmm*",
+        "Have you heard the frogs sing tonight?",
+        "Mud between the toes. Perfect.",
+        "The bog provides, friend.",
+        "*croak!*"
+      ],
+      "idle_night": [
+        "The fireflies are out! Ribbit!",
+        "Best music happens after dark."
+      ],
+      "idle_rain": [
+        "Rain! Glorious rain!",
+        "*splish splash*"
+      ],
+      "greet": [
+        "Ribbit! Welcome to the swamp!",
+        "Hello, {player}! Come to trade?",
+        "Ah, a traveler! Mind the lily pads."
+      ],
+      "stared": [
+        "Something on my face? Besides frog?",
+        "Ribbit? Can I help you?",
+        "Never seen a frog in a hat before?"
+      ],
+      "hurt": [
+        "Croak! Hey!",
+        "Ow! Rude!",
+        "Ribbit! That stung!",
+        "Not the face!"
+      ],
+      "low_health": [
+        "I need a long soak...",
+        "Help! Someone fetch the sorcerer!"
+      ],
+      "attack_start": [
+        "Leave our village alone!",
+        "You'll get no more trades from me!",
+        "Ribbit! Defend the swamp!"
+      ],
+      "water": [
+        "Ahh, now this is nice.",
+        "*bloop*"
+      ],
+      "burning": [
+        "Hot! Hot! Water, quick!",
+        "I'm a frog, not a frog leg!"
+      ],
+      "sleeping": [
+        "*croak...*",
+        "mmh... ribbit..."
+      ],
+      "death": [
+        "Tell the band... to play on...",
+        "Back to the bog... ribbit..."
+      ]
+    }
+  }
+}

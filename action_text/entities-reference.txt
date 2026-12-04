@@ -1,0 +1,755 @@
+## aether
+aether:aechor_plant	Aechor Plant
+aether:aerbunny	Aerbunny
+aether:aerwhale	Aerwhale
+aether:blue_swet	Blue Swet
+aether:cloud_crystal	Cloud Crystal
+aether:cloud_minion	Cloud Minion
+aether:cockatrice	Cockatrice
+aether:cold_parachute	Cold Parachute
+aether:enchanted_dart	Enchanted Dart
+aether:evil_whirlwind	Evil Whirlwind
+aether:fire_crystal	Fire Crystal
+aether:fire_minion	Fire Minion
+aether:floating_block	Floating Block
+aether:floating_block_type	Floating %s
+aether:flying_cow	Flying Cow
+aether:golden_dart	Golden Dart
+aether:golden_parachute	Golden Parachute
+aether:golden_swet	Golden Swet
+aether:hammer_projectile	Hammer Projectile
+aether:ice_crystal	Ice Crystal
+aether:lightning_knife	Lightning Knife
+aether:mimic	Mimic
+aether:moa	Moa
+aether:phyg	Phyg
+aether:poison_dart	Poison Dart
+aether:poison_needle	Poison Needle
+aether:sentry	Sentry
+aether:sheepuff	Sheepuff
+aether:skyroot_boat	Boat
+aether:skyroot_chest_boat	Boat with Chest
+aether:slider	Slider
+aether:sun_spirit	Sun Spirit
+aether:thunder_crystal	Thunder Crystal
+aether:tnt_present	TNT Present
+aether:valkyrie	Valkyrie
+aether:valkyrie_queen	Valkyrie Queen
+aether:whirlwind	Whirlwind
+aether:zephyr	Zephyr
+aether:zephyr_snowball	Zephyr Snowball
+## archers
+archers:spirit_wolf	Spirit Wolf
+## biomesoplenty
+biomesoplenty:boat	Boat
+biomesoplenty:chest_boat	Boat with Chest
+## biomeswevegone
+biomeswevegone:boat	Boat
+biomeswevegone:chest_boat	Boat with Chest
+biomeswevegone:man_o_war	Man O' War
+biomeswevegone:oddion	Oddion
+biomeswevegone:pumpkin_warden	Pumpkin Warden
+## create
+create:carriage_contraption	Carriage Contraption
+create:contraption	Contraption
+create:crafting_blueprint	Crafting Blueprint
+create:gantry_contraption	Gantry Contraption
+create:package	Package
+create:potato_projectile	Potato Projectile
+create:seat	Seat
+create:stationary_contraption	Stationary Contraption
+create:super_glue	Super Glue
+## creeperoverhaul
+creeperoverhaul:badlands_creeper	Badlands Creeper
+creeperoverhaul:bamboo_creeper	Bamboo Creeper
+creeperoverhaul:beach_creeper	Beach Creeper
+creeperoverhaul:birch_creeper	Birch Creeper
+creeperoverhaul:cave_creeper	Cave Creeper
+creeperoverhaul:dark_oak_creeper	Dark Oak Creeper
+creeperoverhaul:desert_creeper	Desert Creeper
+creeperoverhaul:dripstone_creeper	Dripstone Creeper
+creeperoverhaul:hills_creeper	Hills Creeper
+creeperoverhaul:jungle_creeper	Jungle Creeper
+creeperoverhaul:mushroom_creeper	Mushroom Creeper
+creeperoverhaul:ocean_creeper	Ocean Creeper
+creeperoverhaul:savannah_creeper	Savannah Creeper
+creeperoverhaul:snowy_creeper	Snowy Creeper
+creeperoverhaul:spruce_creeper	Spruce Creeper
+creeperoverhaul:swamp_creeper	Swamp Creeper
+## crittersandcompanions
+crittersandcompanions:dragonfly	Dragonfly
+crittersandcompanions:dumbo_octopus	Dumbo Octopus
+crittersandcompanions:ferret	Ferret
+crittersandcompanions:grappling_hook	Grappling Hook
+crittersandcompanions:jumping_spider	Jumping Spider
+crittersandcompanions:koi_fish	Koi Fish
+crittersandcompanions:ladybug	Ladybug
+crittersandcompanions:leaf_insect	Leaf Insect
+crittersandcompanions:otter	Otter
+crittersandcompanions:red_panda	Red Panda
+crittersandcompanions:roly_poly	Roly-Poly
+crittersandcompanions:sea_bunny	Sea Bunny
+crittersandcompanions:shima_enaga	Shima Enaga
+crittersandcompanions:snail	Snail
+crittersandcompanions:stag_beetle	Stag Beetle
+crittersandcompanions:stick_bug	Stick Bug
+crittersandcompanions:weevil	Acorn Weevil
+## deep_aether
+deep_aether:aerglow_fish	Aerglow Fish
+deep_aether:baby_zephyr	Baby Zephyr
+deep_aether:boat	Boat
+deep_aether:chest_boat	Boat With Chest
+deep_aether:eots_controller	Eye of the Storm
+deep_aether:eots_segment	Eye of the Storm
+deep_aether:fire_projectile	Fire Projectile
+deep_aether:gentle_wind	Gentle Wind
+deep_aether:quail	Quail
+deep_aether:quail_egg	Quail Egg
+deep_aether:storm_arrow	Storm Arrow
+deep_aether:venomite	Venomite
+deep_aether:venomite_bubble	Venomite Bubble
+deep_aether:wind_crystal	Wind Crystal
+deep_aether:windfly	Windfly
+## endermanoverhaul
+endermanoverhaul:ancient_pearl	Ancient Pearl
+endermanoverhaul:axolotl_pet_enderman	Axolotl Pet Enderman
+endermanoverhaul:badlands_enderman	Badlands Enderman
+endermanoverhaul:bubble_pearl	Bubble Pearl
+endermanoverhaul:cave_enderman	Cave Enderman
+endermanoverhaul:coral_enderman	Coral Enderman
+endermanoverhaul:corrupted_pearl	Corrupted Pearl
+endermanoverhaul:crimson_forest_enderman	Crimson Forest Enderman
+endermanoverhaul:crimson_pearl	Crimson Pearl
+endermanoverhaul:dark_oak_enderman	Dark Oak Enderman
+endermanoverhaul:desert_enderman	Desert Enderman
+endermanoverhaul:end_enderman	End Enderman
+endermanoverhaul:end_islands_enderman	End Islands Enderman
+endermanoverhaul:ender_bullet	Ender Bullet
+endermanoverhaul:flower_fields_enderman	Flower Fields Enderman
+endermanoverhaul:hammerhead_pet_enderman	Hammerhead Pet Enderman
+endermanoverhaul:ice_spikes_enderman	Ice Spikes Enderman
+endermanoverhaul:icy_pearl	Icy Pearl
+endermanoverhaul:mushroom_fields_enderman	Mushroom Fields Enderman
+endermanoverhaul:nether_wastes_enderman	Nether Wastes Enderman
+endermanoverhaul:pet_enderman	Pet Enderman
+endermanoverhaul:savanna_enderman	Savanna Enderman
+endermanoverhaul:scarab	Scarab
+endermanoverhaul:snowy_enderman	Snowy Enderman
+endermanoverhaul:soul_pearl	Soul Pearl
+endermanoverhaul:soulsand_valley_enderman	Soulsand Valley Enderman
+endermanoverhaul:spirit	Spirit
+endermanoverhaul:summoner_pearl	Summoner Pearl
+endermanoverhaul:swamp_enderman	Swamp Enderman
+endermanoverhaul:warped_forest_enderman	Warped Forest Enderman
+endermanoverhaul:warped_pearl	Warped Pearl
+endermanoverhaul:windswept_hills_enderman	Windswept Hills Enderman
+## enderscape
+enderscape:drifter	Drifter
+enderscape:driftlet	Driftlet
+enderscape:rubblemite	Rubblemite
+enderscape:rustle	Rustle
+## farmersdelight
+farmersdelight:rotten_tomato	Rotten Tomato
+## friendsandfoes
+friendsandfoes:barnacle	Barnacle
+friendsandfoes:copper_golem	Copper Golem
+friendsandfoes:crab	Crab
+friendsandfoes:glare	Glare
+friendsandfoes:ice_chunk	Ice Chunk
+friendsandfoes:iceologer	Iceologer
+friendsandfoes:illusioner	Illusioner
+friendsandfoes:mauler	Mauler
+friendsandfoes:moobloom	Moobloom
+friendsandfoes:penguin	Penguin
+friendsandfoes:player_illusion	Player Illusion
+friendsandfoes:rascal	Rascal
+friendsandfoes:tuff_golem	Tuff Golem
+friendsandfoes:wildfire	Wildfire
+## ghosts
+ghosts:ghost	Ghost
+ghosts:haunted_boat	Haunted Boat
+ghosts:haunted_chest_boat	Haunted Boat with Chest
+ghosts:kodama	Kodama
+ghosts:small_ghost	Seedling Ghost
+## golemoverhaul
+golemoverhaul:barrel_golem	Barrel Golem
+golemoverhaul:candle_flame	Candle Flame
+golemoverhaul:candle_golem	Candle Golem
+golemoverhaul:coal_golem	Coal Golem
+golemoverhaul:hay_golem	Hay Golem
+golemoverhaul:honey_blob	Honey Blob
+golemoverhaul:honey_golem	Honey Golem
+golemoverhaul:kelp_golem	Kelp Golem
+golemoverhaul:mud_ball	Mud Ball
+golemoverhaul:netherite_golem	Netherite Golem
+golemoverhaul:slime_golem	Slime Golem
+golemoverhaul:terracotta_golem	Terracotta Golem
+## graveyard
+graveyard:acolyte	Acolyte
+graveyard:corrupted_evoker	Corrupted Evoker
+graveyard:corrupted_pillager	Corrupted Pillager
+graveyard:corrupted_vindicator	Corrupted Vindicator
+graveyard:crow	Crow
+graveyard:falling_corpse	Falling Corpse
+graveyard:ghoul	Ghoul
+graveyard:ghouling	Ghouling
+graveyard:lich	Corrupted Champion
+graveyard:magpie	Magpie
+graveyard:nameless_hanged	Nameless Hanged
+graveyard:nightmare	Nightmare
+graveyard:raven	Raven
+graveyard:reaper	Reaper
+graveyard:revenant	Revenant
+graveyard:skeleton_creeper	Skeleton Creeper
+graveyard:skull	Cursed Skull
+graveyard:tormented_villager	Tormented Villager
+graveyard:wraith	Wraith
+## guardvillagers
+guardvillagers:guard	Guard
+## illagerinvasion
+illagerinvasion:alchemist	Alchemist
+illagerinvasion:archivist	Archivist
+illagerinvasion:basher	Basher
+illagerinvasion:firecaller	Firecaller
+illagerinvasion:inquisitor	Inquisitor
+illagerinvasion:invoker	Invoker
+illagerinvasion:marauder	Marauder
+illagerinvasion:necromancer	Necromancer
+illagerinvasion:provoker	Provoker
+illagerinvasion:sorcerer	Sorcerer
+illagerinvasion:surrendered	Surrendered
+## irons_spellbooks
+irons_spellbooks:acid_orb	Acid Orb
+irons_spellbooks:apothecarist	Apothecarist
+irons_spellbooks:arcane_shackle	Arcane Shackle
+irons_spellbooks:archevoker	Archevoker
+irons_spellbooks:arrow_volley	Arrow Volley
+irons_spellbooks:ball_lightning	Ball Lightning
+irons_spellbooks:black_hole	Black Hole
+irons_spellbooks:blizzard_aoe	Blizzard
+irons_spellbooks:blood_needle	Blood Needle
+irons_spellbooks:blood_slash	Blood Slash
+irons_spellbooks:catacombs_zombie	Catacombs Zombie
+irons_spellbooks:chain_lightning	Chain Lightning
+irons_spellbooks:citadel_keeper	Ancient Knight
+irons_spellbooks:comet	Comet
+irons_spellbooks:cone_of_cold	Cone of Cold
+irons_spellbooks:creeper_head	Creeper Head
+irons_spellbooks:cryomancer	Cryomancer
+irons_spellbooks:cultist	Cultist
+irons_spellbooks:cursed_armor_stand	Cursed Armor Stand
+irons_spellbooks:dead_king	The Dead King
+irons_spellbooks:dead_king_corpse	Skeleton
+irons_spellbooks:dead_king_soul	Dead King Soul
+irons_spellbooks:debug_wizard	Debug Wizard
+irons_spellbooks:devour_jaw	Devour Jaw
+irons_spellbooks:dragon_breath	Dragon Breath
+irons_spellbooks:dragon_breath_pool	Dragon Breath
+irons_spellbooks:earthquake_aoe	Earthquake
+irons_spellbooks:echoing_arrow	Echoing Arrow
+irons_spellbooks:echoing_strike	Echoing Strike
+irons_spellbooks:echoing_sword	Echoing Strike
+irons_spellbooks:eldritch_blast	Eldritch Blast
+irons_spellbooks:electrocute	Electrocute
+irons_spellbooks:ender_chain	Ender Chain
+irons_spellbooks:fang_swirl	Fang Swirl
+irons_spellbooks:fiery_dagger	Fiery Dagger
+irons_spellbooks:fire_arrow	Fire Arrow
+irons_spellbooks:fire_boss	Echo of Tyros, First Flamebearer
+irons_spellbooks:fire_breath	Fire Breath
+irons_spellbooks:fire_eruption	Fire Eruption
+irons_spellbooks:fire_field	Fiery Field
+irons_spellbooks:fireball	Large Fireball
+irons_spellbooks:firebolt	Firebolt
+irons_spellbooks:firefly_swarm	Firefly Swarm
+irons_spellbooks:frost_field	Frost Field
+irons_spellbooks:frozen_humanoid	Frozen
+irons_spellbooks:guiding_bolt	Guiding Bolt
+irons_spellbooks:gust	Gust
+irons_spellbooks:healing_aoe	Healing Aoe
+irons_spellbooks:ice_block_projectile	Iceologer Block
+irons_spellbooks:ice_spider	Ice Spider
+irons_spellbooks:ice_spike	Ice Spike
+irons_spellbooks:ice_tomb	Ice Tomb
+irons_spellbooks:icicle	Icicle
+irons_spellbooks:lightning_lance	Lightning Lance
+irons_spellbooks:lightning_strike	Lightning Strike
+irons_spellbooks:magehunter_vindicator	Magehunter Vindicator
+irons_spellbooks:magic_arrow	Magic Arrow
+irons_spellbooks:magic_missile	Magic Missile
+irons_spellbooks:magma_ball	Magma Bomb
+irons_spellbooks:necromancer	Necromancer
+irons_spellbooks:ominous_fire_orb	Ominous Fire Orb
+irons_spellbooks:poison_arrow	Poison Arrow
+irons_spellbooks:poison_breath	Poison Breath
+irons_spellbooks:poison_cloud	Poison Cloud
+irons_spellbooks:poison_splash	Poison Splash
+irons_spellbooks:portal	Portal
+irons_spellbooks:priest	Priest
+irons_spellbooks:pyromancer	Pyromancer
+irons_spellbooks:ray_of_frost	Ray of Frost
+irons_spellbooks:root	Root
+irons_spellbooks:sculk_tentacle	Sculk Tentacle
+irons_spellbooks:shield	Shield
+irons_spellbooks:small_fireball	Small Fireball
+irons_spellbooks:small_magic_arrow	Magic Arrow
+irons_spellbooks:snowball	Snowball
+irons_spellbooks:spear	Spear
+irons_spellbooks:spectral_hammer	Spectral Hammer
+irons_spellbooks:spectral_steed	Spectral Steed
+irons_spellbooks:stomp_aoe	Stomp
+irons_spellbooks:summoned_claymore	Summoned Claymore
+irons_spellbooks:summoned_polar_bear	Summoned Polar Bear
+irons_spellbooks:summoned_rapier	Summoned Rapier
+irons_spellbooks:summoned_skeleton	Summoned Skeleton
+irons_spellbooks:summoned_sword	Summoned Sword
+irons_spellbooks:summoned_vex	Summoned Vex
+irons_spellbooks:summoned_zombie	Summoned Zombie
+irons_spellbooks:sunbeam	Sunbeam
+irons_spellbooks:target_area	Target Area
+irons_spellbooks:thrown_item	Thrown Item
+irons_spellbooks:thunderstep_orb	Thunderstep
+irons_spellbooks:undead_rift	Undead Rift
+irons_spellbooks:visual_falling_block	Falling Block
+irons_spellbooks:wall_of_fire	Wall of Fire
+irons_spellbooks:wisp	Wisp
+irons_spellbooks:wither_skull	Wither Skull
+## monsterplus
+monsterplus:abyssologer	Hermit Abysswalker
+monsterplus:ancient_hero	Corrupted Ancient Hero
+monsterplus:ancient_hero_skull	Corrupted Ancient Hero
+monsterplus:crystal_arrow	Crystal Arrow
+monsterplus:crystal_spikes	Crystal Spikes
+monsterplus:crystal_zombie	Crystalian
+monsterplus:demon_eye	Demon Eye
+monsterplus:desert_acolyte	Desert Acolyte
+monsterplus:desert_sorceress	Desert Sorceress
+monsterplus:ender_eye	Ender Watcher
+monsterplus:flame	Flame
+monsterplus:glow_skeleton	Glow Skeleton
+monsterplus:lava_squid	Lava Squid
+monsterplus:mother_lava_squid	Mother Lava Squid
+monsterplus:opalescent_eye	Opalescent Eye
+monsterplus:overgrown_skeleton	Overgrown Skeleton
+monsterplus:purple_fireball	Abyssal Fireball
+monsterplus:soul	Soul
+monsterplus:spectral_skeleton	Spectral Minion
+monsterplus:spectral_skull	Spectral Skull
+monsterplus:spectral_skull_projectile	Spectral Skull
+monsterplus:swamp_zombie	Swamp Monster
+monsterplus:wisp	Wisp
+## mowziesmobs
+mowziesmobs:baby_foliaath	Baby Foliaath
+mowziesmobs:bluff	Bluff
+mowziesmobs:boulder	Boulder
+mowziesmobs:elokosa_follower_howler	Elokosa
+mowziesmobs:elokosa_howler	Elokosa Howler
+mowziesmobs:ferrous_wroughtnaut	Ferrous Wroughtnaut
+mowziesmobs:foliaath	Foliaath
+mowziesmobs:frostmaw	Frostmaw
+mowziesmobs:grottol	Grottol
+mowziesmobs:lantern	Lantern
+mowziesmobs:naga	Naga
+mowziesmobs:sculptor	Tongbi, the Sculptor
+mowziesmobs:umvuthana	Umvuthana
+mowziesmobs:umvuthana_crane	Umvuthana Crane
+mowziesmobs:umvuthana_crane_player	Umvuthana Crane
+mowziesmobs:umvuthana_follower_player	Umvuthana
+mowziesmobs:umvuthana_follower_raptor	Umvuthana
+mowziesmobs:umvuthana_raptor	Umvuthana Raptor
+mowziesmobs:umvuthi	Umvuthi, the Sunbird
+## naturalist
+naturalist:alligator	Alligator
+naturalist:anglerfish	Anglerfish
+naturalist:ant	Ant
+naturalist:bass	Bass
+naturalist:bear	Bear
+naturalist:bird	Bird
+naturalist:black_bear	Black Bear
+naturalist:blobfish	Blobfish
+naturalist:boar	Boar
+naturalist:butterfly	Butterfly
+naturalist:capybara	Capybara
+naturalist:carried_food	Carried Food
+naturalist:caterpillar	Caterpillar
+naturalist:catfish	Catfish
+naturalist:clam	Clam
+naturalist:crab	Crab
+naturalist:deer	Deer
+naturalist:desert_scorpion	Desert Scorpion
+naturalist:dirt_trail	Dirt Trail
+naturalist:dragonfly	Dragonfly
+naturalist:duck	Duck
+naturalist:elephant	Elephant
+naturalist:firefly	Firefly
+naturalist:giant_isopod	Giant Isopod
+naturalist:giraffe	Giraffe
+naturalist:great_white_shark	Great White Shark
+naturalist:hedgehog	Hedgehog
+naturalist:hippo	Hippo
+naturalist:jellyfish	Jellyfish
+naturalist:jungle_scorpion	Jungle Scorpion
+naturalist:komodo_dragon	Komodo Dragon
+naturalist:lion	Lion
+naturalist:lizard	Lizard
+naturalist:lizard_tail	Lizard Tail
+naturalist:mammoth	Mammoth
+naturalist:mole	Mole
+naturalist:ostrich	Ostrich
+naturalist:piranha	Piranha
+naturalist:rat	Rat
+naturalist:ray	Ray
+naturalist:rhino	Rhino
+naturalist:snail	Snail
+naturalist:snake	Snake
+naturalist:starfish	Starfish
+naturalist:tiger	Tiger
+naturalist:tortoise	Tortoise
+naturalist:turkey	Turkey
+naturalist:vulture	Vulture
+naturalist:whale	Whale
+naturalist:zebra	Zebra
+## paladins
+paladins:barrier	Barrier
+paladins:battle_banner	Battle Banner
+paladins:lightwell	Lightwell
+## regions_unexplored
+regions_unexplored:ashen	Ashen
+regions_unexplored:boat	Boat
+regions_unexplored:chest_boat	Boat With Chest
+## ribbits
+ribbits:ribbit	Ribbit
+## rogues
+rogues:bear_trap	Bear Trap
+## simplyswords
+simplyswords:battlestandard	Battle Standard
+simplyswords:blood_plague_spread_visual	Blood Plague Spread
+simplyswords:blood_stain_visual	Blood-Stained Ground
+simplyswords:bloodwake_blade_visual	Spectral Bloodwake
+simplyswords:caelestis_breach_visual	Astral Breach
+simplyswords:caelestis_dreadglare	Dreadglare
+simplyswords:caelestis_hollow	Hollow
+simplyswords:caelestis_riftling	Riftling
+simplyswords:caelestis_tentacle	Breach Tentacle
+simplyswords:dawnquiver_arrow	Shaft of Light
+simplyswords:dawnquiver_bow_visual	Bow of Dawn
+simplyswords:dawnquiver_impact_visual	Dawnquiver Impact
+simplyswords:devourer_mass_visual	Devouring Mass
+simplyswords:devourer_reprisal_visual	Ravenous Reprisal
+simplyswords:devourer_tendril_visual	Devourer Tendril
+simplyswords:dreadwhisper_visual	Shadow Rend
+simplyswords:gloampiercer_clone_visual	Phantom Phalanx
+simplyswords:gloampiercer_spear	Gloam Spear
+simplyswords:ionbound_stormscale_visual	Ion Containment Field
+simplyswords:riftmane_charger	Rift Charger
+simplyswords:riftmane_rift_visual	Rift Tear
+simplyswords:soulstalker_cleave	Shadow Cleave
+simplyswords:soulstalker_stride	Stygian Strider
+simplyswords:soulstalker_tentacle_visual	Stygian Tendril
+simplyswords:stormscale_rod_visual	Stormscale Lightning Rod
+simplyswords:thrown_sword	Throwing Weapon
+simplyswords:watcher_bat	Watcher Bat
+simplyswords:wraithmaw_cutlass	Spectral Cutlass
+## spell_engine
+spell_engine:spell_area_effect	Area Effect
+spell_engine:spell_projectile	Spell
+## supplementaries
+supplementaries:brick_projectile	Brick Projectile
+supplementaries:cannon_boat	Cannon Boat
+supplementaries:cannonball	Cannonball
+supplementaries:dispenser_minecart	Minecart with Dispenser
+supplementaries:falling_ash	Falling Ash
+supplementaries:falling_lantern	Falling Lantern
+supplementaries:falling_urn	Falling Urn
+supplementaries:hat_stand	Hat Stand
+supplementaries:pignata	Pigñata
+supplementaries:plunderer	Plunderer
+supplementaries:red_merchant	Red Merchant
+supplementaries:rope_arrow	Rope Arrow
+supplementaries:slimeball_projectile	Slimeball Projectile
+supplementaries:slingshot_projectile	Slingshot Projectile
+supplementaries:throwable_brick	Brick Projectile
+## the_deep_void
+the_deep_void:abductor	Abductor
+the_deep_void:alpha_bone_crawler	Alpha Bone Crawler
+the_deep_void:amalgam	Amalgam
+the_deep_void:ambrosia_cloud	Ambrosia Cloud
+the_deep_void:apostle_boss	Apostle Of Catastrophe
+the_deep_void:apostle_clone	Apostle Clone
+the_deep_void:baby_bone_crawler	Baby Bone Crawler
+the_deep_void:beholder	Beholder
+the_deep_void:big_eye	Big Eye Damned
+the_deep_void:big_overseer	Big Overseer
+the_deep_void:black_fly	Void Fly
+the_deep_void:bog_walker	Bog Walker
+the_deep_void:bone_blockade	Bone Spike
+the_deep_void:bone_cage	Bone Cage
+the_deep_void:bone_cage_closed	Bone Cage Closed
+the_deep_void:bone_crawler	Bone Crawler
+the_deep_void:bone_saw	Bone Saw
+the_deep_void:built_big_overseer	Big Overseer
+the_deep_void:built_big_overseer_pillar	Big Overseer
+the_deep_void:built_overseer	Overseer
+the_deep_void:built_overseer_pillar	Built Overseer
+the_deep_void:cathedral_ghost	Cathedral Ghost
+the_deep_void:centigaze	Centigaze
+the_deep_void:centigaze_hidden	Centigaze
+the_deep_void:chained_weaver	Chained Weaver Of Souls
+the_deep_void:cross_eyes	Cross Eyes Damned
+the_deep_void:damned	Damned
+the_deep_void:dark_steel_flail	Dark Steel Flail
+the_deep_void:dark_steel_saw	Dark Steel Saw
+the_deep_void:death_maw	Death's Maw
+the_deep_void:death_maw_hidden	Death's Maw
+the_deep_void:death_vulture	Death Vulture
+the_deep_void:devourer	Devourer
+the_deep_void:dooming_coffin	Dooming Coffin
+the_deep_void:dooming_tombstone	Dooming Tombstone
+the_deep_void:everhunger	Everhunger
+the_deep_void:executioner	Executioner
+the_deep_void:executioner_dark_steel_flail	Executioner Dark Steel Flail
+the_deep_void:eye_of_the_watcher	Eye Of The Watcher
+the_deep_void:eyekin	Eyekin
+the_deep_void:eyekin_flying	Eyekin
+the_deep_void:falling_corpse	Falling Corpse
+the_deep_void:false_hydra	False Hydra
+the_deep_void:false_hydra_arm	False Hydra Arm
+the_deep_void:false_hydra_singing	?
+the_deep_void:flail_executioner	Flail Executioner
+the_deep_void:flesh_cube	Flesh Cube
+the_deep_void:flesh_fangs	Flesh Fangs
+the_deep_void:flesh_lamprey	Flesh Lamprey
+the_deep_void:flesh_worm	Flesh Worm
+the_deep_void:fool_eater	Fool Eater
+the_deep_void:forsaken	Forsaken
+the_deep_void:four_eyes	Four Eyes Damned
+the_deep_void:gaoler	Gaoler
+the_deep_void:ghost	Ghost
+the_deep_void:ghostly_nightmare	Ghostly Nightmare
+the_deep_void:giant_bone_crawler_egg	Giant Bone Crawler Egg
+the_deep_void:giant_bone_spike	Giant Bone Spike
+the_deep_void:giant_shadow_hand	Giant Shadow Hand
+the_deep_void:goo_spitter	Goo Spitter
+the_deep_void:gore_expectorator	Gore Expectorator
+the_deep_void:gore_lurker	Gore Lurker
+the_deep_void:grabbing_hands	Grabbing Hands
+the_deep_void:gravekeeper	Gravekeeper
+the_deep_void:hand_spawn	Shadow Hand
+the_deep_void:harbinger_clone	Harbinger Clone
+the_deep_void:harbinger_of_cataclysm	Harbinger Of Calamity
+the_deep_void:hive_brain	Hive's Brain
+the_deep_void:hive_fangs	Hive Fangs
+the_deep_void:hive_watcher	Hive's Watcher
+the_deep_void:hivemind_tentacles	Hivemind Tentacles
+the_deep_void:hollowed	Hollowed
+the_deep_void:hook_end	Hook End
+the_deep_void:ichor_cloud	Ichor Cloud
+the_deep_void:idling_apostle	Idling Apostle
+the_deep_void:lasting_shadow_hand	Lasting Shadow Hand
+the_deep_void:licker	Licker
+the_deep_void:light	Light
+the_deep_void:lurker	Lurker
+the_deep_void:mad_cultist	Mad Cultist
+the_deep_void:maggot	Maggot
+the_deep_void:maniac	Maniac
+the_deep_void:marrow_roots	Marrow Roots
+the_deep_void:marrow_roots_spawn	Marrow Roots Spawn
+the_deep_void:masked_hunter	Masked Hunter
+the_deep_void:mimic	Mimic
+the_deep_void:misanthropic_hivemind	Misanthropic Hivemind
+the_deep_void:mother_bone_crawler	Mother Bone Crawler
+the_deep_void:mourner	Mourner
+the_deep_void:multiple_eyes	Multiple Eyes Damned
+the_deep_void:muzzled_death_vulture	Muzzled Death Vulture
+the_deep_void:overseer	Overseer
+the_deep_void:overseer_big_pillar	Big Overseer
+the_deep_void:overseer_pillar	Overseer
+the_deep_void:penitent	Penitent
+the_deep_void:pit_prisoner	Prisoner
+the_deep_void:player_cage	Player Cage
+the_deep_void:preserver	Preserver
+the_deep_void:primordial_bone_crawler	Primordial Bone Crawler
+the_deep_void:prison_guard	Banished Guard
+the_deep_void:prisoner	Prisoner
+the_deep_void:rideable_eyekin	Eyekin
+the_deep_void:rideable_flying_eyekin	Eyekin
+the_deep_void:roamer	Roamer
+the_deep_void:rooted	Rooted
+the_deep_void:rooted_clone	Rooted Clone
+the_deep_void:rotten_corpse	Rotten Corpse
+the_deep_void:rotten_cult_member	Rotten Cultist
+the_deep_void:sage_of_wrath	Sage Of Wrath
+the_deep_void:saw_thrower	Saw Thrower
+the_deep_void:scarecrow	Scarecrow
+the_deep_void:seeker	Formed Void
+the_deep_void:shadow_hand	Shadow Hand
+the_deep_void:shank_prisoner	Shank Prisoner
+the_deep_void:skull_smasher	Skull Smasher
+the_deep_void:sleeping_primordial_crawler	Sleeping Bone Crawler
+the_deep_void:small_flesh_cube	Small Flesh Cube
+the_deep_void:soul_orb	Soul Orb
+the_deep_void:spawn_bone_spikes	Spawn Bone Spikes
+the_deep_void:spore_spewer	Spore Spewer
+the_deep_void:stalker	Stalker
+the_deep_void:sulfur_tnt_entity	Sulfur TNT
+the_deep_void:summoned_devourer	Devourer
+the_deep_void:summoned_hive_fangs	Hive Fangs
+the_deep_void:summoned_shadow_hand	Summoned Shadow Hand
+the_deep_void:swarmer	Swarmer
+the_deep_void:thumper_entity	Thumper
+the_deep_void:undertaker	Undertaker
+the_deep_void:void_dweller	Void Watcher
+the_deep_void:void_tentacle	Void Tentacle
+the_deep_void:voidborn	Voidborn
+the_deep_void:voidborn_tentacles	Voidborn Tentacles
+the_deep_void:wanderer	Wanderer
+the_deep_void:warden_of_the_pit	Warden Of The Pit
+the_deep_void:watcher_blockade	Watcher Blockade
+the_deep_void:watcher_teeth	Watcher Teeth
+the_deep_void:watching_stalker	Watching Stalker
+the_deep_void:weaver_of_souls_boss	Weaver Of Souls
+the_deep_void:xray	Xray
+## tide
+tide:abyss_angler	Abyss Angler
+tide:alpha_fish	Alpha Fish
+tide:amber_rockfish	Amber Rockfish
+tide:anchovy	Anchovy
+tide:angelfish	Angelfish
+tide:anglerfish	Angler Fish
+tide:aquathorn	Aquathorn
+tide:arapaima	Arapaima
+tide:ash_perch	Ash Perch
+tide:bedrock_bug	Bedrock Bug
+tide:bedrock_tetra	Bedrock Tetra
+tide:black_crappie	Black Crappie
+tide:blazing_swordfish	Blazing Swordfish
+tide:blossom_bass	Blossom Bass
+tide:blue_neonfish	Blue Neonfish
+tide:bluegill	Bluegill
+tide:brook_trout	Brook Trout
+tide:bull_shark	Bull Shark
+tide:carp	Carp
+tide:catfish	Catfish
+tide:cave_crawler	Cave Crawler
+tide:cave_eel	Cave Eel
+tide:chasm_eel	Chasm Eel
+tide:chorus_cod	Chorus Cod
+tide:coelacanth	Coelacanth
+tide:crimson_fangjaw	Crimson Fangjaw
+tide:crystal_shrimp	Crystal Shrimp
+tide:crystalline_carp	Crystalline Carp
+tide:darkness_eater	Darkness Eater
+tide:deep_blue	Deep Blue
+tide:deep_grouper	Deep Grouper
+tide:devils_hole_pupfish	Devils Hole Pupfish
+tide:dragon_fish	Dragon Fish
+tide:dripstone_darter	Dripstone Darter
+tide:dutchman_sock	Flying Dutchman's Sock
+tide:echo_snapper	Echo Snapper
+tide:elytrout	Elytrout
+tide:ember_koi	Ember Koi
+tide:ender_glider	Ender Glider
+tide:enderfin	Enderfin
+tide:endergazer	Endergazer
+tide:fishing_bobber	Fishing Bobber
+tide:flounder	Flounder
+tide:frostbite_flounder	Frostbite Flounder
+tide:gilded_minnow	Gilded Minnow
+tide:glowfish	Glowfish
+tide:great_white_shark	Great White Shark
+tide:guppy	Guppy
+tide:incandescent_larva	Incandescent Larva
+tide:inferno_guppy	Inferno Guppy
+tide:iron_tetra	Iron Tetra
+tide:judgment_fish	Judgment Fish
+tide:lapis_lanternfish	Lapis Lanternfish
+tide:largemouth_bass	Largemouth Bass
+tide:loot_crate	Loot Crate
+tide:luminescent_jellyfish	Luminescent Jellyfish
+tide:mackerel	Mackerel
+tide:magma_mackerel	Magma Mackerel
+tide:mahi_mahi	Mahi-Mahi
+tide:manta_ray	Manta Ray
+tide:mantyvern	Mantyvern
+tide:marstilus	Marstilus
+tide:midas_fish	Midas Fish
+tide:mirage_catfish	Mirage Catfish
+tide:mooneye	Mooneye
+tide:nephrosilu	Nephrosilu
+tide:neptune_koi	Neptune Koi
+tide:obsidian_pike	Obsidian Pike
+tide:ocean_perch	Ocean Perch
+tide:pale_clubfish	Pale Clubfish
+tide:pentapus	Pentapus
+tide:pike	Pike
+tide:pluto_snail	Pluto Snail
+tide:rainbow_trout	Rainbow Trout
+tide:red_40	Red 40
+tide:red_snapper	Red Snapper
+tide:sailfish	Sailfish
+tide:sand_tiger_shark	Sand Tiger Shark
+tide:saturn_cuttlefish	Saturn Cuttlefish
+tide:shadow_shark	Shadow Shark
+tide:shadow_snapper	Shadow Snapper
+tide:shooting_starfish	Shooting Starfish
+tide:sleepy_carp	Sleepy Carp
+tide:slimy_salmon	Slimy Salmon
+tide:smallmouth_bass	Smallmouth Bass
+tide:snatcher_squid	Snatcher Squid
+tide:snook	Snook
+tide:soulscale	Soulscale
+tide:spore_stalker	Spore Stalker
+tide:star_arrow	Shooting Star
+tide:sturgeon	Sturgeon
+tide:sun_emblem	Sun Emblem
+tide:swordfish	Swordfish
+tide:tuna	Tuna
+tide:uranias_pisces	Urania's Pisces
+tide:vengeance	Vengeance
+tide:violet_carp	Violet Carp
+tide:voidseeker	Voidseeker
+tide:volcano_tuna	Volcano Tuna
+tide:walleye	Walleye
+tide:warped_guppy	Warped Guppy
+tide:white_crappie	White Crappie
+tide:windbass	Windbass
+tide:witherfin	Witherfin
+tide:yellow_perch	Yellow Perch
+## undergarden
+undergarden:blisterbomb	Blisterbomb
+undergarden:boomgourd	Boomgourd
+undergarden:brute	Brute
+undergarden:denizen	Denizen
+undergarden:depthrock_pebble	Depthrock Pebble
+undergarden:dweller	Dweller
+undergarden:forgotten	Forgotten
+undergarden:forgotten_guardian	Forgotten Guardian
+undergarden:gloomper	Gloomper
+undergarden:goo_ball	Goo Ball
+undergarden:greater_dweller	Greater Dweller
+undergarden:gronglet	Gronglet
+undergarden:gwib	Gwib
+undergarden:gwibling	Gwibling
+undergarden:minion	Forgotten Minion
+undergarden:minion_projectile	Minion Projectile
+undergarden:mog	Mog
+undergarden:muncher	Muncher
+undergarden:mysterious_pot	Mysterious Pot
+undergarden:nargoyle	Nargoyle
+undergarden:rogdoric_gronglet	Rogdoric Gronglet
+undergarden:rotbeast	Rotbeast
+undergarden:rotbelcher	Rotbelcher
+undergarden:rotbelcher_projectile	Rotbelcher Projectile
+undergarden:rotling	Rotling
+undergarden:rotten_blisterberry	Rotten Blisterberry
+undergarden:rotwalker	Rotwalker
+undergarden:scintling	Scintling
+undergarden:smog_mog	S'Mog
+undergarden:spear	Spear
+undergarden:sploogie	Sploogie
+undergarden:stoneborn	Stoneborn
+undergarden:utheric_gronglet	Utheric Gronglet
+## wizards
+wizards:arcane_emitter	Arcane Emitter
+wizards:fire_hydra	Fire Hydra
+wizards:frost_elemental	Frost Elemental

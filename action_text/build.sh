@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Builds action_text-1.0.0.jar against the launcher's installed NeoForge 21.1.267 libraries.
+# Usage (Git Bash): ./build.sh 
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd)"
+source "$(dirname "$0")/../build-env.sh"
+
+CP="$LW/net/neoforged/neoforge/21.1.267/neoforge-21.1.267-client.jar"
+CP="$CP;$LW/net/minecraft/client/1.21.1-20240808.144430/client-1.21.1-20240808.144430-srg.jar"
+CP="$CP;$LW/net/neoforged/neoforge/21.1.267/neoforge-21.1.267-universal.jar"
+for j in $(cd "$LB" && find . -name '*.jar' | grep -vE "net/neoforged/neoforge/|net/minecraft/client/" | sed 's|^\./||'); do
+  CP="$CP;$LW/$j"
+done
+
+OUT="$HERE/build"
+rm -rf "$OUT"; mkdir -p "$OUT/classes"
+"$JDK/javac" --release 21 -encoding UTF-8 -nowarn -proc:none -d "$OUT/classes" -cp "$CP" "$HERE"/src/com/local/actiontext/*.java
+cp -r "$HERE/res/." "$OUT/classes/"
+"$JDK/jar" --create --file "$OUT/action_text-1.0.0.jar" -C "$OUT/classes" .
+echo "Built $OUT/action_text-1.0.0.jar"

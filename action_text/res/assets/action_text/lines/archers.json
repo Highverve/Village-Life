@@ -1,0 +1,36 @@
+{
+  "entities": {
+    "archers:spirit_wolf": {
+      "idle": [
+        "*awoooooo*",
+        "*sniff sniff*",
+        "*pad pad*",
+        "*wooo...*"
+      ],
+      "idle_night": [
+        "*awoooo*"
+      ],
+      "greet": [
+        "*whine*",
+        "*hnnn*"
+      ],
+      "hurt": [
+        "*yelp!*",
+        "*GRRR*",
+        "*YIPE*"
+      ],
+      "attack_start": [
+        "*AWOOOOO*",
+        "*GRRRAAH*"
+      ],
+      "attacking": [
+        "*SNAP SNARL*",
+        "*grrrrr*"
+      ],
+      "death": [
+        "*awooo...*",
+        "*whhhhh...*"
+      ]
+    }
+  }
+}

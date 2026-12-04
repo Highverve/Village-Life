@@ -1,0 +1,585 @@
+{
+  "entities": {
+    "endermanoverhaul:cave_enderman": {
+      "idle": [
+        "...deeper... always deeper...",
+        "*vworp*",
+        "the stone... speaks...",
+        "dark. good. dark.",
+        "*click click*"
+      ],
+      "stared": [
+        "...you... look...",
+        "eyes. EYES."
+      ],
+      "attack_start": [
+        "*SKREEEEE*",
+        "...you... saw..."
+      ],
+      "attacking": [
+        "*VWORP*",
+        "no... light... here..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "*vworp*",
+        "...pain..."
+      ],
+      "water": [
+        "*HSSS vworp*"
+      ],
+      "death": [
+        "...dark... forever...",
+        "*vwrrr...*"
+      ]
+    },
+    "endermanoverhaul:desert_enderman": {
+      "idle": [
+        "...sand... endless...",
+        "*vworp*",
+        "sun... too... bright...",
+        "...the dunes... whisper...",
+        "*hwoooom*"
+      ],
+      "stared": [
+        "...stop... looking...",
+        "*brrrrr*"
+      ],
+      "attack_start": [
+        "*SKRAAAA*",
+        "...mirage... becomes... real..."
+      ],
+      "attacking": [
+        "*VWORP*",
+        "...burn..."
+      ],
+      "hurt": [
+        "*wbwbwbwb*",
+        "*fsssh*",
+        "...why..."
+      ],
+      "water": [
+        "*HSKREEE*"
+      ],
+      "death": [
+        "...dust... to dust...",
+        "*fwooosh...*"
+      ]
+    },
+    "endermanoverhaul:badlands_enderman": {
+      "idle": [
+        "...red... stone... red...",
+        "*vworp*",
+        "...the canyon... remembers...",
+        "*hmmmm*"
+      ],
+      "stared": [
+        "...you... stare...",
+        "*vwmm?*"
+      ],
+      "attack_start": [
+        "*SKREEEAA*",
+        "...you... looked..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "*krrsh*",
+        "...stop..."
+      ],
+      "water": [
+        "*HSSSS*"
+      ],
+      "death": [
+        "...back... to clay...",
+        "*vwrrrp...*"
+      ]
+    },
+    "endermanoverhaul:savanna_enderman": {
+      "idle": [
+        "...wind... tall grass...",
+        "*vworp*",
+        "...acacia... shade...",
+        "*hwmmm*"
+      ],
+      "stared": [
+        "...seen... you...",
+        "*...vwm*"
+      ],
+      "attack_start": [
+        "*SKREEEEE*",
+        "...the plains... see you..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "...hurt...",
+        "*VWIP*"
+      ],
+      "water": [
+        "*HSSSS*"
+      ],
+      "death": [
+        "...grass... grows... over...",
+        "*vwoooo...*"
+      ]
+    },
+    "endermanoverhaul:dark_oak_enderman": {
+      "idle": [
+        "...the canopy... closes...",
+        "*vworp*",
+        "...shadows... between trees...",
+        "*hmmmmm*"
+      ],
+      "stared": [
+        "...found... me...",
+        "*vwop*"
+      ],
+      "attack_start": [
+        "*SKRAAAAE*",
+        "...no... escape... here..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "*KRAK*",
+        "...why..."
+      ],
+      "water": [
+        "*HSSSS*"
+      ],
+      "death": [
+        "...rot... into roots...",
+        "*vwrrrp...*"
+      ]
+    },
+    "endermanoverhaul:flower_fields_enderman": {
+      "idle": [
+        "...petals... soft...",
+        "*vworp*",
+        "...bloom... wilt... bloom...",
+        "*sniff sniff*"
+      ],
+      "stared": [
+        "...you... too... like flowers?",
+        "*hmm?*"
+      ],
+      "attack_start": [
+        "*SKREEEEE*",
+        "...thorns... under petals..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "*fwff*",
+        "...stop..."
+      ],
+      "water": [
+        "*HSSSS*"
+      ],
+      "death": [
+        "...wilt...",
+        "*fwoosh...*"
+      ]
+    },
+    "endermanoverhaul:mushroom_fields_enderman": {
+      "idle": [
+        "...spores... drift...",
+        "*vworp*",
+        "...soft... ground...",
+        "*bwomp*"
+      ],
+      "stared": [
+        "...eyes... like caps...",
+        "*vwmm?*"
+      ],
+      "attack_start": [
+        "*SKREEEOO*",
+        "...spread..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "*PFFT*",
+        "...ow..."
+      ],
+      "water": [
+        "*HSSSS*"
+      ],
+      "death": [
+        "...decay... and grow...",
+        "*pfff...*"
+      ]
+    },
+    "endermanoverhaul:swamp_enderman": {
+      "idle": [
+        "...mud... deep...",
+        "*vworp*",
+        "...frogs... sing...",
+        "*drip drip*"
+      ],
+      "idle_rain": [
+        "...rain... hurts... always..."
+      ],
+      "stared": [
+        "...murky... eyes...",
+        "*glrrrb*"
+      ],
+      "attack_start": [
+        "*SKREEEGH*",
+        "...sink..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "*SPLUT*",
+        "...cold..."
+      ],
+      "water": [
+        "*SKREE VWORP*"
+      ],
+      "death": [
+        "...into... the bog...",
+        "*glub...*"
+      ]
+    },
+    "endermanoverhaul:snowy_enderman": {
+      "idle": [
+        "...white... silent...",
+        "*vworp*",
+        "...cold... is... honest...",
+        "*fff...*"
+      ],
+      "stared": [
+        "...frozen... gaze...",
+        "*brrrrr*"
+      ],
+      "attack_start": [
+        "*SKREEEEE*",
+        "...freeze..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "*KRIK*",
+        "...stop..."
+      ],
+      "water": [
+        "*HSSSS*"
+      ],
+      "death": [
+        "...melt...",
+        "*fwhooo...*"
+      ]
+    },
+    "endermanoverhaul:ice_spikes_enderman": {
+      "idle": [
+        "...spires... of ice...",
+        "*vworp*",
+        "...glass... cold glass...",
+        "*tink*"
+      ],
+      "stared": [
+        "...brittle... eyes...",
+        "*krik krik*"
+      ],
+      "attack_start": [
+        "*SKREEEEN*",
+        "...shatter..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "*TINK*",
+        "...crack..."
+      ],
+      "water": [
+        "*HSSSS*"
+      ],
+      "death": [
+        "...shatter...",
+        "*KSHHH*"
+      ]
+    },
+    "endermanoverhaul:windswept_hills_enderman": {
+      "idle": [
+        "...wind... carries... voices...",
+        "*vworp*",
+        "...high... far... see all...",
+        "*hwoooo*"
+      ],
+      "stared": [
+        "...you... climb... far...",
+        "*hmmmm*"
+      ],
+      "attack_start": [
+        "*SKRAAAAA*",
+        "...fall..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "...hurt...",
+        "*VWIP*"
+      ],
+      "water": [
+        "*HSSSS*"
+      ],
+      "death": [
+        "...to the wind...",
+        "*fwoosh...*"
+      ]
+    },
+    "endermanoverhaul:coral_enderman": {
+      "idle": [
+        "...salt... and blue...",
+        "*vworp*",
+        "...the reef... sings...",
+        "*click clack*"
+      ],
+      "stared": [
+        "...deep... eyes...",
+        "*blub blub*"
+      ],
+      "attack_start": [
+        "*SKREEEBL*",
+        "...drown..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "*KRAK*",
+        "...stop..."
+      ],
+      "death": [
+        "...back... to the tide...",
+        "*blub...*"
+      ]
+    },
+    "endermanoverhaul:nether_wastes_enderman": {
+      "idle": [
+        "...heat... endless heat...",
+        "*vworp*",
+        "...the ground... bleeds...",
+        "*fsss*"
+      ],
+      "stared": [
+        "...burning... eyes...",
+        "*hrrmmm*"
+      ],
+      "attack_start": [
+        "*SKRAAAGH*",
+        "...burn..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "*KSST*",
+        "...pain..."
+      ],
+      "death": [
+        "...ash...",
+        "*hsssh...*"
+      ]
+    },
+    "endermanoverhaul:soulsand_valley_enderman": {
+      "idle": [
+        "...so... many... souls...",
+        "*vworp*",
+        "...they... cry... always...",
+        "*fwoom*"
+      ],
+      "stared": [
+        "...your soul... is loud...",
+        "*vwmm?*"
+      ],
+      "attack_start": [
+        "*SKREEEOOO*",
+        "...join... them..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "*OOOOOH*",
+        "...quiet..."
+      ],
+      "death": [
+        "...free... the souls...",
+        "*FWOOSH...*"
+      ]
+    },
+    "endermanoverhaul:crimson_forest_enderman": {
+      "idle": [
+        "...red... spores... sweet...",
+        "*vworp*",
+        "...the fungus... watches...",
+        "*pff pff*"
+      ],
+      "stared": [
+        "...red... eyes... see...",
+        "*vwk*"
+      ],
+      "attack_start": [
+        "*SKRAAAEE*",
+        "...feed... the forest..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "*PFFFT*",
+        "...why..."
+      ],
+      "death": [
+        "...rot... red...",
+        "*vwrrrp...*"
+      ]
+    },
+    "endermanoverhaul:warped_forest_enderman": {
+      "idle": [
+        "...blue... strange... calm...",
+        "*vworp*",
+        "...the stems... hum...",
+        "*vwmmmm*"
+      ],
+      "stared": [
+        "...twisted... gaze...",
+        "*vwip*"
+      ],
+      "attack_start": [
+        "*SKREEEEE*",
+        "...warp..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "*PFFT*",
+        "...stop..."
+      ],
+      "death": [
+        "...unwind...",
+        "*vwoooo...*"
+      ]
+    },
+    "endermanoverhaul:end_enderman": {
+      "idle": [
+        "...home... the void...",
+        "*vworp*",
+        "...the dragon... sleeps...",
+        "...silence... perfect...",
+        "*hwmmmm*"
+      ],
+      "stared": [
+        "...you... do not belong...",
+        "*hhhhaaaa*"
+      ],
+      "attack_start": [
+        "*SKREEEEEE*",
+        "...intruder..."
+      ],
+      "attacking": [
+        "*VWORP*",
+        "...fall... into nothing..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "...pain...",
+        "*vworp*"
+      ],
+      "death": [
+        "...the void... takes...",
+        "*vwrrrrr...*"
+      ]
+    },
+    "endermanoverhaul:end_islands_enderman": {
+      "idle": [
+        "...islands... adrift...",
+        "*vworp*",
+        "...chorus... sweet...",
+        "*hwmmmm*"
+      ],
+      "stared": [
+        "...far... from home... you are...",
+        "*hmmmmm*"
+      ],
+      "attack_start": [
+        "*SKRAAAAA*",
+        "...the edge... is near..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "...why...",
+        "*VWIP*"
+      ],
+      "death": [
+        "...drift... away...",
+        "*vwrrrrr...*"
+      ]
+    },
+    "endermanoverhaul:pet_enderman": {
+      "idle": [
+        "...friend... near...",
+        "*vworp*",
+        "*hmm hmm*",
+        "...safe... here...",
+        "*hmmmmm*"
+      ],
+      "tamed": [
+        "...{player}... good...",
+        "*vwop vwop*",
+        "...protect... you..."
+      ],
+      "greet": [
+        "...friend...",
+        "*hmm?*"
+      ],
+      "attack_start": [
+        "*SKREEEEE*",
+        "...protect..."
+      ],
+      "hurt": [
+        "*wbwbwb*",
+        "...ow...",
+        "*vwip*"
+      ],
+      "water": [
+        "*HSSS vworp*"
+      ],
+      "death": [
+        "...sorry... friend...",
+        "*vwoop... plink*"
+      ]
+    },
+    "endermanoverhaul:scarab": {
+      "idle": [
+        "*skitter skitter*",
+        "*click click*",
+        "*fssh... pop*",
+        "*tik*",
+        "*bzzt*"
+      ],
+      "attack_start": [
+        "*HSSSS*",
+        "*BZZZRRT*"
+      ],
+      "hurt": [
+        "*crunch*",
+        "*skree*",
+        "*tktktk*"
+      ],
+      "death": [
+        "*klik*",
+        "*crrk...*"
+      ]
+    },
+    "endermanoverhaul:spirit": {
+      "idle": [
+        "*hhhhh*",
+        "*whoooo*",
+        "*fwmm*",
+        "*haaah*"
+      ],
+      "stared": [
+        "*fwoom?*"
+      ],
+      "attack_start": [
+        "*EEEEOOH*",
+        "*WHOOOSH*"
+      ],
+      "hurt": [
+        "*fsst*",
+        "*OOOH!*",
+        "*hooo*"
+      ],
+      "death": [
+        "*fwssshh...*",
+        "*haaah...*"
+      ]
+    }
+  }
+}
