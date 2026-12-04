@@ -44,6 +44,27 @@ final class Livestock {
         return e != null && e.getPersistentData().contains(TAG);
     }
 
+    /**
+     * Under the law here: the village's own animals, and in one of the world's own villages (whose animals came with
+     * it) any unowned animal within its bounds, unless the village counts its kind a pest.
+     */
+    private static boolean covered(ServerLevel level, LivingEntity a) {
+        if (village(a)) {
+            return true;
+        }
+        if (!(a instanceof net.minecraft.world.entity.animal.Animal an) || Targets.spared(an)) {
+            return false;
+        }
+        BlockPos bell = Crimes.bell(level, a.blockPosition(), 96);
+        if (bell == null) {
+            return false;
+        }
+        BlockPos main = Crimes.main(level, bell);
+        int r = Targets.bounds(level, main);
+        return Hoard.worldVillage(level, main) && a.distanceToSqr(main.getX(), a.getY(), main.getZ()) < (double) r * r
+                && !Targets.targeted(level, an);
+    }
+
     /** The young of a village animal belong to the village too. */
     static void onBaby(BabyEntitySpawnEvent e) {
         if (e.getChild() == null) {
@@ -57,8 +78,8 @@ final class Livestock {
 
     static void onHurt(LivingDamageEvent.Post e) {
         LivingEntity a = e.getEntity();
-        if (!village(a) || a.isDeadOrDying() || !(a.level() instanceof ServerLevel level)
-                || !(e.getSource().getEntity() instanceof ServerPlayer p)) {
+        if (a.isDeadOrDying() || !(a.level() instanceof ServerLevel level)
+                || !(e.getSource().getEntity() instanceof ServerPlayer p) || !covered(level, a)) {
             return; // a killing blow is dealt with in onDeath
         }
         offense(level, a, p, false);
@@ -66,7 +87,7 @@ final class Livestock {
 
     static void onDeath(LivingDeathEvent e) {
         LivingEntity a = e.getEntity();
-        if (village(a) && a.level() instanceof ServerLevel level && e.getSource().getEntity() instanceof ServerPlayer p) {
+        if (a.level() instanceof ServerLevel level && e.getSource().getEntity() instanceof ServerPlayer p && covered(level, a)) {
             offense(level, a, p, true);
         }
     }

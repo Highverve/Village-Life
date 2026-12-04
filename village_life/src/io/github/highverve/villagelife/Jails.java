@@ -57,7 +57,7 @@ final class Jails {
         String who = "", name = "", kind = "";
         long since;
         /**
-         * A player's stay: 0 waiting for a guard, 1 a guard on the way, 2 fines read, 3 waiting it out (a guard looks
+         * A player's stay: 0 waiting for a guard, 1 a guard on the way, 2 fines read, 3 serving their time (a guard looks
          * in now and then); when the next step (or patrol) falls due.
          */
         int stage;
@@ -65,6 +65,8 @@ final class Jails {
         String guard = "";
         /** On patrol: when the guard looking in walks off again (0 = not there yet). */
         long leave;
+        /** Serving time: the day-time when the hour now being served began (-1 not yet); when they were last seen. */
+        long hour = -1, seen;
         /** What the prisoner killed in the village: "villager", "guard", "golem", "livestock". */
         List<String> kills = new ArrayList<>();
 
@@ -925,6 +927,10 @@ final class Jails {
                     }
                 }
                 case 3 -> {
+                    if (serve(level, p, c, now)) {
+                        release(level, p, loc, guard, "You've " + Msg.g("served your time") + ". The guard lets you out.", false);
+                        break;
+                    }
                     if (Crimes.owed(level, c.room(), p) <= 0) {
                         release(level, p, loc, guard, "Your fines are paid. The guard " + Msg.g("lets you out") + ".", true);
                         break;
@@ -954,6 +960,32 @@ final class Jails {
             }
         }
         asked = Set.copyOf(waiting);
+    }
+
+    /**
+     * Serving time: each in-game hour in the cell works off one emerald of the fines. Time away from the game doesn't
+     * count. True once the last of it is served.
+     */
+    private static boolean serve(ServerLevel level, ServerPlayer p, Cell c, long now) {
+        long t = level.getDayTime();
+        if (c.hour < 0 || t < c.hour || now - c.seen > 200) {
+            c.hour = t; // just begun, the clock turned back, or they were away: count from now
+        }
+        c.seen = now;
+        int left = -1;
+        while (t - c.hour >= 1000) {
+            c.hour += 1000;
+            left = Crimes.serveHour(level, c.room(), p);
+            if (left <= 0) {
+                return true;
+            }
+        }
+        if (left > 0) {
+            Works.say(p, "Time served. " + Msg.g(left + (left == 1 ? " hour" : " hours")) + " left, or pay "
+                    + Msg.g(left + (left == 1 ? " emerald" : " emeralds")) + " to go now.", ChatFormatting.GOLD);
+            LifeState.save();
+        }
+        return false;
     }
 
     /**
@@ -1014,8 +1046,9 @@ final class Jails {
         LifeState.save();
         String fine = Msg.g(owed + (owed == 1 ? " emerald" : " emeralds"));
         Works.say(p, (guard != null ? Msg.b(guard.getName().getString()) + " reads out your fines: " : "Your fines are read out: ")
-                + fine + ". Pay and you " + Msg.g("walk free") + "; refuse, or come up short, and you're "
-                + Msg.g("banished") + ".\n~~Answer in chat (@jail): pay, refuse, or wait. Or sneak and hand the emeralds to the guard.~~",
+                + fine + ". Pay and you " + Msg.g("walk free") + ", or " + Msg.g("serve your time") + ": an hour for each emerald ("
+                + owed + (owed == 1 ? " hour" : " hours") + "). Refuse, or come up short, and you're " + Msg.g("banished")
+                + ".\n~~Answer in chat (@jail): pay, serve, or refuse. Or sneak and hand the emeralds to the guard.~~",
                 ChatFormatting.GOLD);
         if (guard != null) {
             guard.getNavigation().stop();
@@ -1024,7 +1057,7 @@ final class Jails {
         }
     }
 
-    /** "@jail ...": 1 pay, -1 refuse, 2 wait, 0 unclear. What to tell them (or null when it's been said). Server thread. */
+    /** "@jail ...": 1 pay, -1 refuse, 2 serve the time (or wait), 0 unclear. What to tell them (or null when it's been said). Server thread. */
     static String answer(ServerPlayer p, int verdict) {
         index();
         String key = HELD.get(p.getUUID());
@@ -1035,23 +1068,27 @@ final class Jails {
         ServerLevel level = p.serverLevel();
         Mob guard = guardOf(level, loc.cell);
         if (verdict == 0) {
-            return "The guard wants a plain answer: pay, refuse, or wait.";
+            return "The guard wants a plain answer: pay, serve your time, or refuse.";
         }
         if (verdict == 2) {
             if (loc.cell.stage == 3) {
-                return "You're already waiting it out.";
+                int left = Crimes.owed(level, loc.cell.room(), p);
+                return "You're already serving your time: " + left + (left == 1 ? " hour" : " hours") + " left.";
             }
             Cell c = loc.cell;
             c.stage = 3;
             c.guard = "";
             c.leave = 0;
             c.due = level.getGameTime() + 400 + RNG.nextInt(401);
+            c.hour = -1;
             LifeState.save();
             if (guard != null) {
                 guard.getNavigation().stop();
             }
-            Works.say(p, "The guard leaves you to " + Msg.g("think it over") + ".\n~~Guards will look in now and then."
-                    + " Answer any time with @jail: pay or refuse.~~", ChatFormatting.GOLD);
+            int hours = Crimes.owed(level, c.room(), p);
+            Works.say(p, "You'll " + Msg.g("serve your time") + ": " + Msg.g(hours + (hours == 1 ? " hour" : " hours"))
+                    + ", one for each emerald.\n~~Guards will look in now and then. Pay what's left any time with @jail pay.~~",
+                    ChatFormatting.GOLD);
             return null;
         }
         if (verdict < 0) {
@@ -1196,7 +1233,7 @@ final class Jails {
         LivingEntity v = e.getEntity();
         if (e.getSource().getEntity() instanceof Mob killer && killer instanceof net.minecraft.world.entity.monster.Enemy) {
             String what = v instanceof net.minecraft.world.entity.npc.Villager ? "villager" : GuardCompat.isGuard(v) ? "guard"
-                    : v instanceof IronGolem ? "golem" : v.getPersistentData().getBoolean(Livestock.TAG) ? "livestock" : null;
+                    : v instanceof IronGolem ? "golem" : Livestock.village(v) ? "livestock" : null;
             if (what != null) {
                 String had = killer.getPersistentData().getString(KILLS);
                 killer.getPersistentData().putString(KILLS, had.isEmpty() ? what : had + "," + what);
@@ -1621,7 +1658,7 @@ final class Jails {
                 BlockPos pen = Recruits.pen(level, main);
                 to = pen != null ? pen : main;
                 to = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, to.offset(RNG.nextInt(3) - 1, 0, RNG.nextInt(3) - 1));
-                m.getPersistentData().putBoolean(Livestock.TAG, true); // one of the village's own now
+                Livestock.mark(level, main, m); // one of the village's own now
             } else {
                 // out past the palisade (or the village's edge), on the jail's side
                 Vec3 dir = new Vec3(c.centre().x - main.getX(), 0, c.centre().z - main.getZ());
@@ -1690,7 +1727,7 @@ final class Jails {
                     full++;
                     String k = killText(c.kills);
                     if (c.player()) {
-                        sub = c.name + " · jailed " + ago(level, c.since) + (c.stage == 3 ? " · waiting it out" : c.stage == 2 ? " · fines read" : " · waiting for a guard");
+                        sub = c.name + " · jailed " + ago(level, c.since) + (c.stage == 3 ? " · serving time" : c.stage == 2 ? " · fines read" : " · waiting for a guard");
                         icon = List.of("minecraft:player_head");
                     } else {
                         sub = c.name + " · caught " + ago(level, c.since);

@@ -54,7 +54,7 @@ import net.neoforged.neoforge.event.level.ExplosionEvent;
  * Villages mend themselves. Blocks of the village (inside its generated bounds, never ones a player placed) that
  * explosions, endermen, fire or players destroy go into a repair queue; by day a villager (a mason if there is one)
  * walks over and puts each back, bottom up, one every few seconds. Damage a player caused gets billed once it's
- * fixed: 1 emerald plus 1 per 8 blocks of the village's buildings, paths and farms. Unpaid, it becomes a fine.
+ * fixed: 1 emerald per 5 blocks of the village's buildings, paths and farms, 5 at the least. Unpaid, it becomes a fine.
  */
 final class Repairs {
     static final class Rep {
@@ -250,7 +250,7 @@ final class Repairs {
         r.y = pos.getY();
         r.z = pos.getZ();
         r.day = level.getDayTime() / 24000L;
-        if (culprit != null && !culprit.isCreative() && LifeSettings.get().repairBills) {
+        if (culprit != null && !Crimes.exempt(culprit) && LifeSettings.get().repairBills) {
             r.culprit = culprit.getUUID().toString();
             r.billable = villagePiece(level, pos);
             if (r.billable) {
@@ -687,7 +687,7 @@ final class Repairs {
                 if (b.blocks <= 0 || pending(b)) {
                     continue;
                 }
-                b.amount = 1 + b.blocks / 8;
+                b.amount = Math.max(5, (b.blocks + 4) / 5); // 1 per 5 blocks, 5 at the least
                 b.sent = true;
                 b.sentAt = now;
                 LifeState.save();

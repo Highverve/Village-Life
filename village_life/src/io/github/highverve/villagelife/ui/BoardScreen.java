@@ -55,6 +55,11 @@ public class BoardScreen extends UiScreen {
     }
 
     /** The pages this one has buttons to: its links, or (a home page with no links anywhere) all the others. */
+    /** Rows of buttons in the home grid: as many as its links fill, up to three (six links: a 3x2 grid). */
+    private int gridRows() {
+        return Math.max(1, Math.min(GRID_ROWS, (grid().size() + COLS - 1) / COLS));
+    }
+
     private List<Integer> grid() {
         if (!cur().links().isEmpty()) {
             return cur().links();
@@ -163,7 +168,7 @@ public class BoardScreen extends UiScreen {
         rowsY = board.subtitle().isEmpty() ? 24 : 34;
         listY = y0;
         int bottom = cur().buttons().isEmpty() ? 8 : 30;
-        int gridH = onHome() ? GRID_ROWS * 20 + (GRID_ROWS - 1) * 3 + 10 : 0;
+        int gridH = onHome() ? gridRows() * 20 + (gridRows() - 1) * 3 + 10 : 0;
         gridY = panelH - bottom - gridH;
         int rowsEnd = onHome() ? gridY - 6 : cur().plan() != null ? panelH - bottom - PLAN_H - 4 : panelH - bottom;
         List<Net.Row> rows = filtered();
@@ -195,7 +200,7 @@ public class BoardScreen extends UiScreen {
         if (onHome()) {
             int cw = (inner() - 10 - (COLS - 1) * 3) / COLS;
             List<Integer> links = grid();
-            for (int i = 0; i < COLS * GRID_ROWS && i < links.size(); i++) {
+            for (int i = 0; i < COLS * gridRows() && i < links.size(); i++) {
                 final int to = links.get(i);
                 if (to < 0 || to >= board.pages().size()) {
                     continue;
@@ -319,10 +324,10 @@ public class BoardScreen extends UiScreen {
             y += ROW;
         }
         if (onHome()) {
-            int gh = GRID_ROWS * 20 + (GRID_ROWS - 1) * 3 + 10;
+            int gh = gridRows() * 20 + (gridRows() - 1) * 3 + 10;
             round(g, left + PAD, top + gridY, left + PAD + inner(), top + gridY + gh, DARK);
             int cw = (inner() - 10 - (COLS - 1) * 3) / COLS;
-            for (int i = grid().size(); i < COLS * GRID_ROWS; i++) {
+            for (int i = grid().size(); i < COLS * gridRows(); i++) {
                 int x = left + PAD + 5 + (i % COLS) * (cw + 3), sy = top + gridY + 5 + (i / COLS) * 23;
                 round(g, x, sy, x + cw, sy + 20, SLOT);
             }

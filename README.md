@@ -40,6 +40,14 @@ All three need **Minecraft 1.21.1** and **NeoForge 21.1** or newer.
   - On Windows with LM Studio, the mod can write `config/action_text/start-ai.ps1`. That script starts the server and loads the model on the CPU, so it doesn't compete with Minecraft for the GPU.
 - Without a model server, the scripted lines (greetings, crowd chatter, reactions) still work. Only the AI conversations are off.
 
+### Recommended companions
+
+None of these are required, but village life plays best with them:
+
+- **Better Days** for longer days, so villagers have time to work, build, gather and hold their events. Twice as long is a good fit: set `daySpeed = 0.5` in `config/betterdays-common.toml`. Longer nights are optional (`nightSpeed = 0.5` doubles them, `0.6667` makes them half again as long).
+- **Enhanced Celestials 2** (Core and Default Lunar Events), plus add-ons like **Horde Moon 2**, **Spider Moon 2** and **Ender Moon 2**, for lunar events that bring harder nights, giving the guards, militia and night watch something to face.
+- **Improved Mobs**, so monsters pick up and use weapons and armor, making raids on the village more dangerous.
+
 ## Building
 
 The mods build with plain `javac` against the libraries the vanilla launcher installs, without Gradle.

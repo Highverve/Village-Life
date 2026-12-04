@@ -119,7 +119,8 @@ final class VoteSpeech {
                 tell(VillageLifeApi.jail(p, v), ChatFormatting.GRAY);
             }
         };
-        if (s.matches(".*\\b(wait|waiting|later|not yet|hold on|give me (a )?(minute|moment|time)|need time|let me think|think about it)\\b.*")) {
+        if (s.matches(".*\\b(wait|waiting|later|not yet|hold on|give me (a )?(minute|moment|time)|need time|let me think|think about it"
+                + "|serve|serving|jail|imprison|imprisoned|prison|lock me up|locked up|do (the|my) time|time served|sentence|stay here|i'?ll stay)\\b.*")) {
             srv.execute(() -> then.accept(2));
         } else if (s.matches(".*\\b(can'?t|cannot|won'?t|will not|refuse|never|no way|not paying|don'?t have|haven'?t got)\\b.*")) {
             srv.execute(() -> then.accept(-1));

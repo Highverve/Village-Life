@@ -615,6 +615,21 @@ final class Crimes {
         }
     }
 
+    /** In jail, serving time: an hour served works off one emerald. What's left (0: served, and settled). */
+    static int serveHour(ServerLevel level, BlockPos where, ServerPlayer p) {
+        BlockPos bell = anchor(level, where, 96, p.getUUID(), false);
+        LifeState.Crime c = rec(level, bell, p.getUUID(), false);
+        if (c == null || c.fine <= 0) {
+            return 0;
+        }
+        c.fine--;
+        if (c.fine <= 0) {
+            settled(level, bell, p, c, null);
+        }
+        LifeState.save();
+        return Math.max(0, c.fine);
+    }
+
     /** In jail: every emerald owed paid from their pockets at once. False if they haven't enough. */
     static boolean payFromPockets(ServerLevel level, BlockPos where, ServerPlayer p, Mob guard) {
         BlockPos bell = anchor(level, where, 96, p.getUUID(), false);

@@ -100,7 +100,7 @@ final class Targets {
 
     /** Spared: the village's own livestock, tame, named, leashed or ridden animals, and prisoners. */
     static boolean spared(Mob m) {
-        return m.getPersistentData().getBoolean(Livestock.TAG) || m.hasCustomName() || m.isLeashed()
+        return Livestock.village(m) || m.hasCustomName() || m.isLeashed()
                 || m instanceof OwnableEntity o && o.getOwnerUUID() != null
                 || m instanceof net.minecraft.world.entity.animal.horse.AbstractHorse h && h.isTamed()
                 || m.isVehicle() || Jails.prisoner(m);
