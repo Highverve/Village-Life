@@ -15,7 +15,7 @@ done
 CP="$CP;$HERE/../action_text/build/action_text-1.0.0.jar;$HERE/../village_life/build/village_life-1.0.0.jar"
 OUT="$HERE/build"
 rm -rf "$OUT"; mkdir -p "$OUT/classes"
-"$JDK/javac" --release 21 -encoding UTF-8 -nowarn -proc:none -d "$OUT/classes" -cp "$CP" "$HERE"/src/com/local/villagevoices/*.java
+"$JDK/javac" --release 21 -encoding UTF-8 -nowarn -proc:none -d "$OUT/classes" -cp "$CP" "$HERE"/src/io/github/highverve/villagevoices/*.java
 cp -r "$HERE/res/." "$OUT/classes/"
 "$JDK/jar" --create --file "$OUT/village_voices-1.0.0.jar" -C "$OUT/classes" .
 echo "Built $OUT/village_voices-1.0.0.jar"

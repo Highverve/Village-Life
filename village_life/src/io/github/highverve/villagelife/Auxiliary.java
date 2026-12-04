@@ -1,0 +1,907 @@
+package io.github.highverve.villagelife;
+
+import io.github.highverve.villagelife.ui.Net;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.InfestedBlock;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+
+/**
+ * Auxiliary structures: small things (up to 7x10x7) a player copies with the Auxiliary Marker into their own library of
+ * designs, then has any village build with the Auxiliary Builder, block by block from its Supplies (statues, wall
+ * stands, wells). The building itself goes through {@link Builds}, like a house.
+ */
+final class Auxiliary {
+    private Auxiliary() {
+    }
+
+    static final String MARKER = "village_life_aux_marker", BUILDER = "village_life_aux_builder";
+    static final int MAX_W = 11, MAX_H = 16, MAX_DESIGNS = 30, MAX_ORDERS = 5;
+    /** The tool that copies a design, and the one that marks where a village builds one. */
+    static final String MEASURER_NAME = "Auxiliary Measurer", MARKER_NAME = "Auxiliary Marker";
+
+    /** Tools made before the rename take their new names when held. */
+    static void refreshName(ItemStack s) {
+        Component n = s.get(DataComponents.CUSTOM_NAME);
+        String now = n == null ? "" : n.getString();
+        if (isMarker(s) && !now.equals(MEASURER_NAME)) {
+            s.set(DataComponents.CUSTOM_NAME, Component.literal(MEASURER_NAME)
+                    .setStyle(Style.EMPTY.withItalic(false).withColor(ChatFormatting.GOLD)));
+        } else if (isBuilder(s) && !now.startsWith(MARKER_NAME + " · ")) {
+            Design d = find(Works.tag(s).getString("design"));
+            if (d != null) {
+                stamp(s, d);
+            }
+        }
+    }
+
+    /** A captured layout, its front toward -z (north). Cells: (y * sz + z) * sx + x, the palette index or -1. */
+    static final class Design {
+        String id = "", name = "", owner = "";
+        int sx, sy, sz;
+        List<String> palette = new ArrayList<>();
+        int[] cells = new int[0];
+        long made;
+    }
+
+    // ---------------------------------------------------------------- the library
+
+    static List<Design> library(UUID player) {
+        if (LifeState.data.designs == null) {
+            LifeState.data.designs = new HashMap<>();
+        }
+        return LifeState.data.designs.computeIfAbsent(player.toString(), k -> new ArrayList<>());
+    }
+
+    static Design find(String id) {
+        if (LifeState.data.designs == null) {
+            return null;
+        }
+        for (List<Design> l : LifeState.data.designs.values()) {
+            for (Design d : l) {
+                if (d.id.equals(id)) {
+                    return d;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static Design mine(ServerPlayer p, String id) {
+        for (Design d : library(p.getUUID())) {
+            if (d.id.equals(id)) {
+                return d;
+            }
+        }
+        return null;
+    }
+
+    static BlockState state(ServerLevel level, Design d, int i) {
+        return Builds.parseState(level, d.palette.get(i));
+    }
+
+    /** The items a design takes, with how many (a door or bed counted once, a double slab twice). */
+    static Map<String, Integer> materials(ServerLevel level, Design d) {
+        Map<String, Integer> out = new LinkedHashMap<>();
+        List<BlockState> pal = new ArrayList<>();
+        for (int i = 0; i < d.palette.size(); i++) {
+            pal.add(state(level, d, i));
+        }
+        for (int c : d.cells) {
+            if (c < 0 || c >= pal.size()) {
+                continue;
+            }
+            BlockState s = pal.get(c);
+            String id = itemId(s);
+            if (id != null) {
+                out.merge(id, cost(s), Integer::sum);
+            }
+        }
+        List<Map.Entry<String, Integer>> sorted = new ArrayList<>(out.entrySet());
+        sorted.sort((a, b) -> b.getValue() - a.getValue());
+        Map<String, Integer> res = new LinkedHashMap<>();
+        for (var en : sorted) {
+            res.put(en.getKey(), en.getValue());
+        }
+        return res;
+    }
+
+    /** The item a block is built from, or null if it costs nothing (or has none). */
+    static String itemId(BlockState s) {
+        var item = s.getBlock().asItem();
+        return item == Items.AIR ? null : BuiltInRegistries.ITEM.getKey(item).toString();
+    }
+
+    /** How many of its item a block takes: the second half of a door or bed comes with the first. */
+    static int cost(BlockState s) {
+        if (s.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                && s.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
+            return 0;
+        }
+        if (s.getBlock() instanceof BedBlock && s.getValue(BedBlock.PART) == BedPart.HEAD) {
+            return 0;
+        }
+        if (s.getBlock() instanceof SlabBlock && s.getValue(SlabBlock.TYPE) == SlabType.DOUBLE) {
+            return 2;
+        }
+        return 1;
+    }
+
+    static int blocks(Design d) {
+        int n = 0;
+        for (int c : d.cells) {
+            if (c >= 0) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    static String size(Design d) {
+        return d.sx + " wide, " + d.sz + " deep, " + d.sy + " tall";
+    }
+
+    // ---------------------------------------------------------------- the tools
+
+    static ItemStack marker() {
+        ItemStack s = new ItemStack(ModItems.AUX_MARKER.get());
+        s.set(DataComponents.CUSTOM_NAME, Component.literal(MEASURER_NAME)
+                .setStyle(Style.EMPTY.withItalic(false).withColor(ChatFormatting.GOLD)));
+        s.set(DataComponents.LORE, new ItemLore(List.of(
+                Component.literal("Click two opposite corners, then a block").withStyle(ChatFormatting.GRAY),
+                Component.literal("at the top, then one on the front side.").withStyle(ChatFormatting.GRAY),
+                Component.literal("Right-click the air to save the design.").withStyle(ChatFormatting.GRAY),
+                Component.literal("Sneak-right-click the air to start over.").withStyle(ChatFormatting.GRAY),
+                Component.literal("Up to 11 wide, 11 deep, 16 tall.").withStyle(ChatFormatting.DARK_GRAY))));
+        CustomData.update(DataComponents.CUSTOM_DATA, s, t -> t.putInt(MARKER, 1));
+        return s;
+    }
+
+    static ItemStack builder(Design d) {
+        ItemStack s = new ItemStack(ModItems.AUX_BUILDER.get());
+        stamp(s, d);
+        return s;
+    }
+
+    private static void stamp(ItemStack s, Design d) {
+        s.set(DataComponents.CUSTOM_NAME, Component.literal(MARKER_NAME + " · " + d.name)
+                .setStyle(Style.EMPTY.withItalic(false).withColor(ChatFormatting.GOLD)));
+        s.set(DataComponents.LORE, new ItemLore(List.of(
+                Component.literal("Shows where it would go. Sneak + scroll").withStyle(ChatFormatting.GRAY),
+                Component.literal("up: next design; down: turn it.").withStyle(ChatFormatting.GRAY),
+                Component.literal("Right-click to mark it for the village").withStyle(ChatFormatting.GRAY),
+                Component.literal("to build from its Supplies. Sneak-right-").withStyle(ChatFormatting.GRAY),
+                Component.literal("click a red block to unmark that one.").withStyle(ChatFormatting.GRAY),
+                Component.literal(size(d)).withStyle(ChatFormatting.DARK_GRAY))));
+        CustomData.update(DataComponents.CUSTOM_DATA, s, t -> {
+            t.putInt(BUILDER, 1);
+            t.putString("design", d.id);
+        });
+    }
+
+    static boolean isMarker(ItemStack s) {
+        CustomData cd = s.get(DataComponents.CUSTOM_DATA);
+        return !s.isEmpty() && s.is(ModItems.AUX_MARKER.get()) || cd != null && cd.copyTag().contains(MARKER);
+    }
+
+    static boolean isBuilder(ItemStack s) {
+        CustomData cd = s.get(DataComponents.CUSTOM_DATA);
+        return cd != null && cd.copyTag().contains(BUILDER);
+    }
+
+    private static void give(ServerPlayer p, ItemStack s) {
+        if (!p.getInventory().add(s)) {
+            p.drop(s, false);
+        }
+    }
+
+    // ---------------------------------------------------------------- marking (four clicks)
+
+    private static final class Mark {
+        String dim;
+        final List<BlockPos> pts = new ArrayList<>();
+        Direction front;
+    }
+
+    private static final Map<UUID, Mark> MARKS = new HashMap<>();
+    /** Each player's extra quarter turns for the builder preview (sneak + scroll). */
+    private static final Map<UUID, Integer> TURNS = new HashMap<>();
+    /** Where a player asked to build, waiting for them to confirm. */
+    private record Pending(String dim, String design, BlockPos origin, int rot) {
+    }
+
+    private static final Map<UUID, Pending> PENDING = new HashMap<>();
+
+    static void init() {
+        Net.on("auxname", (p, choice, text, t) -> named(p, choice, text));
+        Net.on("auxrename", (p, choice, text, t) -> renamed(p, choice, text));
+        Net.on("auxdelete", (p, choice, text, t) -> deleted(p, choice));
+        Net.on("auxscroll", (p, choice, text, t) -> turn(p, "-1".equals(choice) ? -1 : 1));
+    }
+
+    static void clear() {
+        MARKS.clear();
+        TURNS.clear();
+        PENDING.clear();
+        RENAMING.clear();
+    }
+
+    /** The marked box: x0, y0, z0, x1, y1, z1 (or null before two corners). */
+    private static int[] box(Mark m) {
+        if (m == null || m.pts.size() < 2) {
+            return null;
+        }
+        BlockPos a = m.pts.get(0), b = m.pts.get(1);
+        int y0 = Math.min(a.getY(), b.getY()), y1 = Math.max(a.getY(), b.getY());
+        if (m.pts.size() >= 3) {
+            y0 = Math.min(y0, m.pts.get(2).getY());
+            y1 = Math.max(y1, m.pts.get(2).getY());
+        }
+        return new int[] {Math.min(a.getX(), b.getX()), y0, Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()), y1,
+                Math.max(a.getZ(), b.getZ())};
+    }
+
+    static void onRightClickBlock(PlayerInteractEvent.RightClickBlock e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || !(e.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        ItemStack held = e.getItemStack();
+        if (isMarker(held)) {
+            e.setCanceled(true);
+            e.setCancellationResult(InteractionResult.SUCCESS);
+            if (e.getHand() == InteractionHand.MAIN_HAND) {
+                markClick(level, p, e.getPos(), e.getFace());
+            }
+        } else if (isBuilder(held)) {
+            e.setCanceled(true);
+            e.setCancellationResult(InteractionResult.SUCCESS);
+            if (e.getHand() == InteractionHand.MAIN_HAND) {
+                if (p.isSecondaryUseActive()) {
+                    unmark(level, p, e.getPos(), e.getFace());
+                } else {
+                    order(level, p, held);
+                }
+            }
+        }
+    }
+
+    static void onRightClickItem(PlayerInteractEvent.RightClickItem e) {
+        if (!(e.getEntity() instanceof ServerPlayer p) || !(e.getLevel() instanceof ServerLevel level)
+                || e.getHand() != InteractionHand.MAIN_HAND) {
+            return;
+        }
+        ItemStack held = e.getItemStack();
+        if (isMarker(held)) {
+            e.setCanceled(true);
+            e.setCancellationResult(InteractionResult.SUCCESS);
+            Mark m = MARKS.get(p.getUUID());
+            if (p.isSecondaryUseActive()) {
+                MARKS.remove(p.getUUID());
+                Works.say(p, "Marker cleared. ~~Click the first corner.~~", ChatFormatting.GOLD);
+                return;
+            }
+            if (m == null || m.pts.size() < 4 || !level.dimension().location().toString().equals(m.dim)) {
+                Works.say(p, next(m), ChatFormatting.GRAY);
+                return;
+            }
+            if (library(p.getUUID()).size() >= MAX_DESIGNS) {
+                Works.say(p, "Your library is full (" + MAX_DESIGNS + " designs). Delete one on the Ledger's Auxiliary page.",
+                        ChatFormatting.RED);
+                return;
+            }
+            named(p, "save", "");
+        } else if (isBuilder(held)) {
+            e.setCanceled(true);
+            e.setCancellationResult(InteractionResult.SUCCESS);
+            if (p.isSecondaryUseActive()) {
+                unmark(level, p, null, null);
+            } else {
+                order(level, p, held);
+            }
+        }
+    }
+
+    private static String next(Mark m) {
+        int n = m == null ? 0 : m.pts.size();
+        return switch (n) {
+            case 0 -> "~~Click a block for the first corner.~~";
+            case 1 -> "~~Click the opposite corner (up to 11 by 11).~~";
+            case 2 -> "~~Click a block at the top height (up to 16 tall).~~";
+            case 3 -> "~~Click a block on the side that's the front.~~";
+            default -> "~~Right-click the air to save it.~~";
+        };
+    }
+
+    private static void markClick(ServerLevel level, ServerPlayer p, BlockPos pos, Direction face) {
+        String dim = level.dimension().location().toString();
+        Mark m = MARKS.get(p.getUUID());
+        if (m == null || !dim.equals(m.dim)) {
+            m = new Mark();
+            m.dim = dim;
+            MARKS.put(p.getUUID(), m);
+        }
+        int n = m.pts.size();
+        if (n == 1) {
+            BlockPos a = m.pts.get(0);
+            int w = Math.abs(pos.getX() - a.getX()) + 1, d = Math.abs(pos.getZ() - a.getZ()) + 1;
+            if (w > MAX_W || d > MAX_W) {
+                Works.say(p, "That's " + w + " by " + d + ": up to " + MAX_W + " by " + MAX_W + ".", ChatFormatting.RED);
+                return;
+            }
+            if (Math.abs(pos.getY() - a.getY()) + 1 > MAX_H) {
+                Works.say(p, "Too tall: up to " + MAX_H + " blocks.", ChatFormatting.RED);
+                return;
+            }
+        } else if (n == 2) {
+            int[] b = box(m);
+            int y0 = Math.min(b[1], pos.getY()), y1 = Math.max(b[4], pos.getY());
+            if (y1 - y0 + 1 > MAX_H) {
+                Works.say(p, "That's " + (y1 - y0 + 1) + " tall: up to " + MAX_H + ".", ChatFormatting.RED);
+                return;
+            }
+        }
+        if (n >= 3) {
+            int[] b = box(m);
+            m.front = frontOf(b, pos, face, p);
+            if (n == 3) {
+                m.pts.add(pos);
+            } else {
+                m.pts.set(3, pos);
+            }
+            Works.say(p, "Front: the " + Msg.g(m.front.getName()) + " side. ~~Right-click the air to save it"
+                    + " (click another block to change the front).~~", ChatFormatting.GOLD);
+            return;
+        }
+        m.pts.add(pos);
+        int[] b = box(m);
+        String got = n == 0 ? "First corner set." : n == 1 ? "Corner set: [[" + (b[3] - b[0] + 1) + " by " + (b[5] - b[2] + 1) + "]]."
+                : "Height set: [[" + (b[4] - b[1] + 1) + " tall]].";
+        Works.say(p, got + " " + next(m), ChatFormatting.GOLD);
+    }
+
+    /** The side of the box the clicked block is on (the furthest out), else the face clicked. */
+    private static Direction frontOf(int[] b, BlockPos c, Direction face, ServerPlayer p) {
+        int[] score = {b[2] - c.getZ(), c.getX() - b[3], c.getZ() - b[5], b[0] - c.getX()}; // N, E, S, W
+        Direction[] dirs = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        int best = 0;
+        for (int i = 1; i < 4; i++) {
+            if (score[i] > score[best] || score[i] == score[best] && face == dirs[i]) {
+                best = i;
+            }
+        }
+        return dirs[best];
+    }
+
+    private static void named(ServerPlayer p, String choice, String text) {
+        if (!"save".equals(choice) || !(p.level() instanceof ServerLevel level)) {
+            return;
+        }
+        Mark m = MARKS.get(p.getUUID());
+        if (m == null || m.pts.size() < 4 || m.front == null) {
+            return;
+        }
+        String name = text == null ? "" : text.strip();
+        if (name.isEmpty()) {
+            int n = 0;
+            for (Design o : library(p.getUUID())) {
+                if (o.name.startsWith("Auxiliary #")) {
+                    try {
+                        n = Math.max(n, Integer.parseInt(o.name.substring(11).trim()));
+                    } catch (NumberFormatException ignored) {
+                        // renamed to something else
+                    }
+                }
+            }
+            name = "Auxiliary #" + (n + 1);
+        }
+        if (name.length() > 32) {
+            name = name.substring(0, 32);
+        }
+        int[] skipped = {0};
+        Design d = capture(level, box(m), m.front, skipped);
+        if (blocks(d) == 0) {
+            Works.say(p, "There's nothing in that box to copy.", ChatFormatting.RED);
+            return;
+        }
+        d.id = UUID.randomUUID().toString();
+        d.name = name;
+        d.owner = p.getUUID().toString();
+        d.made = level.getGameTime();
+        library(p.getUUID()).add(d);
+        MARKS.remove(p.getUUID());
+        LifeState.save();
+        Works.say(p, "Saved \"" + Msg.g(name) + "\" (" + Msg.g(size(d)) + ", " + blocks(d) + " blocks)"
+                + (skipped[0] > 0 ? "; !!" + skipped[0] + " block" + (skipped[0] == 1 ? "" : "s")
+                + " no one can build were left out!!" : "") + ". ~~Rename it on the Ledger's Auxiliary page.~~",
+                ChatFormatting.GOLD);
+        VillageLife.LOG.info("[village_life] {} saved the design {} ({})", p.getName().getString(), name, size(d));
+    }
+
+    /** Copies the box's blocks, turned so its front faces north. */
+    static Design capture(ServerLevel level, int[] b, Direction front, int[] skipped) {
+        int w = b[3] - b[0] + 1, h = b[4] - b[1] + 1, dd = b[5] - b[2] + 1;
+        boolean side = front == Direction.EAST || front == Direction.WEST;
+        Rotation rot = switch (front) {
+            case SOUTH -> Rotation.CLOCKWISE_180;
+            case EAST -> Rotation.COUNTERCLOCKWISE_90;
+            case WEST -> Rotation.CLOCKWISE_90;
+            default -> Rotation.NONE;
+        };
+        Design d = new Design();
+        d.sx = side ? dd : w;
+        d.sy = h;
+        d.sz = side ? w : dd;
+        d.cells = new int[d.sx * d.sy * d.sz];
+        java.util.Arrays.fill(d.cells, -1);
+        Map<String, Integer> index = new HashMap<>();
+        for (int x = b[0]; x <= b[3]; x++) {
+            for (int y = b[1]; y <= b[4]; y++) {
+                for (int z = b[2]; z <= b[5]; z++) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    BlockState s = level.getBlockState(pos);
+                    if (s.isAir() || s.getBlock() instanceof LiquidBlock) {
+                        continue;
+                    }
+                    if (!buildable(level, pos, s)) {
+                        skipped[0]++;
+                        continue;
+                    }
+                    if (s.hasProperty(BlockStateProperties.WATERLOGGED)) {
+                        s = s.setValue(BlockStateProperties.WATERLOGGED, false);
+                    }
+                    s = s.rotate(rot);
+                    int lx, lz;
+                    switch (front) {
+                        case SOUTH -> {
+                            lx = b[3] - x;
+                            lz = b[5] - z;
+                        }
+                        case EAST -> {
+                            lx = z - b[2];
+                            lz = b[3] - x;
+                        }
+                        case WEST -> {
+                            lx = b[5] - z;
+                            lz = x - b[0];
+                        }
+                        default -> {
+                            lx = x - b[0];
+                            lz = z - b[2];
+                        }
+                    }
+                    String key = BlockStateParser.serialize(s);
+                    Integer i = index.get(key);
+                    if (i == null) {
+                        i = d.palette.size();
+                        d.palette.add(key);
+                        index.put(key, i);
+                    }
+                    d.cells[((y - b[1]) * d.sz + lz) * d.sx + lx] = i;
+                }
+            }
+        }
+        return d;
+    }
+
+    /** Something a village could build: it has an item, can be broken, and isn't a monster spawner or the like. */
+    private static boolean buildable(ServerLevel level, BlockPos pos, BlockState s) {
+        Block b = s.getBlock();
+        return b.asItem() != Items.AIR && s.getDestroySpeed(level, pos) >= 0 && !(b instanceof InfestedBlock)
+                && !s.is(Blocks.SPAWNER) && !s.is(Blocks.TRIAL_SPAWNER) && !s.is(Blocks.VAULT) && !s.is(Blocks.BUDDING_AMETHYST)
+                && !s.is(Blocks.REINFORCED_DEEPSLATE) && !s.is(Blocks.SCULK_SHRIEKER) && !s.is(Blocks.SCULK_CATALYST);
+    }
+
+    // ---------------------------------------------------------------- outlines
+
+    private static void edges(Outlines.Out out, int x0, int y0, int z0, int x1, int y1, int z1, int colour) {
+        for (int x = x0; x <= x1; x++) {
+            for (int y = y0; y <= y1; y++) {
+                for (int z = z0; z <= z1; z++) {
+                    int on = (x == x0 || x == x1 ? 1 : 0) + (y == y0 || y == y1 ? 1 : 0) + (z == z0 || z == z1 ? 1 : 0);
+                    if (on >= 2) {
+                        out.add(x, y, z, colour);
+                    }
+                }
+            }
+        }
+    }
+
+    /** The front face's rim, in the front colour. */
+    private static void frontRim(Outlines.Out out, int[] b, Direction f) {
+        switch (f) {
+            case NORTH -> edges(out, b[0], b[1], b[2], b[3], b[4], b[2], Outlines.SPARK);
+            case SOUTH -> edges(out, b[0], b[1], b[5], b[3], b[4], b[5], Outlines.SPARK);
+            case EAST -> edges(out, b[3], b[1], b[2], b[3], b[4], b[5], Outlines.SPARK);
+            default -> edges(out, b[0], b[1], b[2], b[0], b[4], b[5], Outlines.SPARK);
+        }
+    }
+
+    static void markerOutline(ServerPlayer p, Outlines.Out out) {
+        Mark m = MARKS.get(p.getUUID());
+        if (m == null || m.pts.isEmpty() || !p.level().dimension().location().toString().equals(m.dim)) {
+            return;
+        }
+        if (m.pts.size() == 1) {
+            BlockPos a = m.pts.get(0);
+            out.add(a.getX(), a.getY(), a.getZ(), Outlines.PLACE);
+            return;
+        }
+        int[] b = box(m);
+        if (m.front != null) {
+            frontRim(out, b, m.front);
+        }
+        edges(out, b[0], b[1], b[2], b[3], b[4], b[5], Outlines.PLACE);
+    }
+
+    /** Where the builder in hand would put its design (the block looked at), or null. */
+    private static Pending placement(ServerLevel level, ServerPlayer p, ItemStack held) {
+        Design d = find(Works.tag(held).getString("design"));
+        if (d == null) {
+            return null;
+        }
+        HitResult hr = p.pick(24.0, 0f, false);
+        if (!(hr instanceof BlockHitResult bh) || hr.getType() != HitResult.Type.BLOCK) {
+            return null;
+        }
+        BlockPos at = level.getBlockState(bh.getBlockPos()).canBeReplaced() ? bh.getBlockPos()
+                : bh.getBlockPos().relative(bh.getDirection());
+        // its front toward the player, turned by sneak + scroll
+        int base = switch (p.getDirection().getOpposite()) {
+            case EAST -> 1;
+            case SOUTH -> 2;
+            case WEST -> 3;
+            default -> 0;
+        };
+        int r = Math.floorMod(base + TURNS.getOrDefault(p.getUUID(), 0), 4);
+        int w = r % 2 == 0 ? d.sx : d.sz, dp = r % 2 == 0 ? d.sz : d.sx;
+        BlockPos origin = new BlockPos(at.getX() - w / 2, at.getY(), at.getZ() - dp / 2);
+        return new Pending(level.dimension().location().toString(), d.id, origin, r);
+    }
+
+    /** Where the marker in hand would put its design now; changes when the player looks at another block. */
+    static String aimKey(ServerLevel level, ServerPlayer p, ItemStack held) {
+        Pending pl = placement(level, p, held);
+        return pl == null ? "" : pl.toString();
+    }
+
+    private static final Direction[] FACING = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+
+    static void builderOutline(ServerLevel level, ServerPlayer p, ItemStack held, Outlines.Out out) {
+        Builds.auxOutline(level, p, out);
+        Pending pl = placement(level, p, held);
+        Design d = pl == null ? null : find(pl.design());
+        if (d == null) {
+            return;
+        }
+        int w = pl.rot() % 2 == 0 ? d.sx : d.sz, dp = pl.rot() % 2 == 0 ? d.sz : d.sx;
+        int[] b = {pl.origin().getX(), pl.origin().getY(), pl.origin().getZ(), pl.origin().getX() + w - 1,
+                pl.origin().getY() + d.sy - 1, pl.origin().getZ() + dp - 1};
+        frontRim(out, b, FACING[pl.rot()]);
+        for (int y = 0; y < d.sy; y++) {
+            for (int z = 0; z < d.sz; z++) {
+                for (int x = 0; x < d.sx; x++) {
+                    if (d.cells[(y * d.sz + z) * d.sx + x] < 0) {
+                        continue;
+                    }
+                    BlockPos q = Builds.turned(x, y, z, pl.rot(), d.sx, d.sz).offset(pl.origin());
+                    out.add(q.getX(), q.getY(), q.getZ(), Outlines.PLACE);
+                }
+            }
+        }
+    }
+
+    /** Sneak + scroll with the builder: up picks the next design in the library, down turns it a quarter turn. */
+    private static void turn(ServerPlayer p, int by) {
+        ItemStack held = p.getMainHandItem();
+        if (!isBuilder(held)) {
+            return;
+        }
+        if (by < 0) {
+            List<Design> lib = library(p.getUUID());
+            if (lib.isEmpty()) {
+                p.displayClientMessage(Component.literal("Your library is empty.").withStyle(ChatFormatting.RED), true);
+                return;
+            }
+            String cur = Works.tag(held).getString("design");
+            int i = 0;
+            while (i < lib.size() && !lib.get(i).id.equals(cur)) {
+                i++;
+            }
+            // newest first, as on the Ledger
+            Design d = lib.get(Math.floorMod(i >= lib.size() ? lib.size() - 1 : i - 1, lib.size()));
+            stamp(held, d);
+            TURNS.remove(p.getUUID());
+            p.displayClientMessage(Msg.of(Msg.g(d.name) + " · " + size(d)), true);
+            return;
+        }
+        int t = Math.floorMod(TURNS.getOrDefault(p.getUUID(), 0) + by, 4);
+        TURNS.put(p.getUUID(), t);
+        if (p.level() instanceof ServerLevel level) {
+            Pending pl = placement(level, p, p.getMainHandItem());
+            if (pl != null) {
+                p.displayClientMessage(Msg.of("Front faces " + Msg.g(FACING[pl.rot()].getName())), true);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- ordering one built
+
+    /** Marks the design where the player is looking, for the village to build from its Supplies. */
+    private static void order(ServerLevel level, ServerPlayer p, ItemStack held) {
+        Pending pl = placement(level, p, held);
+        Design d = pl == null ? null : find(pl.design());
+        if (d == null) {
+            Works.say(p, pl == null && find(Works.tag(held).getString("design")) != null
+                    ? "Look at the ground where it should go." : "That design is gone from your library.", ChatFormatting.RED);
+            return;
+        }
+        BlockPos bell = Crimes.bell(level, pl.origin(), 96);
+        if (bell == null) {
+            Works.say(p, "Only a village can build it: there's no village bell near here.", ChatFormatting.RED);
+            return;
+        }
+        if (!Roles.can(level, bell, p, Roles.PLANNER)) {
+            Works.say(p, "Only the village's Planner, an Advisor or the Elder can mark it here.", ChatFormatting.RED);
+            return;
+        }
+        if (Builds.auxOrders(level, bell) >= MAX_ORDERS) {
+            Works.say(p, "The village already has " + MAX_ORDERS + " of these marked. Let them finish first.", ChatFormatting.RED);
+            return;
+        }
+        if (Builds.auxOverlaps(level, pl.origin(), pl.rot(), d)) {
+            Works.say(p, "Something's already marked there.", ChatFormatting.RED);
+            return;
+        }
+        Builds.orderAux(level, bell, p, copy(d), pl.origin(), pl.rot());
+        int short_ = 0;
+        for (var en : p.isCreative() ? Map.<String, Integer>of().entrySet() : materials(level, d).entrySet()) {
+            short_ += Math.max(0, en.getValue() - Storehouse.count(level, bell, en.getKey()));
+        }
+        level.playSound(null, pl.origin(), net.minecraft.sounds.SoundEvents.WOOD_PLACE, net.minecraft.sounds.SoundSource.PLAYERS,
+                0.8f, 1.2f);
+        p.displayClientMessage(Msg.of("Marked " + Msg.g(d.name) + " for " + Msg.g(Standing.placeName(level, bell))
+                + (p.isCreative() ? " · creative: no Supplies needed" : short_ > 0 ? " · Supplies is "
+                + Msg.warn("short " + short_ + " blocks") : " · all in Supplies")), true);
+        VillageLife.LOG.info("[village_life] {} marked {} at {}", p.getName().getString(), d.name, pl.origin().toShortString());
+    }
+
+    /** Sneak + right-click a marked design's red block: it's unmarked (what's built of it stays). */
+    private static void unmark(ServerLevel level, ServerPlayer p, BlockPos clicked, Direction face) {
+        Builds.Build b = Builds.auxAtHandle(level, p, clicked, face);
+        if (b == null) {
+            p.displayClientMessage(Msg.of("~~Sneak-right-click a marked design's red block to unmark it.~~"), true);
+            return;
+        }
+        BlockPos bell = new BlockPos(b.bx, b.by, b.bz);
+        if (!Roles.can(level, bell, p, Roles.PLANNER)) {
+            Works.say(p, "Only the village's Planner, an Advisor or the Elder can unmark it.", ChatFormatting.RED);
+            return;
+        }
+        String name = b.aux.name;
+        Builds.cancelAux(level, b.id);
+        level.playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvents.WOOD_BREAK,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1f);
+        p.displayClientMessage(Msg.of("Unmarked " + Msg.g(name) + ". What's built of it stays."), true);
+    }
+
+    /** The order keeps its own copy, so changing the library doesn't change what's going up. */
+    private static Design copy(Design d) {
+        Design c = new Design();
+        c.id = d.id;
+        c.name = d.name;
+        c.owner = d.owner;
+        c.sx = d.sx;
+        c.sy = d.sy;
+        c.sz = d.sz;
+        c.palette = new ArrayList<>(d.palette);
+        c.cells = d.cells.clone();
+        c.made = d.made;
+        return c;
+    }
+
+    // ---------------------------------------------------------------- the Ledger page
+
+    static List<Net.Row> rows(ServerLevel level, BlockPos bell, ServerPlayer p) {
+        List<Net.Row> out = new ArrayList<>();
+        List<Net.Row> under = Builds.auxRows(level, bell);
+        if (!under.isEmpty()) {
+            out.add(Net.divider("Being built here"));
+            out.addAll(under);
+        }
+        List<Design> lib = library(p.getUUID());
+        out.add(Net.divider("Your designs · " + lib.size() + " of " + MAX_DESIGNS));
+        if (lib.isEmpty()) {
+            out.add(new Net.Row("No designs yet", "Copy one with the Auxiliary Measurer (up to 11 wide, 11 deep, 16 tall)",
+                    List.of(), "", ""));
+        }
+        for (int i = lib.size() - 1; i >= 0; i--) {
+            Design d = lib.get(i);
+            out.add(new Net.Row(d.name, size(d) + " · " + blocks(d) + " blocks", Builds.planBlocks(level, "auxd:" + d.id),
+                    "", "", List.of(), List.of(), "aux:view:" + d.id));
+        }
+        return out;
+    }
+
+    /** The page's buttons: the two tools. */
+    static List<Net.Row> buttons() {
+        return List.of(new Net.Row("Get " + MEASURER_NAME, "", List.of(), "", "aux:marker"),
+                new Net.Row("Get " + MARKER_NAME, "", List.of(), "", "aux:tool"));
+    }
+
+    /** One line for the Planning page. */
+    static Net.Row summary(ServerLevel level, BlockPos bell, ServerPlayer p) {
+        int n = Builds.auxOrders(level, bell);
+        return new Net.Row("Auxiliary: " + (n == 0 ? "nothing being built" : n + " being built"),
+                "Your own designs, built from Supplies", List.of("village_life:aux_builder"), "", "");
+    }
+
+    /** A Ledger action ("aux:..."); the page to show again, or -1. */
+    static int action(ServerLevel level, BlockPos bell, ServerPlayer p, String action) {
+        String[] a = action.split(":", 3);
+        String arg = a.length > 2 ? a[2] : "";
+        switch (a[1]) {
+            case "marker" -> {
+                give(p, marker());
+                Works.say(p, "You have an " + Msg.g(MEASURER_NAME) + ". " + next(null), ChatFormatting.GOLD);
+                return -1;
+            }
+            case "tool" -> {
+                List<Design> lib = library(p.getUUID());
+                if (lib.isEmpty()) {
+                    Works.say(p, "Save a design with the " + MEASURER_NAME + " first.", ChatFormatting.RED);
+                    return -1;
+                }
+                give(p, builder(lib.get(lib.size() - 1)));
+                TURNS.remove(p.getUUID());
+                Works.say(p, "You have an " + Msg.g(MARKER_NAME) + ". ~~Sneak + scroll up for another design, down to turn it;"
+                        + " right-click to mark where it goes.~~", ChatFormatting.GOLD);
+                return -1;
+            }
+            case "build" -> {
+                Design d = mine(p, arg);
+                if (d == null) {
+                    return Ledger.AUXILIARY;
+                }
+                // a builder already in the pack takes the new design; else a new one
+                for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                    ItemStack s = p.getInventory().getItem(i);
+                    if (isBuilder(s)) {
+                        stamp(s, d);
+                        Works.say(p, "Your " + Msg.g(MARKER_NAME) + " is set to " + Msg.g(d.name) + ".", ChatFormatting.GOLD);
+                        TURNS.remove(p.getUUID());
+                        return -1;
+                    }
+                }
+                give(p, builder(d));
+                TURNS.remove(p.getUUID());
+                Works.say(p, "You have an " + Msg.g(MARKER_NAME) + " for " + Msg.g(d.name)
+                        + ". ~~Look where it should go and right-click.~~",
+                        ChatFormatting.GOLD);
+                return -1;
+            }
+            case "view" -> {
+                view(level, bell, p, arg);
+                return -1;
+            }
+            case "plan" -> {
+                Builds.Build b = Builds.auxBuild(arg);
+                if (b != null && b.aux != null) {
+                    show(level, bell, p, b.aux, b.aux.name, Builds.percent(level, b) + "% done", List.of(),
+                            Builds.blueprint(level, "aux:" + b.id));
+                }
+                return -1;
+            }
+            case "cancel" -> {
+                Builds.cancelAux(level, arg);
+                Works.say(p, "Cancelled. What's built stays; the rest isn't taken from Supplies.", ChatFormatting.GOLD);
+                return Ledger.AUXILIARY;
+            }
+            case "rename" -> {
+                Design d = mine(p, arg);
+                if (d != null) {
+                    RENAMING.put(p.getUUID(), d.id);
+                    Net.ask(p, new Net.Ask("auxrename", "Rename Design", "", "Name", d.name,
+                            List.of(new Net.Option("use", "Rename", "")), "use"));
+                }
+                return -1;
+            }
+            case "delete" -> {
+                Design d = mine(p, arg);
+                if (d != null) {
+                    RENAMING.put(p.getUUID(), d.id);
+                    Net.ask(p, new Net.Ask("auxdelete", "Delete " + d.name + "?", "Anything already ordered still gets built.",
+                            "", "", List.of(new Net.Option("delete", "Delete it", "It can't be brought back."),
+                                    new Net.Option("keep", "Keep it", "")), "keep"));
+                }
+                return -1;
+            }
+            default -> {
+                return -1;
+            }
+        }
+    }
+
+    private static final Map<UUID, String> RENAMING = new HashMap<>();
+
+    private static void renamed(ServerPlayer p, String choice, String text) {
+        Design d = mine(p, RENAMING.getOrDefault(p.getUUID(), ""));
+        RENAMING.remove(p.getUUID());
+        String name = text == null ? "" : text.strip();
+        if (d == null || !"use".equals(choice) || name.isEmpty()) {
+            return;
+        }
+        d.name = name.length() > 32 ? name.substring(0, 32) : name;
+        LifeState.save();
+        Ledger.reshow(p, Ledger.AUXILIARY);
+    }
+
+    private static void deleted(ServerPlayer p, String choice) {
+        Design d = mine(p, RENAMING.getOrDefault(p.getUUID(), ""));
+        RENAMING.remove(p.getUUID());
+        if (d == null || !"delete".equals(choice)) {
+            return;
+        }
+        library(p.getUUID()).remove(d);
+        LifeState.save();
+        Works.say(p, "Deleted " + Msg.g(d.name) + ".", ChatFormatting.GOLD);
+        Ledger.reshow(p, Ledger.AUXILIARY);
+    }
+
+    private static void view(ServerLevel level, BlockPos bell, ServerPlayer p, String id) {
+        Design d = mine(p, id);
+        if (d == null) {
+            return;
+        }
+        List<Net.Row> buttons = List.of(new Net.Row("Rename", "", List.of(), "", "aux:rename:" + d.id),
+                new Net.Row("Delete", "", List.of(), "", "aux:delete:" + d.id));
+        show(level, bell, p, d, d.name, size(d) + " · " + blocks(d) + " blocks", buttons,
+                Builds.blueprint(level, "auxd:" + d.id));
+    }
+
+    /** A design's plan: the three views, and each block it takes with what Supplies holds. */
+    private static void show(ServerLevel level, BlockPos bell, ServerPlayer p, Design d, String title, String sub,
+            List<Net.Row> buttons, Net.Blueprint plan) {
+        List<Net.Row> rows = new ArrayList<>();
+        for (var en : materials(level, d).entrySet()) {
+            var item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(en.getKey()));
+            int have = Storehouse.count(level, bell, en.getKey());
+            rows.add(new Net.Row(item.getDescription().getString() + " ×" + en.getValue(), have + " in Supplies",
+                    List.of(en.getKey()), "", ""));
+        }
+        Net.show(p, new Net.Board("ledger", title, sub, List.of(new Net.Page("Design", rows, buttons, false,
+                plan)), 0, true));
+    }
+}

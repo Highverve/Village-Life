@@ -1,0 +1,50 @@
+package io.github.highverve.villagelife;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.VillagerProfession;
+
+/** Clerics hear confessions: once a day, the village thinks a little better of the penitent. */
+final class Clerics {
+    private static final String KEY = "village_life:confessions";
+
+    private Clerics() {
+    }
+
+    static boolean isCleric(Mob m) {
+        return m instanceof Villager v && !v.isBaby() && v.getVillagerData().getProfession() == VillagerProfession.CLERIC;
+    }
+
+    /** Returns null when absolved, else why not: cannot, already_confessed. */
+    static String confess(Mob cleric, ServerPlayer p) {
+        if (!isCleric(cleric) || !LifeSettings.get().confessions || !(cleric.level() instanceof ServerLevel level)) {
+            return "cannot";
+        }
+        long day = level.getDayTime() / 24000L;
+        CompoundTag root = cleric.getPersistentData();
+        CompoundTag t = root.getCompound(KEY);
+        String k = p.getUUID().toString();
+        if (t.contains(k) && t.getLong(k) == day) {
+            return "already_confessed";
+        }
+        t.putLong(k, day);
+        root.put(KEY, t);
+        int gain = LifeSettings.get().confessionRegard;
+        int n = 0;
+        for (Mob m : level.getEntitiesOfClass(Mob.class, cleric.getBoundingBox().inflate(64),
+                m -> m.isAlive() && (m instanceof Villager || GuardCompat.isGuard(m)))) {
+            Regard.adjust(m, p, gain);
+            n++;
+        }
+        level.sendParticles(ParticleTypes.END_ROD, p.getX(), p.getY() + 2.2, p.getZ(), 12, 0.3, 0.2, 0.3, 0.02);
+        level.playSound(null, p.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, p.getSoundSource(), 1f, 1.2f);
+        VillageLife.LOG.info("[village_life] {} confessed to {}: +{} regard with {} villagers", p.getName().getString(),
+                cleric.getName().getString(), gain, n);
+        return null;
+    }
+}
