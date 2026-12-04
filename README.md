@@ -21,6 +21,9 @@ Every village keeps a Ledger, opened at its bell.
 - **Threats.** A death log of who died and what killed them. When one kind of monster keeps killing, the Elder asks you to deal with it.
   - **Targets:** choose mobs for guards and golems to kill on sight, from monsters to a nuisance animal, with their loot going to the village's supplies. Villagers may vote to add or drop targets.
   - **Jail:** golems and guards beat lawbreakers down into a cell instead of killing them. Pay your fines, serve them as time or be banished. Escape, if you can! Monsters can be captured, who await their fate on Trial Day.
+
+<img width="2559" height="1761" alt="rosebury funeral" src="https://github.com/user-attachments/assets/b1103ef5-fe04-4d6f-a8d4-32faeec1a9bc" />
+
 - **Politics.** Start as a Stranger, become a Resident, rise to be the Advisor, or oust the Elder and take over.
   - **Laws:** the Elder sets the trade tax, fines, the work curfew and where guards keep watch at night.
   - **Tribute:** anyone can donate to the treasury, and the Elder can draw from it.
@@ -39,7 +42,7 @@ Every village keeps a Ledger, opened at its bell.
 - **Village Voice**. Chat with villagers who remember you and know the world around them with a local AI LLM.
 - **Action Text**. Villagers talk, skeletons rattle, pigs oink, and doors creak. Automatically supports mobs from several mods, including Mowzie's Monsters, Naturalist, and more.
 
-
+<img width="2111" height="1618" alt="rosebury child" src="https://github.com/user-attachments/assets/351fae3a-8353-4925-a37a-c6c3f364ed21" />
 
 -----
 
