@@ -2,14 +2,44 @@
 
 [![A walled desert city at dawn, made with Village Life]](https://github.com/user-attachments/assets/6018274a-9f61-4c82-a168-18b991742958)
 
+Vanilla villages are plain. When I find one, I look through the chests, check trades, then leave. No consequences, no incentives. Village Life changes that.
+
+-----
+
+## The Village Ledger
+
+Every village keeps a Ledger, opened at its bell. Each page is one part of village life:
+
+- **Overview.** See the village at a glance: its Elder, its population, your rank and standing, and how many beds and workstations are free. Send everyone home, or call the whole village to the bell.
+- **Villagers.** Every resident and guard, with their job, title and how much they like you. Call one over, or open their page to see their health, what they're doing and their family. Listen to their requests and find items they've lost.
+- **Allies.** Pay emeralds to grow the village: new villagers, guards, golems, livestock, cats, a hive of bees or a wandering trader. With the Rallying Flag, you can mark where newcomers arrive, where the livestock pen is and where golems are built.
+- **Plan & Build.** Designate new houses, pathways and palisades for your residents to build, or help place blocks with the Village Hammer. Mark blocks to take down with the Deconstruction Marker, keep a sign on every door naming who lives or works there, and copy structures (wells, statues, even houses or towers) for any village to build with blocks from the village's Supplies chest. Villagers also grow the town on their own, mending any damage, and fining whoever caused it.
+- **Threats.** A death log of who died and what killed them. When one kind of monster keeps killing, the Elder asks you to deal with it.
+  - **Targets:** choose mobs for guards and golems to kill on sight, from monsters to a nuisance animal, with their loot going to the village's supplies. Villagers may vote to add or drop targets.
+  - **Jail:** golems and guards beat lawbreakers down into a cell instead of killing them. Pay your fines, serve them as time or be banished. Escape, if you can! Monsters can be captured, who await their fate on Trial Day.
+- **Politics.** Start as a Stranger, become a Resident, rise to be the Advisor, or oust the Elder and take over.
+  - **Laws:** the Elder sets the trade tax, fines, the work curfew and where guards keep watch at night.
+  - **Tribute:** anyone can donate to the treasury, and the Elder can draw from it.
+  - **Roles:** titles (Treasurer, Planner, Steward, Wallwarden, Waymaster, Marshal) let players run parts of the village.
+  - **Votes:** the village gathers at the bell to vote aloud on laws, allies, buildings, banishments, pardons and titles.
+- **Expeditions.** Send a party out for the day to lumber, mine, forage or hunt in a nearby land, or to the Emerald Mines. They bring home what that land really holds, modded blocks and items included. Biomes in other dimensions can be accessed if a portal is close by.
+- **Calendar.** Unique holidays and events that follow the moon's cycle: Market Day, Harvest Day, Sowing Day, Founders' Day, and Remembrance Day alternating with Trial Day.
+- **Storehouse.** The Supplies chest holds blocks for paths and palisades, and blocks removed from deconstruction. The Disposal chest collects litter that villagers tidy up, and the Expeditions chest holds what parties bring home. Steal from the village's chest with a key dropped from Pillagers, Illagers, and others, or sell the keys to the Elder for emeralds and reputation.
+- **New Beginnings**. Purchase a village charter from an Elder and become the founder of a new village. Choose the structure style (vanilla or modded), name, and location, then grow it from the ground up.
+- **Village Voice**. Chat with villagers who remember you and know the world around them with a local AI LLM.
+- **Action Text**. Villagers talk, skeletons rattle, pigs oink, and doors creak. Automatically supports mobs from several mods, including Mowzie's Monsters, Naturalist, and more.
+
+
+
+-----
 
 Three interlinked NeoForge mods for Minecraft 1.21.1.
 
-| Mod | Folder | What it does |
-|---|---|---|
-| **Action Text** | `action_text/` | Speech bubbles over mobs and blocks, with scripted lines for vanilla and many popular mods. |
-| **Village Life** | `village_life/` | Villages that grow, build, hold votes, keep records, and defend themselves, with a Ledger to manage it all. |
-| **Village Voices** | `village_voices/` | Conversations and reactions for villagers. Needs Action Text and Village Life. |
+| Mod                | Folder            | What it does                                                                                                |
+| ------------------ | ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Action Text**    | `action_text/`    | Speech bubbles over mobs and blocks, with scripted lines for vanilla and many popular mods.                 |
+| **Village Life**   | `village_life/`   | Villages that grow, build, hold votes, keep records, and defend themselves, with a Ledger to manage it all. |
+| **Village Voices** | `village_voices/` | Conversations and reactions for villagers. Needs Action Text and Village Life.                              |
 
 ## Requirements
 
@@ -56,6 +86,7 @@ None of these are required, but village life plays best with them:
 The mods build with plain `javac` against the libraries the vanilla launcher installs, without Gradle.
 
 Requirements:
+
 - Windows with Git Bash
 - A Java 21 JDK (set `JAVA_HOME`, or `JDK` to its `bin` folder)
 - NeoForge 21.1.267 installed through the vanilla launcher, so its libraries are in `%APPDATA%\.minecraft\libraries`
