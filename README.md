@@ -7,13 +7,17 @@ Vanilla villages are plain. When I find one, I look through the chests, check tr
 -----
 
 ## The Village Ledger
+<img width="1456" height="1216" alt="ledger" src="https://github.com/user-attachments/assets/92b3fb3d-b04d-4169-99d1-a8f44e08cfac" />
 
-Every village keeps a Ledger, opened at its bell. Each page is one part of village life:
+Every village keeps a Ledger, opened at its bell.
 
 - **Overview.** See the village at a glance: its Elder, its population, your rank and standing, and how many beds and workstations are free. Send everyone home, or call the whole village to the bell.
 - **Villagers.** Every resident and guard, with their job, title and how much they like you. Call one over, or open their page to see their health, what they're doing and their family. Listen to their requests and find items they've lost.
 - **Allies.** Pay emeralds to grow the village: new villagers, guards, golems, livestock, cats, a hive of bees or a wandering trader. With the Rallying Flag, you can mark where newcomers arrive, where the livestock pen is and where golems are built.
 - **Plan & Build.** Designate new houses, pathways and palisades for your residents to build, or help place blocks with the Village Hammer. Mark blocks to take down with the Deconstruction Marker, keep a sign on every door naming who lives or works there, and copy structures (wells, statues, even houses or towers) for any village to build with blocks from the village's Supplies chest. Villagers also grow the town on their own, mending any damage, and fining whoever caused it.
+
+<img width="1456" height="1216" alt="planning" src="https://github.com/user-attachments/assets/832fb415-2acd-4a06-93c3-5c6242ed0f67" />
+
 - **Threats.** A death log of who died and what killed them. When one kind of monster keeps killing, the Elder asks you to deal with it.
   - **Targets:** choose mobs for guards and golems to kill on sight, from monsters to a nuisance animal, with their loot going to the village's supplies. Villagers may vote to add or drop targets.
   - **Jail:** golems and guards beat lawbreakers down into a cell instead of killing them. Pay your fines, serve them as time or be banished. Escape, if you can! Monsters can be captured, who await their fate on Trial Day.
@@ -22,10 +26,16 @@ Every village keeps a Ledger, opened at its bell. Each page is one part of villa
   - **Tribute:** anyone can donate to the treasury, and the Elder can draw from it.
   - **Roles:** titles (Treasurer, Planner, Steward, Wallwarden, Waymaster, Marshal) let players run parts of the village.
   - **Votes:** the village gathers at the bell to vote aloud on laws, allies, buildings, banishments, pardons and titles.
+
+<img width="1456" height="1216" alt="roles" src="https://github.com/user-attachments/assets/49aef4ae-fa7f-4617-b315-124ece23168a" />
+
 - **Expeditions.** Send a party out for the day to lumber, mine, forage or hunt in a nearby land, or to the Emerald Mines. They bring home what that land really holds, modded blocks and items included. Biomes in other dimensions can be accessed if a portal is close by.
 - **Calendar.** Unique holidays and events that follow the moon's cycle: Market Day, Harvest Day, Sowing Day, Founders' Day, and Remembrance Day alternating with Trial Day.
 - **Storehouse.** The Supplies chest holds blocks for paths and palisades, and blocks removed from deconstruction. The Disposal chest collects litter that villagers tidy up, and the Expeditions chest holds what parties bring home. Steal from the village's chest with a key dropped from Pillagers, Illagers, and others, or sell the keys to the Elder for emeralds and reputation.
 - **New Beginnings**. Purchase a village charter from an Elder and become the founder of a new village. Choose the structure style (vanilla or modded), name, and location, then grow it from the ground up.
+
+<img width="2233" height="1645" alt="voice" src="https://github.com/user-attachments/assets/8e2e7109-f58f-4d8d-a14a-828878418895" />
+
 - **Village Voice**. Chat with villagers who remember you and know the world around them with a local AI LLM.
 - **Action Text**. Villagers talk, skeletons rattle, pigs oink, and doors creak. Automatically supports mobs from several mods, including Mowzie's Monsters, Naturalist, and more.
 
