@@ -2491,7 +2491,7 @@ final class Builds {
             }
         }
         boolean dayOne = Settlements.dayOne(level, bell);
-        if (LifeSettings.get().foundedRestInRain && level.isRaining() && !dayOne) {
+        if (LifeSettings.get().foundedRestInRain && rainingAt(level, bell) && !dayOne) {
             return; // nobody builds in the rain (but the first day's work goes on)
         }
         light(level, st, roads(level, bell, st.radius));
@@ -3306,10 +3306,25 @@ final class Builds {
         }
     }
 
+    /**
+     * Is it raining at this village? Rain is world-wide in Minecraft, but a desert or savanna never sees a drop of it
+     * (and up high, or somewhere cold, it's snow): only where the village's land has rain does it count.
+     */
+    static boolean rainingAt(ServerLevel level, BlockPos bell) {
+        return level.isRaining() && level.getBiome(bell).value().getPrecipitationAt(bell)
+                == net.minecraft.world.level.biome.Biome.Precipitation.RAIN;
+    }
+
+    /** Why the village's own palisade isn't going up just now (the crews resting, rain), or null when it is. */
+    static String wallPause(ServerLevel level, BlockPos bell) {
+        return Works.pause(level, Crimes.main(level, bell));
+    }
+
     /** How much of the palisade going up is done, in percent. */
-    static int wallPercent(BlockPos bell, Settlements.Settlement st) {
+    static int wallPercent(ServerLevel level, BlockPos bell, Settlements.Settlement st) {
         int n = building(st, bell).size();
-        return n == 0 ? 0 : Math.min(99, st.wallAt * 100 / n);
+        int raised = st.wallAt - Works.autoPending(Works.plan(vkey(level, Crimes.main(level, bell)))); // marked, not yet built
+        return n == 0 ? 0 : Math.max(0, Math.min(99, raised * 100 / n));
     }
 
     /** Keeps a villager at a spot (watching {@code look}) for a while: called to the bell, say. */
@@ -4159,7 +4174,7 @@ final class Builds {
             return;
         }
         long tod = level.getDayTime() % 24000L;
-        if (tod < 1000 || tod > 11000 || level.isRaining()) {
+        if (tod < 1000 || tod > 11000 || rainingAt(level, bell)) {
             return;
         }
         String dim = level.dimension().location().toString();
@@ -4312,7 +4327,7 @@ final class Builds {
                 continue;
             }
             long tod = level.getDayTime() % 24000L;
-            if (tod < 1000 || tod > 11000 || level.isRaining() || !level.hasChunkAt(r.bell())) {
+            if (tod < 1000 || tod > 11000 || !level.hasChunkAt(r.bell()) || rainingAt(level, r.bell())) {
                 continue;
             }
             raiseStep(level, r.st(), r.bell());
@@ -4322,12 +4337,17 @@ final class Builds {
         }
     }
 
+    /** Columns of the village's own palisade marked ahead of its crews: they work along it, a stretch at a time. */
+    private static final int WALL_AHEAD = 24;
+
     private static void raiseStep(ServerLevel level, Settlements.Settlement st, BlockPos bell) {
         int placed = 0, looked = 0;
         boolean lobe = raisingLobe(st);
         int[] lb = lobe ? lobes(st).get(lobes(st).size() - 1) : null;
         List<int[]> raising = building(st, bell);
-        while (st.wallAt < raising.size() && placed < 1 && looked++ < 64) {
+        Works.Plan wp = Works.plan(vkey(level, Crimes.main(level, bell)));
+        int pending = Works.autoPending(wp);
+        while (st.wallAt < raising.size() && placed < 4 && pending + placed < WALL_AHEAD && looked++ < 64) {
             int[] c = raising.get(st.wallAt);
             if (!level.hasChunkAt(new BlockPos(c[0], 0, c[1]))) {
                 break; // wait for that land to be loaded
@@ -4341,8 +4361,14 @@ final class Builds {
             if (sp == null) {
                 continue; // water, a building, a ravine, or what someone built: left as it is
             }
-            Palisades.raiseAuto(level, bell, sp.g(), pf, sp.fill(), sp.plug(), sp.plugTop());
+            Palisades.markAuto(level, bell, sp.g(), pf, sp.fill(), sp.plug(), sp.plugTop());
             placed++;
+        }
+        if (st.wallAt >= raising.size() && Works.autoPending(wp) > 0) {
+            if (placed > 0) {
+                LifeState.save();
+            }
+            return; // all marked: the crews finish what's left
         }
         if (st.wallAt >= raising.size() && lobe) {
             st.wallDone = true;

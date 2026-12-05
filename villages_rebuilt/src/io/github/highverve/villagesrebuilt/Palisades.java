@@ -542,6 +542,53 @@ final class Palisades {
         }
     }
 
+    /**
+     * The village's own palisade marks a column for its crews to raise (rather than raising it at once): the footing
+     * from the bottom up, then the profile's layers. Precious blocks fall back to the default when Supplies are short.
+     */
+    static void markAuto(ServerLevel level, BlockPos bell, BlockPos g, int pf, int fill, int plug, int plugTop) {
+        BlockPos main = Crimes.main(level, bell);
+        Pal pal = pal(level, main);
+        Works.Plan wp = Works.plan(Builds.vkey(level, main));
+        String[] l = layers(pal.profiles.get(pf)), dl = layers(defaults(level, main).get(pf));
+        Col col = new Col();
+        col.y = g.getY() + 1 + fill;
+        col.profile = pf;
+        col.fill = fill;
+        col.plug = plug;
+        col.plugTop = plugTop;
+        pal.cols.put(colKey(g.getX(), g.getZ()), col);
+        List<Works.Task> tasks = new ArrayList<>();
+        String[] f = footing(level, main, pal, pf);
+        for (int y = plugTop - plug + 1; y <= plugTop; y++) {
+            markOne(level, wp, tasks, new BlockPos(g.getX(), y, g.getZ()), f[0], f[1]);
+        }
+        for (int i = 1; i <= fill; i++) {
+            markOne(level, wp, tasks, g.above(i), f[0], f[1]);
+        }
+        for (int i = 0; i < LAYERS; i++) {
+            if (!l[i].isEmpty()) {
+                markOne(level, wp, tasks, new BlockPos(g.getX(), col.y + i, g.getZ()), l[i], dl[i]);
+            }
+        }
+        Works.addAuto(wp, tasks);
+    }
+
+    private static void markOne(ServerLevel level, Works.Plan wp, List<Works.Task> tasks, BlockPos q, String id, String def) {
+        if (!clearable(level.getBlockState(q))) {
+            wp.blocked.add(Works.key(q));
+            return;
+        }
+        String use = id.isEmpty() ? def : id;
+        if (use.isEmpty() || Works.block(use) == null) {
+            return;
+        }
+        Works.Task t = new Works.Task(q, use, false, false);
+        t.fallback = def.equals(use) ? "" : def;
+        t.clear = true;
+        tasks.add(t);
+    }
+
     /** What a column's footing is made of: the bottom block of its profile (of the Wall profile, at a gateway). */
     private static String[] footing(ServerLevel level, BlockPos main, Pal pal, int pf) {
         List<Profile> def = defaults(level, main);
@@ -1320,7 +1367,7 @@ final class Palisades {
                     down++;
                 } else {
                     todo++;
-                    if (!free(level, bell, t.item)) {
+                    if (!free(level, bell, t.item) && t.fallback.isEmpty()) {
                         need.merge(t.item, 1, Integer::sum);
                     }
                 }
@@ -1340,8 +1387,9 @@ final class Palisades {
             ring = "Begins at " + LifeSettings.get().palisadeVillagers + " villagers: " + pal.profiles.get(0).name
                     + ", with " + pal.profiles.get(2).name + " at the gateways";
         } else if (!st.wallDone) {
-            ring = Builds.wallPercent(bell, st) + (st.lobesReady < Builds.lobes(st).size() ? "% of a new lobe raised"
-                    : "% raised, " + st.wallR + " blocks out");
+            String pause = Builds.wallPause(level, bell);
+            ring = Builds.wallPercent(level, bell, st) + (st.lobesReady < Builds.lobes(st).size() ? "% of a new lobe raised"
+                    : "% raised, " + st.wallR + " blocks out") + (pause != null ? " · " + pause : "");
         } else if (st.clearing) {
             ring = "Taking down the old wall inside the new lobe";
         } else {

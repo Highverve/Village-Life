@@ -284,7 +284,7 @@ final class Ledger {
             Settlements.Settlement st2 = ws;
             build.add(new Net.Row(st2.oldWallR > 0 ? "Raising a wider palisade"
                     : Builds.lobes(st2).size() > st2.lobesReady ? "Walling in more land" : "Raising a palisade",
-                    Builds.wallPercent(bell, st2) + "% done"));
+                    Builds.wallPercent(level, bell, st2) + "% done"));
         }
         List<Net.Row> buildButtons = Roles.can(level, bell, p, Roles.PLANNER)
                 ? List.of(new Net.Row("Get Village Hammer", "", List.of(), "", "hammer"),

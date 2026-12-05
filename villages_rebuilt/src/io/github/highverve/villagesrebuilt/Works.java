@@ -79,6 +79,8 @@ final class Works {
         long doneDay = -1;
         /** "palisade" or "decon". */
         String kind = "", label = "";
+        /** The village's own palisade, marked by the village itself (a stretch at a time) rather than a player. */
+        boolean auto;
         List<int[]> all = new ArrayList<>();
         List<Task> tasks = new ArrayList<>();
     }
@@ -88,6 +90,10 @@ final class Works {
         int x, y, z;
         String item = "";
         boolean remove, ownOnly;
+        /** The village's own palisade: the block to use instead when {@code item} isn't free and Supplies has none. */
+        String fallback = "";
+        /** The village's own palisade: it may clear trees, brush and water out of the way, as the ring always has. */
+        boolean clear;
 
         Task() {
         }
@@ -270,7 +276,7 @@ final class Works {
                 }
                 BlockPos bell = pl.jobs.stream().allMatch(j -> j.tasks.isEmpty()) ? null : bellOf(level, vk);
                 if (bell == null || !open(level, bell)) {
-                    for (int c = 0; c < 3; c++) { // nothing on: the crews' villagers are free for other work
+                    for (int c = 0; c < MAX_CREWS; c++) { // nothing on: the crews' villagers are free for other work
                         Crew w = CREWS.get(vk + "#" + c);
                         if (w != null) {
                             w.worker = null;
@@ -279,8 +285,17 @@ final class Works {
                     }
                     continue;
                 }
-                for (int c = 0; c < 3; c++) {
-                    work(level, vk, bell, pl, c, now);
+                int crews = crews(level, bell, pl);
+                for (int c = 0; c < MAX_CREWS; c++) {
+                    if (c < crews) {
+                        work(level, vk, bell, pl, c, now);
+                    } else {
+                        Crew w = CREWS.get(vk + "#" + c);
+                        if (w != null) { // fewer crews now: this one's villager goes back to their day
+                            w.worker = null;
+                            w.target = null;
+                        }
+                    }
                 }
             }
         }
@@ -290,6 +305,18 @@ final class Works {
      * Are the crews out now? The workday (a new village's first day, all of it); with a threat about, defenses come
      * first: the crews keep on through rain and until dusk, when everyone else has gone in early.
      */
+    /** Why the crews aren't out just now (night, rain, a gathering, nobody near), or null when they are. */
+    static String pause(ServerLevel level, BlockPos bell) {
+        if (open(level, bell)) {
+            return null;
+        }
+        long tod = level.getDayTime() % 24000L;
+        boolean threat = Threats.active(level, bell);
+        return tod < 1000 || tod > (threat ? 11500 : Threats.workEnd(level, bell)) ? "resting until 7am"
+                : level.isRainingAt(bell.above(2)) ? "waiting out the rain"
+                : Events.gathering(level, bell) ? "everyone's at the gathering" : "waiting for you to come by";
+    }
+
     private static boolean open(ServerLevel level, BlockPos bell) {
         long tod = level.getDayTime() % 24000L;
         boolean threat = Threats.active(level, bell);
@@ -313,6 +340,9 @@ final class Works {
             return false;
         }
         for (Job j : pl.jobs) {
+            if (j.auto) {
+                continue; // the village's own palisade: a builder keeps on with the houses meanwhile
+            }
             for (Task t : j.tasks) {
                 if (level.hasChunkAt(t.pos()) && (t.remove || have(level, main, t.item))) {
                     return true;
@@ -321,6 +351,62 @@ final class Works {
         }
         return false;
     }
+
+    /** The village's own palisade job (marked by the village), or null. */
+    static Job autoJob(Plan pl) {
+        for (Job j : pl.jobs) {
+            if (j.auto) {
+                return j;
+            }
+        }
+        return null;
+    }
+
+    /** Adds the village's own marks to its palisade job (one job for the whole ring). */
+    static void addAuto(Plan pl, List<Task> tasks) {
+        if (tasks.isEmpty()) {
+            return;
+        }
+        Job j = autoJob(pl);
+        if (j == null) {
+            j = newJob(pl, "palisade", "The village's palisade", tasks);
+            j.auto = true;
+            return;
+        }
+        for (Task t : tasks) {
+            j.tasks.add(t);
+            j.all.add(new int[] {t.x, t.y, t.z});
+        }
+        j.total += tasks.size();
+        j.doneDay = -1;
+    }
+
+    /** Columns of the village's own palisade marked and not yet finished. */
+    static int autoPending(Plan pl) {
+        Job j = autoJob(pl);
+        if (j == null) {
+            return 0;
+        }
+        Set<Long> cols = new HashSet<>();
+        for (Task t : j.tasks) {
+            cols.add(((long) t.x << 32) ^ (t.z & 0xffffffffL));
+        }
+        return cols.size();
+    }
+
+    /**
+     * How many crews are out: three for marked work; while the village's own palisade is going up, one for every three
+     * villagers (two at least, six at most), since it's what keeps them safe.
+     */
+    private static int crews(ServerLevel level, BlockPos bell, Plan pl) {
+        Job j = autoJob(pl);
+        if (j == null || j.tasks.isEmpty() || Palisades.ownOff(level, bell)) {
+            return 3;
+        }
+        return Math.max(2, Math.min(MAX_CREWS, Laws.folk(level, bell).size() / 3));
+    }
+
+    private static final int MAX_CREWS = 6;
 
     /** Is there work marked here (a palisade to raise, blocks to take down, ...) not yet done? */
     static boolean hasTasks(ServerLevel level, BlockPos bell) {
@@ -359,9 +445,23 @@ final class Works {
     /** The next task: the oldest job first; within it, the lowest spot first going up, the highest coming down. */
     private static boolean pick(ServerLevel level, BlockPos bell, Plan pl, Crew w, BlockPos from) {
         for (Job j : pl.jobs) {
+            if (j.auto && Palisades.ownOff(level, bell)) {
+                continue; // turned off on the Palisades page: what's marked of it waits
+            }
             Task best = null;
             for (Task t : j.tasks) {
-                if (targeted(t, w) || !level.hasChunkAt(t.pos()) || !t.remove && !have(level, bell, t.item)) {
+                if (targeted(t, w) || !level.hasChunkAt(t.pos()) || !t.remove && !have(level, bell, t.item) && t.fallback.isEmpty()) {
+                    continue;
+                }
+                if (j.auto) {
+                    // the village's own palisade: the nearest column first, each from the bottom up
+                    boolean under = false;
+                    for (Task o : j.tasks) {
+                        under |= o != t && o.x == t.x && o.z == t.z && o.y < t.y;
+                    }
+                    if (!under && (best == null || from.distSqr(t.pos()) < from.distSqr(best.pos()))) {
+                        best = t;
+                    }
                     continue;
                 }
                 if (best == null) {
@@ -414,7 +514,10 @@ final class Works {
         }
         Builds.keep(level, worker, pos);
         double hd = Math.hypot(worker.getX() - pos.getX() - 0.5, worker.getZ() - pos.getZ() - 0.5);
-        if (hd > 3 && (now - w.start < 100 || hd > 8 && now - w.start < 300)) {
+        // palisade columns: walk up to 3 seconds, then build it from wherever they got to (steep ground, no path)
+        boolean col = !w.target.remove && w.job != null && w.job.kind.equals("palisade");
+        if (hd > 3 && (col ? now - w.start < 60
+                : now - w.start < 100 || hd > 8 && now - w.start < (w.job != null && w.job.auto ? 600 : 300))) {
             worker.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(pos, 0.55f, 2));
             return;
         }
@@ -423,6 +526,10 @@ final class Works {
         worker.swing(InteractionHand.MAIN_HAND);
         Task t = w.target;
         Job job = w.job;
+        if (!t.remove && job.kind.equals("palisade")) {
+            column(level, bell, pl, w, job, t, now); // a palisade column goes up all at once, bottom to top
+            return;
+        }
         BlockState before = level.getBlockState(pos);
         int r = apply(level, bell, pl, t);
         if (r == WAIT) {
@@ -451,6 +558,58 @@ final class Works {
     }
 
     private static final int DONE = 0, SKIP = 1, WAIT = 2;
+
+    /**
+     * The crew's villager at a marked palisade column raises all of it at once, from the bottom up (stopping at a block
+     * that's waiting for Supplies: nothing goes up over a gap).
+     */
+    private static void column(ServerLevel level, BlockPos bell, Plan pl, Crew w, Job job, Task first, long now) {
+        List<Task> col = new ArrayList<>();
+        for (Task o : job.tasks) {
+            if (!o.remove && o.x == first.x && o.z == first.z) {
+                col.add(o);
+            }
+        }
+        col.sort(java.util.Comparator.comparingInt(o -> o.y));
+        int done = 0;
+        BlockState top = null;
+        BlockPos topAt = null;
+        for (Task o : col) {
+            int r = apply(level, bell, pl, o);
+            if (r == WAIT) {
+                break;
+            }
+            job.tasks.remove(o);
+            job.done++;
+            if (r == DONE) {
+                done++;
+                topAt = o.pos();
+                top = level.getBlockState(topAt);
+            }
+        }
+        if (job.tasks.isEmpty()) {
+            job.doneDay = level.getDayTime() / 24000L;
+        }
+        long began = w.start;
+        w.target = null;
+        w.start = now;
+        if (done == 0 && job.tasks.stream().anyMatch(o -> o.x == first.x && o.z == first.z)) {
+            w.nextAt = now + 20; // the bottom block's waiting for Supplies
+            return;
+        }
+        // about one column every 3.5 seconds per villager, walk included
+        w.nextAt = Math.max(now + 10, began + 70);
+        if (top != null && !top.isAir()) {
+            for (Task o : col) {
+                if (!job.tasks.contains(o)) {
+                    level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, top), o.x + 0.5, o.y + 0.5, o.z + 0.5,
+                            4, 0.3, 0.3, 0.3, 0.05);
+                }
+            }
+            level.playSound(null, topAt, top.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 0.9f, 0.9f);
+        }
+        LifeState.save();
+    }
 
     private static ItemStack silk(ServerLevel level) {
         ItemStack tool = new ItemStack(Items.NETHERITE_PICKAXE);
@@ -501,26 +660,32 @@ final class Works {
             pl.removed++;
             return DONE;
         }
-        Block b = block(t.item);
+        String item = t.item;
+        Block b = block(item);
         if (b == null) {
             return SKIP;
         }
-        if (ours && old.item.equals(t.item)) {
+        if (ours && old.item.equals(item)) {
             return SKIP;
         }
-        if (!ours && !open(now)) {
+        if (!ours && !open(now) && !(t.clear && Palisades.clearable(now))) {
             pl.blocked.add(k);
             return SKIP; // something's in the way: built round
         }
-        boolean supplied = !Palisades.free(level, bell, t.item);
-        if (supplied && Storehouse.take(level, bell, t.item, 1) == 0) {
-            return WAIT;
+        boolean supplied = !Palisades.free(level, bell, item);
+        if (supplied && Storehouse.take(level, bell, item, 1) == 0) {
+            if (t.fallback.isEmpty() || block(t.fallback) == null) {
+                return WAIT;
+            }
+            item = t.fallback; // the village's own palisade never stalls: the plain block instead
+            b = block(item);
+            supplied = false;
         }
         if (ours && old.supplied) {
             give(level, bell, old.item, 1);
         }
         level.setBlock(pos, Block.updateFromNeighbourShapes(b.defaultBlockState(), level, pos), 3);
-        pl.placed.put(k, new Placed(t.item, supplied));
+        pl.placed.put(k, new Placed(item, supplied));
         pl.blocked.remove(k);
         return DONE;
     }

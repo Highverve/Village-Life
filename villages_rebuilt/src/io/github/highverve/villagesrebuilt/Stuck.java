@@ -28,6 +28,8 @@ import net.minecraft.world.phys.AABB;
  * in with the ground around it (and puts back the step).
  *
  * Only a pit in natural ground counts: a villager in a cell someone built (a trading hall, a jail) is left where they are.
+ *
+ * Villagers carried off by a river's current swim for the bank, walk back, or at worst are found back at the bell too.
  */
 final class Stuck {
     private Stuck() {
@@ -43,6 +45,15 @@ final class Stuck {
     private static final Map<UUID, long[]> PERCHED = new HashMap<>();
     /** How long a villager who wants to be somewhere stands still on a perch before being helped down (ticks). */
     private static final int PERCH_AFTER = 200;
+    /**
+     * Villagers and guards caught in a current: {in the water since, bell (packed), where they went in (packed),
+     * out of the water since (0 while in it), the bank they're making for (packed, 0 for none yet)}.
+     */
+    private static final Map<UUID, long[]> SWEPT = new HashMap<>();
+    /** In the water this long, they make for the bank; this long, they're found back at the bell (ticks). */
+    private static final int SWIM_AFTER = 200, RESCUE_AFTER = 600;
+    /** Out of the water this far from where they went in, they were carried off: this long to walk back (ticks). */
+    private static final int DRIFT = 24, WALK_BACK = 1200;
 
     private record Hole(String dim, BlockPos feet, BlockState fill, Map<BlockPos, BlockState> dug, long at) {
     }
@@ -65,12 +76,16 @@ final class Stuck {
         }
         SINCE.keySet().removeIf(id -> seen.stream().noneMatch(m -> m.getUUID().equals(id)));
         PERCHED.keySet().removeIf(id -> seen.stream().noneMatch(m -> m.getUUID().equals(id)));
+        SWEPT.keySet().removeIf(id -> seen.stream().noneMatch(m -> m.getUUID().equals(id)));
         fillHoles(srv);
     }
 
     private static void look(ServerLevel level, Mob m) {
         if (m instanceof Villager v) {
             perch(level, v);
+        }
+        if (m instanceof Villager || !(m instanceof AbstractVillager)) {
+            swept(level, m); // not wandering traders: they roam far on purpose
         }
         if (!m.onGround() || m.isPassenger() || m.isLeashed() || m.isSleeping() || !trapped(level, m.blockPosition())) {
             SINCE.remove(m.getUUID());
@@ -210,13 +225,121 @@ final class Stuck {
         }
     }
 
+    /**
+     * A villager (or guard) carried off by moving water, a river with a current (Streams Reflowing's, say): after 10
+     * seconds afloat they make for the nearest bank, on the bell's side if they can; still in the water after 30
+     * seconds, they're found back at the bell. If they got out well downstream of where they went in, they walk back;
+     * still not back after a minute, they're found back at the bell too. Wading in the shallows doesn't count, and
+     * nobody under a player's orders, on a lead, in a boat or on an escort is moved.
+     */
+    private static void swept(ServerLevel level, Mob m) {
+        UUID id = m.getUUID();
+        if (m.isPassenger() || m.isLeashed() || m.isSleeping() || Orders.has(id) || Escort.active(id)) {
+            SWEPT.remove(id);
+            return;
+        }
+        long now = level.getGameTime();
+        BlockPos f = m.blockPosition();
+        boolean afloat = m.isInFluidType() && !m.onGround() && !m.isInLava();
+        long[] s = SWEPT.get(id);
+        if (afloat) {
+            if (s == null) {
+                BlockPos bell = Crimes.bell(level, f, 128);
+                if (bell != null) {
+                    SWEPT.put(id, new long[] {now, bell.asLong(), f.asLong(), 0, 0});
+                }
+                return;
+            }
+            s[3] = 0;
+            BlockPos bell = BlockPos.of(s[1]);
+            if (now - s[0] >= RESCUE_AFTER) {
+                SWEPT.remove(id);
+                if (bringHome(level, m, bell)) {
+                    VillagesRebuilt.LOG.info("[villages_rebuilt] {} was carried off by the water at {}; found back at the bell",
+                            m.getName().getString(), f.toShortString());
+                }
+            } else if (now - s[0] >= SWIM_AFTER) {
+                BlockPos bank = s[4] == 0 ? null : BlockPos.of(s[4]);
+                if (bank == null || bank.distSqr(f) > 20 * 20) {
+                    bank = bank(level, f, bell);
+                    s[4] = bank == null ? 0 : bank.asLong();
+                }
+                if (bank != null) {
+                    walk(m, bank, 0.7f);
+                }
+            }
+            return;
+        }
+        if (s == null) {
+            return;
+        }
+        if (s[3] == 0) {
+            s[3] = now;
+        }
+        BlockPos in = BlockPos.of(s[2]);
+        BlockPos bell = BlockPos.of(s[1]);
+        double drift = Math.hypot(f.getX() - in.getX(), f.getZ() - in.getZ());
+        if (drift <= DRIFT || f.distSqr(bell) < 24 * 24) {
+            SWEPT.remove(id); // a crossing, not a drift, or they're home anyway
+        } else if (now - s[3] >= WALK_BACK) {
+            SWEPT.remove(id);
+            if (bringHome(level, m, bell)) {
+                VillagesRebuilt.LOG.info("[villages_rebuilt] {} washed up at {} and couldn't get home; found back at the bell",
+                        m.getName().getString(), f.toShortString());
+            }
+        } else if (m.onGround()) {
+            walk(m, in, 0.6f); // back upstream to where they went in
+        }
+    }
+
+    /** Walks a villager (by their brain) or a guard (by their navigation) somewhere. */
+    private static void walk(Mob m, BlockPos to, float speed) {
+        if (m instanceof Villager v) {
+            v.getBrain().setMemory(MemoryModuleType.WALK_TARGET,
+                    new net.minecraft.world.entity.ai.memory.WalkTarget(to, speed, 1));
+        } else {
+            m.getNavigation().moveTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5, 1.0);
+        }
+    }
+
+    /** The nearest dry bank within 12 blocks to stand on (feet), leaning toward the bell's side; null if none. */
+    private static BlockPos bank(ServerLevel level, BlockPos f, BlockPos bell) {
+        BlockPos best = null;
+        double score = 0;
+        for (int x = -12; x <= 12; x++) {
+            for (int z = -12; z <= 12; z++) {
+                BlockPos g = Builds.groundAtPublic(level, f.getX() + x, f.getZ() + z);
+                if (Math.abs(g.getY() - f.getY()) > 4 || !level.getFluidState(g).isEmpty()
+                        || !level.getBlockState(g).isFaceSturdy(level, g, Direction.UP)
+                        || solid(level, g.above()) || solid(level, g.above(2))
+                        || !level.getFluidState(g.above()).isEmpty()) {
+                    continue;
+                }
+                double sc = Math.sqrt(x * x + z * z) + 0.5 * Math.sqrt(g.distSqr(bell));
+                if (best == null || sc < score) {
+                    best = g.above();
+                    score = sc;
+                }
+            }
+        }
+        return best;
+    }
+
     /** No way to dig out: found back by the bell. */
     private static void home(ServerLevel level, Mob m) {
         BlockPos f = m.blockPosition();
         BlockPos bell = Crimes.bell(level, f, 128);
-        if (bell == null) {
+        if (bell == null || !bringHome(level, m, bell)) {
             return;
         }
+        HOLES.add(new Hole(level.dimension().location().toString(), f.immutable(), common(level, f), Map.of(),
+                level.getGameTime()));
+        VillagesRebuilt.LOG.info("[villages_rebuilt] {} couldn't get out of a hole at {}; found back at the bell",
+                m.getName().getString(), f.toShortString());
+    }
+
+    /** Puts them on clear, dry ground a few steps from the bell; false if there's nowhere to stand. */
+    private static boolean bringHome(ServerLevel level, Mob m, BlockPos bell) {
         BlockPos spot = null;
         for (int r = 1; r <= 5 && spot == null; r++) {
             for (int x = -r; x <= r && spot == null; x++) {
@@ -234,14 +357,15 @@ final class Stuck {
             }
         }
         if (spot == null) {
-            return;
+            return false;
         }
         m.getNavigation().stop();
+        m.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         m.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
-        HOLES.add(new Hole(level.dimension().location().toString(), f.immutable(), common(level, f), Map.of(),
-                level.getGameTime()));
-        VillagesRebuilt.LOG.info("[villages_rebuilt] {} couldn't get out of a hole at {}; found back at the bell",
-                m.getName().getString(), f.toShortString());
+        if (m instanceof Villager v) {
+            v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        }
+        return true;
     }
 
     /** Once nobody's in a hole any more, the repair crew is set to fill it in (and put back the step dug out of it). */
@@ -325,6 +449,7 @@ final class Stuck {
     static void clear() {
         SINCE.clear();
         PERCHED.clear();
+        SWEPT.clear();
         HOLES.clear();
     }
 }

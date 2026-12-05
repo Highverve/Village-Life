@@ -707,7 +707,7 @@ final class Settlements {
             return;
         }
         long tod = level.getDayTime() % 24000L;
-        if (now < s.arriveAt || tod < 1000 || tod > 9000 || level.isRaining()) {
+        if (now < s.arriveAt || tod < 1000 || tod > 9000 || Builds.rainingAt(level, bell)) {
             return;
         }
         if (settle(level, s, bell, folk)) {
