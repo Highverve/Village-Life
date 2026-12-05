@@ -56,8 +56,11 @@ final class Settlements {
         boolean wallDone;
         /** After it's finished: how far round the walk topping up low stretches has got. */
         int wallTopAt;
-        /** The ring's layout version it was brought up to (see Builds.revise), and how far round that walk is. */
-        int wallRev, revAt;
+        /**
+         * The ring's layout version it was brought up to (see Builds.revise), how far round that walk is, and the version
+         * the walk is for (a newer one starts it again from the beginning).
+         */
+        int wallRev, revAt, revFor;
         /** Gateways north, south, east and west are open. */
         boolean gates;
         /** A wall outgrown: its radius (0 = none) and how far round taking it down has got. */

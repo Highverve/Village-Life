@@ -3792,13 +3792,22 @@ final class Builds {
         return false;
     }
 
-    /** The street pieces of the world's villages (their bounds), by village, and when that was last looked up. */
-    private static final Map<String, List<net.minecraft.world.level.levelgen.structure.BoundingBox>> STREETS = new HashMap<>();
+    /**
+     * The streets a village was generated with: every column one of its street pieces laid a block in, and the bounds of
+     * any piece whose plan can't be read (taken whole).
+     */
+    private record Streets(java.util.Set<Long> cols, List<net.minecraft.world.level.levelgen.structure.BoundingBox> unread) {
+    }
+
+    /** The streets of the world's villages, by village, and when that was last looked up. */
+    private static final Map<String, Streets> STREETS = new HashMap<>();
     private static long streetsAt;
 
     /**
      * On one of the streets a village was generated with, any style's (a piece from its streets pool), where it's laid
-     * with something other than bare ground: modded villages pave theirs with planks, bricks and the like.
+     * with something other than bare ground: modded villages pave theirs with planks, bricks and the like. Only where the
+     * piece actually laid a block: its bounds reach well past the street (a plaza's corners, a bend's inside), and ground
+     * there that just isn't in the vanilla tags (a modded salt flat, say) is no street.
      */
     private static boolean worldStreet(ServerLevel level, BlockPos g) {
         if (natural(level.getBlockState(g))) {
@@ -3812,17 +3821,40 @@ final class Builds {
             STREETS.clear();
             streetsAt = level.getGameTime();
         }
-        var boxes = STREETS.computeIfAbsent(level.dimension().location() + "|" + start.getChunkPos().toLong(), k -> {
-            List<net.minecraft.world.level.levelgen.structure.BoundingBox> out = new ArrayList<>();
+        Streets sts = STREETS.computeIfAbsent(level.dimension().location() + "|" + start.getChunkPos().toLong(), k -> {
+            java.util.Set<Long> cols = new java.util.HashSet<>();
+            List<net.minecraft.world.level.levelgen.structure.BoundingBox> unread = new ArrayList<>();
             for (var piece : start.getPieces()) {
-                if (piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pp
-                        && pp.getElement().toString().contains("street")) {
-                    out.add(pp.getBoundingBox());
+                if (!(piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pp)) {
+                    continue;
+                }
+                String el = pp.getElement().toString();
+                if (!el.contains("street")) {
+                    continue;
+                }
+                var m = ELEMENT.matcher(el);
+                Tpl t = m.find() ? tpl(level, m.group(1)) : null;
+                if (t == null) {
+                    unread.add(pp.getBoundingBox());
+                    continue;
+                }
+                // laid as the piece places its plan: turned about its corner, then set at its position
+                for (int i = 0; i < t.pos.size(); i++) {
+                    if (t.states.get(i).isAir()) {
+                        continue;
+                    }
+                    BlockPos w = net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.transform(
+                            t.pos.get(i), net.minecraft.world.level.block.Mirror.NONE, pp.getRotation(), BlockPos.ZERO)
+                            .offset(pp.getPosition());
+                    cols.add(net.minecraft.world.level.ChunkPos.asLong(w.getX(), w.getZ()));
                 }
             }
-            return out;
+            return new Streets(cols, unread);
         });
-        for (var b : boxes) {
+        if (sts.cols().contains(net.minecraft.world.level.ChunkPos.asLong(g.getX(), g.getZ()))) {
+            return true;
+        }
+        for (var b : sts.unread()) {
             if (g.getX() >= b.minX() && g.getX() <= b.maxX() && g.getZ() >= b.minZ() && g.getZ() <= b.maxZ()) {
                 return true;
             }
@@ -4016,7 +4048,7 @@ final class Builds {
     }
 
     /** Version of the ring's layout: walls finished under an older one are walked once more and brought up to it. */
-    private static final int WALL_REV = 3;
+    private static final int WALL_REV = 4;
 
     /**
      * A finished wall walked once more: gateways only where streets cross, pillars beside them, a column on the outside
@@ -4039,6 +4071,11 @@ final class Builds {
         parts.add(main);
         for (int i = 0; i < ls.size(); i++) {
             parts.add(lobeCols(st, bell, i));
+        }
+        if (st.revFor != WALL_REV) {
+            // a walk under an older layout stopped part-way: this one goes all the way round
+            st.revFor = WALL_REV;
+            st.revAt = 0;
         }
         int n = 0;
         while (n < 24) {
