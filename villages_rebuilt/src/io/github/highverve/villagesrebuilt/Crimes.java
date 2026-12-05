@@ -456,16 +456,24 @@ final class Crimes {
     }
 
     static int villageRegard(ServerLevel level, BlockPos bell, Player p) {
-        List<Villager> vs = level.getEntitiesOfClass(Villager.class, new net.minecraft.world.phys.AABB(bell).inflate(48),
-                v -> v.isAlive() && !v.isBaby());
+        List<net.minecraft.world.entity.Mob> vs = folk(level, bell);
         if (vs.isEmpty()) {
             return 0;
         }
         int sum = 0;
-        for (Villager v : vs) {
+        for (net.minecraft.world.entity.Mob v : vs) {
             sum += Regard.get(v, p);
         }
         return sum / vs.size();
+    }
+
+    /**
+     * The grown folk whose regard makes up the village's standing: its villagers near the bell, and those of them out
+     * with a sword for the night (the night levy, who keep what they think of people).
+     */
+    static List<net.minecraft.world.entity.Mob> folk(ServerLevel level, BlockPos bell) {
+        return level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(bell).inflate(48),
+                m -> m.isAlive() && (m instanceof Villager v && !v.isBaby() || m.getPersistentData().contains(Militia.KEY)));
     }
 
     /** Hurt someone here just now, or killed someone recently and the village still hates you. */

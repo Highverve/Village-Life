@@ -155,6 +155,10 @@ public final class LifeSettings {
     public boolean repairs = true;
     /** Signs at the village's doors saying who lives and works there (see the Ledger's Signage page). */
     public boolean signage = true;
+    /** Each village's seal (a banner of its own) flown by its doors and gateways, and sold by its elder. */
+    public boolean sealBanners = true;
+    /** Emeralds the elder asks for a copy of the village's seal. */
+    public int sealPrice = 4;
     public int repairInterval = 60;
     /** Players are billed for damage they caused: 1 emerald + 1 per 8 blocks; unpaid after fineDueDays it's a fine. */
     public boolean repairBills = true;

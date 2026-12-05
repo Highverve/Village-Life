@@ -100,6 +100,12 @@ final class LifeState {
         /** Each village's expedition out, its repeat, and when it last sent one. */
         java.util.Map<String, Expeditions.Book> expeditions = new java.util.HashMap<>();
         java.util.Map<String, Signs.Village> signs = new java.util.HashMap<>();
+        /** Each village's seal (its banner), and where it's been hung, by main bell. */
+        java.util.Map<String, Seals.Seal> seals = new java.util.HashMap<>();
+        /** Watch posts and golem patrol routes, by village. */
+        java.util.Map<String, Watch.Book> watch = new java.util.HashMap<>();
+        /** The furthest each village has grown: 0 Hamlet, 1 Village, 2 Town (it never goes back). */
+        java.util.Map<String, Integer> stages = new java.util.HashMap<>();
         /** Names given to the world's own villages that have no waystone to name them, by main bell. */
         java.util.Map<String, String> villageNames = new java.util.HashMap<>();
         /** World villages whose waystones have been named for where they stand (by main bell). */

@@ -99,6 +99,29 @@ final class Standing {
         return n;
     }
 
+    /**
+     * The village takes a new name (a vote, or its Elder): founded or found standing, its waystones named after it
+     * follow ("North Ashford" becomes "North Oakmere"), and everyone near hears of it.
+     */
+    static void rename(ServerLevel level, BlockPos bell, String name, String how) {
+        BlockPos main = Crimes.main(level, bell);
+        String old = placeName(level, main);
+        Settlements.Settlement s = Settlements.near(level, main.getX(), main.getZ(), 32);
+        if (s != null) {
+            s.name = name;
+        } else {
+            names().put(Builds.vkey(level, main), name);
+        }
+        LifeState.save();
+        WaystoneCompat.rename(level, main, old, name);
+        Treasury.note(level, main, old + " was renamed " + name + " " + how);
+        VillagesRebuilt.LOG.info("[villages_rebuilt] {} renamed {} ({})", old, name, how);
+        for (net.minecraft.server.level.ServerPlayer p : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class,
+                new net.minecraft.world.phys.AABB(main).inflate(160, 96, 160))) {
+            p.sendSystemMessage(Msg.of("**" + Msg.g(old) + " is now called " + Msg.g(name) + ".**"));
+        }
+    }
+
     static java.util.Map<String, String> names() {
         if (LifeState.data.villageNames == null) {
             LifeState.data.villageNames = new java.util.HashMap<>();

@@ -127,6 +127,15 @@ final class Recruits {
         return id.equals("minecraft:iron_golem") || id.equals("minecraft:snow_golem");
     }
 
+    /**
+     * A big golem, by the same health check the golem yard sorts guardians from helpers by: an iron golem, or any
+     * *_golem with near an iron golem's health (never a hay or barrel golem).
+     */
+    static boolean guardian(Mob m) {
+        ResourceLocation rl = BuiltInRegistries.ENTITY_TYPE.getKey(m.getType());
+        return rl.getPath().endsWith("golem") && m.getMaxHealth() >= LifeSettings.get().recruitGuardianHealth;
+    }
+
     /** A golem's health, by making one (and throwing it away); 0 if it can't be made. */
     private static float health(ServerLevel level, EntityType<?> t) {
         try {
@@ -530,6 +539,7 @@ final class Recruits {
 
     static List<Net.Row> buttons(boolean advisor) {
         return List.of(new Net.Row("Recruit", "", List.of(), "", "goto:" + Ledger.RECRUIT),
+                new Net.Row("Night Watch", "", List.of(), "", "goto:" + Ledger.WATCH),
                 new Net.Row("Get Rallying Flag", "", List.of(), "", "rec:tool"));
     }
 
@@ -543,7 +553,9 @@ final class Recruits {
         s.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
                 Component.literal("Right-click the ground to mark where").withStyle(ChatFormatting.GRAY),
                 Component.literal("newcomers, livestock or golems go,").withStyle(ChatFormatting.GRAY),
-                Component.literal("or click a cell you've built (Jail).").withStyle(ChatFormatting.GRAY),
+                Component.literal("click a cell you've built (Jail),").withStyle(ChatFormatting.GRAY),
+                Component.literal("mark a Watch Post, or tap a Golem").withStyle(ChatFormatting.GRAY),
+                Component.literal("Patrol in order (right-click air: save).").withStyle(ChatFormatting.GRAY),
                 Component.literal("Sneak + scroll to change which.").withStyle(ChatFormatting.GRAY),
                 Component.literal("Sneak-click to set it back to the bell.").withStyle(ChatFormatting.GRAY))));
         net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, s, t -> {
@@ -560,8 +572,16 @@ final class Recruits {
         return cd != null && cd.copyTag().contains(TOOL);
     }
 
+    /** The flag's marks: the three spots, then Jail, Watch Post and Golem Patrol. */
+    static final int MODES = 6, JAIL = 3, POST = 4, PATROL = 5;
+    private static final String[] MODE_NAMES = {"Arrivals", "Livestock Pen", "Golem Yard", "Jail", "Watch Post", "Golem Patrol"};
+
+    private static int mode(ItemStack held) {
+        return Math.floorMod(Works.tag(held).getInt("mode"), MODES);
+    }
+
     private static void name(ItemStack s, int mode) {
-        s.set(DataComponents.CUSTOM_NAME, Component.literal("Rallying Flag · " + (mode == 3 ? "Jail" : SPOTS[mode]))
+        s.set(DataComponents.CUSTOM_NAME, Component.literal("Rallying Flag · " + MODE_NAMES[mode])
                 .setStyle(net.minecraft.network.chat.Style.EMPTY.withItalic(false).withColor(ChatFormatting.GOLD)));
     }
 
@@ -570,7 +590,7 @@ final class Recruits {
         if (!isTool(held)) {
             return;
         }
-        int mode = Math.floorMod(Works.tag(held).getInt("mode") + d, 4);
+        int mode = Math.floorMod(Works.tag(held).getInt("mode") + d, MODES);
         Works.setTag(held, x -> x.putInt("mode", mode));
         name(held, mode);
     }
@@ -594,8 +614,22 @@ final class Recruits {
         if (bell == null) {
             return;
         }
-        int mode = Math.floorMod(Works.tag(held).getInt("mode"), 4);
-        if (mode == 3) {
+        int mode = mode(held);
+        if (mode == POST || mode == PATROL) {
+            if (!Roles.can(level, bell, p, Roles.MARSHAL)) {
+                Works.say(p, "Only the Marshal, an Advisor or the Elder of " + Standing.placeName(level, bell)
+                        + (mode == POST ? " may mark watch posts." : " may set the golems' routes."), ChatFormatting.RED);
+                return;
+            }
+            p.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
+            if (mode == POST) {
+                Watch.mark(level, Crimes.main(level, bell), p, at, p.isSecondaryUseActive());
+            } else {
+                Watch.routePoint(level, Crimes.main(level, bell), p, held, at, p.isSecondaryUseActive());
+            }
+            return;
+        }
+        if (mode == JAIL) {
             if (!Roles.can(level, bell, p, Roles.MARSHAL)) {
                 Works.say(p, "Only the Marshal, an Advisor or the Elder of " + Standing.placeName(level, bell)
                         + " may mark jail cells.", ChatFormatting.RED);
@@ -629,6 +663,19 @@ final class Recruits {
                 : Msg.g("Golems") + " will be built at") + " this spot.", ChatFormatting.GOLD);
     }
 
+    /** Right-click in the air on Golem Patrol: saves the route drawn. */
+    static void onRightClickItem(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem e) {
+        ItemStack held = e.getItemStack();
+        if (!isTool(held) || mode(held) != PATROL || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) {
+            return;
+        }
+        e.setCanceled(true);
+        e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+        if (e.getLevel() instanceof ServerLevel level && e.getEntity() instanceof ServerPlayer p) {
+            Watch.saveRoute(level, p, held);
+        }
+    }
+
     /** Colours for the three spots' outlines: arrivals gold, the pen green, the golem yard pale blue. */
     private static final int[] SPOT_COLOURS = {0xFFD24A, 0x6CE05A, 0x60F0FF};
 
@@ -642,8 +689,13 @@ final class Recruits {
         if (vk.isEmpty()) {
             bell = Crimes.main(level, bell);
         }
-        if (Math.floorMod(Works.tag(held).getInt("mode"), 4) == 3) {
+        int mode = mode(held);
+        if (mode == JAIL) {
             Jails.outline(level, Crimes.main(level, bell), out);
+            return;
+        }
+        if (mode == POST || mode == PATROL) {
+            Watch.outline(level, Crimes.main(level, bell), mode == POST, held, out);
             return;
         }
         Village vl = all().get(Builds.vkey(level, Crimes.main(level, bell)));
@@ -850,7 +902,7 @@ final class Recruits {
     /** An Allies page action; true to show the page again. */
     static boolean action(ServerLevel level, BlockPos bell, ServerPlayer p, String action) {
         String rest = action.substring("rec:".length());
-        if (!Roles.can(level, bell, p, Roles.STEWARD)) {
+        if (!Roles.can(level, bell, p, Roles.STEWARD) && !(rest.equals("tool") && Roles.can(level, bell, p, Roles.MARSHAL))) {
             return true;
         }
         Village vl = of(Builds.vkey(level, Crimes.main(level, bell)));

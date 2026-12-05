@@ -127,6 +127,7 @@ public final class VillagesRebuilt {
         bus.addListener(EventPriority.HIGH, false, PlayerInteractEvent.RightClickItem.class, Works::onHammerAir);
         bus.addListener(EventPriority.NORMAL, false, PlayerInteractEvent.EntityInteract.class, Works::onInteract);
         bus.addListener(EventPriority.HIGH, false, PlayerInteractEvent.RightClickItem.class, Paths::onRightClickItem);
+        bus.addListener(EventPriority.HIGH, false, PlayerInteractEvent.RightClickItem.class, Recruits::onRightClickItem);
         bus.addListener(EventPriority.NORMAL, false, PlayerInteractEvent.EntityInteract.class, Paths::onInteract);
         bus.addListener(EventPriority.HIGH, false, PlayerInteractEvent.RightClickBlock.class, Settlements::onUseCharter);
         bus.addListener(Settlements::onWandererTrades);
@@ -174,6 +175,8 @@ public final class VillagesRebuilt {
             timed("Votes.tick", () -> Votes.tick(e.getServer()));
             timed("Expeditions.tick", () -> Expeditions.tick(e.getServer()));
             timed("Signs.tick", () -> Signs.tick(e.getServer()));
+            timed("Seals.tick", () -> Seals.tick(e.getServer()));
+            timed("Watch.tick", () -> Watch.tick(e.getServer()));
             timed("Standing.waystoneTick", () -> Standing.waystoneTick(e.getServer()));
             timed("VillageTitles.tick", () -> VillageTitles.tick(e.getServer()));
             timed("Stuck.tick", () -> Stuck.tick(e.getServer()));
@@ -193,6 +196,8 @@ public final class VillagesRebuilt {
             Votes.clear();
             Expeditions.clear();
             Signs.clear();
+            Seals.clear();
+            Watch.clear();
             Calendar.clear();
             Trespass.clear();
             Appearance.clear();

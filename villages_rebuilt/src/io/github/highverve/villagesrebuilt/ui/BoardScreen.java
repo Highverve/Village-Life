@@ -305,8 +305,35 @@ public class BoardScreen extends UiScreen {
     }
 
     private static ItemStack stack(String id) {
+        if (id.startsWith("banner:")) {
+            return banner(id);
+        }
         var item = BuiltInRegistries.ITEM.get(ResourceLocation.tryParse(id));
         return item == null || item == Items.AIR ? null : new ItemStack(item);
+    }
+
+    /** A village's seal: "banner:base;pattern=colour,..." as a banner with those patterns. */
+    static ItemStack banner(String spec) {
+        String[] a = spec.substring(7).split(";", 2);
+        var item = BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(a[0] + "_banner"));
+        ItemStack st = new ItemStack(item == Items.AIR ? Items.WHITE_BANNER : item);
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        if (a.length < 2 || a[1].isEmpty() || mc.level == null) {
+            return st;
+        }
+        var reg = mc.level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BANNER_PATTERN);
+        var b = new net.minecraft.world.level.block.entity.BannerPatternLayers.Builder();
+        for (String l : a[1].split(",")) {
+            String[] pc = l.split("=", 2);
+            ResourceLocation id = ResourceLocation.tryParse(pc[0]);
+            var dye = pc.length > 1 ? net.minecraft.world.item.DyeColor.byName(pc[1], null) : null;
+            if (id != null && dye != null) {
+                b.addIfRegistered(reg, net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.core.registries.Registries.BANNER_PATTERN, id), dye);
+            }
+        }
+        st.set(net.minecraft.core.component.DataComponents.BANNER_PATTERNS, b.build());
+        return st;
     }
 
     @Override
@@ -379,7 +406,8 @@ public class BoardScreen extends UiScreen {
                 g.renderItem(new ItemStack(Items.ENDER_EYE), left + right + 2, top + y + 3);
                 if (mouseX >= left + right && mouseX < left + right + INSPECT && mouseY >= top + y + 2
                         && mouseY < top + y + 21) {
-                    textTip = r.view().startsWith("cam:e:") ? "Follow" : "View building";
+                    textTip = r.view().startsWith("cam:e:") ? "Follow" : r.view().startsWith("cam:t:") ? "Walk the route"
+                            : r.view().startsWith("cam:o:") && r.view().contains("#") ? "View" : "View building";
                 }
                 right -= 3;
             }
@@ -522,6 +550,15 @@ public class BoardScreen extends UiScreen {
             g.renderItem(new ItemStack(Items.COMMAND_BLOCK), left + tx + 2, top + 6);
             if (mouseX >= left + tx && mouseX < left + tx + 20 && mouseY >= top + 4 && mouseY < top + 24 && textTip == null) {
                 textTip = "Testing (creative)";
+            }
+        }
+        if (onHome() && cur().icon() != null && cur().icon().startsWith("banner:")) {
+            // the village's seal, just right of its name
+            ItemStack seal = banner(cur().icon());
+            int sx = left + panelW / 2 + font.width(title) / 2 + 4, sy = top + 3;
+            g.renderItem(seal, sx, sy);
+            if (mouseX >= sx && mouseX < sx + 16 && mouseY >= sy && mouseY < sy + 16 && textTip == null) {
+                textTip = "The seal of " + board.title();
             }
         }
         if (!cur().view().isEmpty()) {

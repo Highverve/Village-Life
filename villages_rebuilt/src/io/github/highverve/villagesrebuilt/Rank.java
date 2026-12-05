@@ -43,7 +43,7 @@ final class Rank {
 
     private static boolean founder(ServerLevel level, BlockPos bell, Player p) {
         Settlements.Settlement s = Settlements.ofBell(level, Crimes.main(level, bell));
-        return s != null && p.getUUID().toString().equals(s.founder);
+        return Settlements.founderOf(s, p);
     }
 
     private static boolean resident(ServerLevel level, BlockPos bell, Player p) {
@@ -175,6 +175,9 @@ final class Rank {
                 continue;
             }
             BlockPos bell = Crimes.main(level, near);
+            if (Crimes.folk(level, bell).isEmpty()) {
+                continue; // nobody about the bell to think anything of anyone (asleep far off, or the village is lost)
+            }
             String key = key(level, bell, p);
             int was = all().getOrDefault(key, -1);
             int regard = Crimes.villageRegard(level, bell, p);

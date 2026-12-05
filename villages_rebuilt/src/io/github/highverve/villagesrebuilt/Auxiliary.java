@@ -258,6 +258,8 @@ final class Auxiliary {
         TURNS.clear();
         PENDING.clear();
         RENAMING.clear();
+        FREE.clear();
+        FREE_AT.clear();
     }
 
     /** The marked box: x0, y0, z0, x1, y1, z1 (or null before two corners). */
@@ -689,6 +691,10 @@ final class Auxiliary {
         Builds.orderAux(level, bell, p, copy(d), pl.origin(), pl.rot());
         int short_ = 0;
         for (var en : p.isCreative() ? Map.<String, Integer>of().entrySet() : materials(level, d).entrySet()) {
+            var item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(en.getKey()));
+            if (item instanceof net.minecraft.world.item.BlockItem bi && free(level, bell, bi.getBlock().defaultBlockState())) {
+                continue; // the village's own blocks cost nothing
+            }
             short_ += Math.max(0, en.getValue() - Storehouse.count(level, bell, en.getKey()));
         }
         level.playSound(null, pl.origin(), net.minecraft.sounds.SoundEvents.WOOD_PLACE, net.minecraft.sounds.SoundSource.PLAYERS,
@@ -731,6 +737,251 @@ final class Auxiliary {
         c.cells = d.cells.clone();
         c.made = d.made;
         return c;
+    }
+
+    // ---------------------------------------------------------------- the village's own blocks
+
+    /** The village's top building blocks, as families (cached a minute: working out a style can take a moment). */
+    private static final Map<String, java.util.Set<String>> FREE = new HashMap<>();
+    private static final Map<String, Long> FREE_AT = new HashMap<>();
+
+    /** The five building blocks the village is built with most (its style's), as item ids. */
+    static List<String> topBlocks(ServerLevel level, BlockPos bell) {
+        BlockPos main = Crimes.main(level, bell);
+        return Builds.styleBlocks(level, Builds.styleOf(level, main));
+    }
+
+    static java.util.Set<String> freeFamilies(ServerLevel level, BlockPos bell) {
+        String k = Builds.vkey(level, Crimes.main(level, bell));
+        long now = level.getGameTime();
+        Long at = FREE_AT.get(k);
+        if (at == null || now - at > 1200 || now < at) {
+            java.util.Set<String> fams = new java.util.HashSet<>();
+            for (String id : topBlocks(level, bell)) {
+                BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.ResourceLocation.parse(id))
+                        .ifPresent(b -> fams.add(family(b)));
+            }
+            FREE.put(k, fams);
+            FREE_AT.put(k, now);
+        }
+        return FREE.get(k);
+    }
+
+    /**
+     * Free to build here: one of the blocks the village is built with, or of the same family (spruce stairs, slabs,
+     * fences, doors and logs when spruce planks is one; stone brick stairs and walls when stone bricks is).
+     */
+    static boolean free(ServerLevel level, BlockPos bell, BlockState s) {
+        return freeFamilies(level, bell).contains(family(s.getBlock()));
+    }
+
+    private static final String[] FORMS = {"_wall_hanging_sign", "_hanging_sign", "_wall_sign", "_sign", "_fence_gate",
+            "_fence", "_trapdoor", "_door", "_pressure_plate", "_button", "_stairs", "_slab", "_wall", "_planks", "_log",
+            "_wood", "_stem", "_hyphae"};
+
+    /** A block's family: "minecraft:spruce" for every spruce block, "minecraft:stone_brick" for stone bricks and theirs. */
+    static String family(Block b) {
+        var id = BuiltInRegistries.BLOCK.getKey(b);
+        return id.getNamespace() + ":" + root(id.getPath());
+    }
+
+    private static String root(String p) {
+        if (p.startsWith("stripped_")) {
+            p = p.substring("stripped_".length());
+        }
+        for (String f : FORMS) {
+            if (p.endsWith(f) && p.length() > f.length()) {
+                p = p.substring(0, p.length() - f.length());
+                break;
+            }
+        }
+        if (p.endsWith("bricks") || p.endsWith("tiles")) {
+            p = p.substring(0, p.length() - 1);
+        }
+        return p;
+    }
+
+    /** The form of a block within its family: "_stairs", "_log", "" for the plain block; stripped kept apart. */
+    private static String form(String p) {
+        if (p.startsWith("stripped_")) {
+            p = p.substring("stripped_".length());
+        }
+        for (String f : FORMS) {
+            if (p.endsWith(f) && p.length() > f.length()) {
+                return f;
+            }
+        }
+        return "";
+    }
+
+    private static boolean exists(String ns, String path) {
+        return BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ns, path))
+                .filter(b -> b != Blocks.AIR).isPresent();
+    }
+
+    /** A wooden family (it has planks). */
+    private static boolean woody(String fam) {
+        int c = fam.indexOf(':');
+        return exists(fam.substring(0, c), fam.substring(c + 1) + "_planks");
+    }
+
+    private static boolean logForm(String form) {
+        return form.equals("_log") || form.equals("_wood") || form.equals("_stem") || form.equals("_hyphae");
+    }
+
+    /** A stone family: picked, sounds of stone, and not ore, metal, glass, terracotta or concrete. */
+    private static boolean stony(Block b) {
+        String p = BuiltInRegistries.BLOCK.getKey(b).getPath();
+        BlockState s = b.defaultBlockState();
+        var sound = s.getSoundType();
+        return s.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE) && !p.contains("ore") && !p.contains("glass")
+                && !p.contains("terracotta") && !p.contains("concrete") && !p.contains("copper") && !p.contains("ice")
+                && !p.contains("amethyst") && sound != net.minecraft.world.level.block.SoundType.METAL
+                && sound != net.minecraft.world.level.block.SoundType.GLASS && !(b instanceof net.minecraft.world.level.block.EntityBlock);
+    }
+
+    /** A building stone: its plain block is a full stone block, and it comes as stairs or slabs too. */
+    private static boolean buildingStone(String fam) {
+        Block base = inForm(fam, "", false);
+        return base != null && stony(base) && base.defaultBlockState().isCollisionShapeFullBlock(
+                net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO)
+                && (inForm(fam, "_stairs", false) != null || inForm(fam, "_slab", false) != null);
+    }
+
+    /** The block of a family in a form: spruce + _stairs, stone_brick + "" (stone_bricks), oak + _log; null if none. */
+    private static Block inForm(String fam, String form, boolean stripped) {
+        int c = fam.indexOf(':');
+        String ns = fam.substring(0, c), r = fam.substring(c + 1);
+        List<String> tries = new ArrayList<>();
+        String pre = stripped ? "stripped_" : "";
+        if (form.isEmpty()) {
+            tries.add(r + "s");
+            tries.add(r);
+            tries.add(r + "_block");
+        } else if (logForm(form)) {
+            boolean wood = form.equals("_wood") || form.equals("_hyphae");
+            for (String f : wood ? new String[] {"_wood", "_hyphae"} : new String[] {"_log", "_stem", "_block"}) {
+                tries.add(pre + r + f);
+            }
+        } else {
+            tries.add(r + form);
+            tries.add(r + "s" + form);
+        }
+        for (String t : tries) {
+            var o = BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(ns, t));
+            if (o.isPresent() && o.get() != Blocks.AIR) {
+                return o.get();
+            }
+        }
+        return null;
+    }
+
+    /** A block swapped into another, keeping what properties both share (facing, half, shape...). */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static BlockState swap(BlockState from, Block to) {
+        BlockState s = to.defaultBlockState();
+        for (var prop : from.getProperties()) {
+            for (var tp : s.getProperties()) {
+                if (tp.getName().equals(prop.getName()) && tp.getValueClass() == prop.getValueClass()
+                        && tp.getPossibleValues().contains(from.getValue(prop))) {
+                    s = s.setValue((net.minecraft.world.level.block.state.properties.Property) tp, (Comparable) from.getValue(prop));
+                }
+            }
+        }
+        return s;
+    }
+
+    /**
+     * A design made over in this village's own blocks: its wood in the village's wood (planks for planks, stairs,
+     * doors and fences; logs for logs), its stone in the village's stone, where the village's has that form. Null if
+     * nothing would change.
+     */
+    static Design matched(ServerLevel level, BlockPos bell, Design d) {
+        String plankFam = null, logFam = null;
+        List<String> stoneFams = new ArrayList<>();
+        for (String id : topBlocks(level, bell)) {
+            var o = BuiltInRegistries.BLOCK.getOptional(net.minecraft.resources.ResourceLocation.parse(id));
+            if (o.isEmpty()) {
+                continue;
+            }
+            Block b = o.get();
+            String fam = family(b), f = form(BuiltInRegistries.BLOCK.getKey(b).getPath());
+            if (woody(fam)) {
+                if (logForm(f)) {
+                    logFam = logFam == null ? fam : logFam;
+                } else {
+                    plankFam = plankFam == null ? fam : plankFam;
+                }
+            } else if (buildingStone(fam) && !stoneFams.contains(fam)) {
+                stoneFams.add(fam);
+            }
+        }
+        if (plankFam == null) {
+            plankFam = logFam;
+        }
+        if (logFam == null) {
+            logFam = plankFam;
+        }
+        Design out = copy(d);
+        boolean changed = false;
+        for (int i = 0; i < out.palette.size(); i++) {
+            BlockState s = state(level, out, i);
+            if (s.isAir()) {
+                continue;
+            }
+            String path = BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+            String fam = family(s.getBlock()), f = form(path);
+            boolean stripped = path.startsWith("stripped_");
+            Block to = null;
+            if (woody(fam) && plankFam != null) {
+                String want = logForm(f) ? logFam : plankFam;
+                if (!want.equals(fam)) {
+                    to = inForm(want, f, stripped);
+                }
+            } else if (!stoneFams.isEmpty() && !stoneFams.contains(fam) && buildingStone(fam)) {
+                for (String sf : stoneFams) {
+                    to = inForm(sf, f, false);
+                    if (to != null) {
+                        break;
+                    }
+                }
+            }
+            if (to != null && to != s.getBlock()) {
+                out.palette.set(i, BlockStateParser.serialize(swap(s, to)));
+                changed = true;
+            }
+        }
+        return changed ? out : null;
+    }
+
+    /** Makes a copy of the design in this village's own blocks, into the player's library. */
+    private static void match(ServerLevel level, BlockPos bell, ServerPlayer p, String id) {
+        Design d = mine(p, id);
+        if (d == null) {
+            return;
+        }
+        String place = Standing.placeName(level, bell);
+        List<Design> lib = library(p.getUUID());
+        if (lib.size() >= MAX_DESIGNS) {
+            Works.say(p, "Your library is full (" + MAX_DESIGNS + " designs). Delete one first.", ChatFormatting.RED);
+            return;
+        }
+        Design m = matched(level, bell, d);
+        if (m == null) {
+            Works.say(p, Msg.g(d.name) + " already suits " + Msg.g(place) + ": nothing in it to swap for the village's own "
+                    + "wood or stone.", ChatFormatting.YELLOW);
+            return;
+        }
+        String suffix = " (" + place + ")";
+        String base = d.name.endsWith(")") && d.name.contains(" (") ? d.name.substring(0, d.name.lastIndexOf(" (")) : d.name;
+        m.name = (base.length() + suffix.length() > 32 ? base.substring(0, Math.max(1, 32 - suffix.length())) : base) + suffix;
+        m.id = UUID.randomUUID().toString();
+        m.owner = p.getUUID().toString();
+        m.made = System.currentTimeMillis();
+        lib.add(m);
+        LifeState.save();
+        Works.say(p, "Saved " + Msg.g(m.name) + ": built in " + Msg.g(place) + "'s own wood and stone.", ChatFormatting.GOLD);
+        view(level, bell, p, m.id);
     }
 
     // ---------------------------------------------------------------- the Ledger page
@@ -817,6 +1068,10 @@ final class Auxiliary {
                 view(level, bell, p, arg);
                 return -1;
             }
+            case "match" -> {
+                match(level, bell, p, arg);
+                return -1;
+            }
             case "plan" -> {
                 Builds.Build b = Builds.auxBuild(arg);
                 if (b != null && b.aux != null) {
@@ -886,7 +1141,8 @@ final class Auxiliary {
         if (d == null) {
             return;
         }
-        List<Net.Row> buttons = List.of(new Net.Row("Rename", "", List.of(), "", "aux:rename:" + d.id),
+        List<Net.Row> buttons = List.of(new Net.Row("Match this Village", "", List.of(), "", "aux:match:" + d.id),
+                new Net.Row("Rename", "", List.of(), "", "aux:rename:" + d.id),
                 new Net.Row("Delete", "", List.of(), "", "aux:delete:" + d.id));
         show(level, bell, p, d, d.name, size(d) + " · " + blocks(d) + " blocks", buttons,
                 Builds.blueprint(level, "auxd:" + d.id));
@@ -899,7 +1155,9 @@ final class Auxiliary {
         for (var en : materials(level, d).entrySet()) {
             var item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(en.getKey()));
             int have = Storehouse.count(level, bell, en.getKey());
-            rows.add(new Net.Row(item.getDescription().getString() + " ×" + en.getValue(), have + " in Supplies",
+            boolean free = item instanceof net.minecraft.world.item.BlockItem bi && free(level, bell, bi.getBlock().defaultBlockState());
+            rows.add(new Net.Row(item.getDescription().getString() + " ×" + en.getValue(), free
+                    ? "Free here: one of " + Standing.placeName(level, bell) + "'s own blocks" : have + " in Supplies",
                     List.of(en.getKey()), "", ""));
         }
         Net.show(p, new Net.Board("ledger", title, sub, List.of(new Net.Page("Design", rows, buttons, false,

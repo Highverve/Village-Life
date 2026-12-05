@@ -41,6 +41,18 @@ final class WaystoneCompat {
         }
     }
 
+    /** The village was renamed: its waystones carrying the old name ("North Ashford") take the new one. */
+    static void rename(ServerLevel level, BlockPos main, String old, String name) {
+        if (!ModList.get().isLoaded("waystones") || old == null || old.isBlank()) {
+            return;
+        }
+        try {
+            Impl.rename(level, main, old, name);
+        } catch (Throwable t) {
+            VillagesRebuilt.LOG.warn("[villages_rebuilt] Could not rename the waystones of {}: {}", old, t.toString());
+        }
+    }
+
     /** Was this name made up by Waystones' own name generator (rather than chosen by a player)? */
     static boolean madeUp(net.minecraft.server.MinecraftServer srv, String name) {
         if (name == null || !ModList.get().isLoaded("waystones")) {
@@ -131,6 +143,35 @@ final class WaystoneCompat {
                     }
                 }
                 VillagesRebuilt.LOG.info("[villages_rebuilt] Waystone {} at {} renamed {}", old, at.toShortString(), name);
+            }
+        }
+
+        static void rename(ServerLevel level, BlockPos main, String old, String name) {
+            var srv = level.getServer();
+            var manager = net.blay09.mods.waystones.core.WaystoneManagerImpl.get(srv);
+            java.util.regex.Pattern word = java.util.regex.Pattern.compile("\b" + java.util.regex.Pattern.quote(old) + "\b");
+            for (Waystone w : (Iterable<Waystone>) WaystonesAPI.getAllWaystones(srv)::iterator) {
+                if (!w.getDimension().equals(level.dimension()) || !w.hasName() || w.getPos().distSqr(main) > 128 * 128) {
+                    continue;
+                }
+                String was = w.getName().getString();
+                if (!word.matcher(was).find()) {
+                    continue;
+                }
+                var real = manager.getWaystoneById(w.getWaystoneUid()).orElse(w);
+                if (!(real instanceof net.blay09.mods.waystones.api.MutableWaystone mw)) {
+                    continue;
+                }
+                String now = word.matcher(was).replaceAll(java.util.regex.Matcher.quoteReplacement(name));
+                mw.setName(Component.literal(now));
+                manager.setDirty();
+                net.blay09.mods.waystones.core.WaystoneSyncManager.sendWaystoneUpdateToAll(srv, real);
+                for (ServerPlayer p : srv.getPlayerList().getPlayers()) {
+                    if (WaystonesAPI.isWaystoneActivated(p, real)) {
+                        net.blay09.mods.waystones.core.WaystoneSyncManager.sendActivatedWaystones(p);
+                    }
+                }
+                VillagesRebuilt.LOG.info("[villages_rebuilt] Waystone {} renamed {}", was, now);
             }
         }
 

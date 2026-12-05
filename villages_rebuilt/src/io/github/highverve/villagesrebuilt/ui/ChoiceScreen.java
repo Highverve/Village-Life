@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
  * its description below, then Confirm / Cancel. Escape cancels.
  */
 public class ChoiceScreen extends UiScreen {
-    private static final int PAD = 12, DETAIL_LINES = 3, PLAN_H = 76;
+    private static final int PAD = 12, MIN_DETAIL = 3, PLAN_H = 76;
     private final Net.Ask ask;
     private final List<IconButton> buttons = new ArrayList<>();
     private String selected;
@@ -22,6 +22,8 @@ public class ChoiceScreen extends UiScreen {
     private final List<Net.Option> shown = new ArrayList<>();
     private boolean answered;
     private int subtitleY, labelY, optionsY, pagerY, detailY, page = -1, perPage = 7;
+    /** Lines the description gets: room for the longest option's, so it never runs into the buttons below. */
+    private int detailLines = MIN_DETAIL;
 
     public ChoiceScreen(Net.Ask ask) {
         super(Component.literal(ask.title()));
@@ -39,6 +41,19 @@ public class ChoiceScreen extends UiScreen {
 
     private boolean toggled, builtOnce;
     private int toggleY;
+
+    /** The checkbox's label: its first line (any further lines are its tooltip). */
+    private String toggleText() {
+        String l = ask.toggleLabel();
+        int nl = l.indexOf('\n');
+        return nl < 0 ? l : l.substring(0, nl);
+    }
+
+    private String toggleTip() {
+        String l = ask.toggleLabel();
+        int nl = l.indexOf('\n');
+        return nl < 0 ? "" : l.substring(nl + 1);
+    }
 
     private boolean hasToggle() {
         return !ask.toggleLabel().isEmpty();
@@ -65,8 +80,16 @@ public class ChoiceScreen extends UiScreen {
             labelY = y;
             y += 32;
         }
+        // the description's room: the longest option's, unless the screen is too short (then it's cut with "…")
+        int longest = MIN_DETAIL;
+        for (Net.Option o : ask.options()) {
+            longest = Math.max(longest, font.split(Component.literal(o.detail()), inner()).size());
+        }
+        int bare = y + 24 + 8 + 28 + 8 + (hasToggle() ? 24 : 0) + (hasPlans() ? PLAN_H + 4 : 0);
+        int room = (height - 8 - bare - Math.min(3, ask.options().size()) * 22) / 9;
+        detailLines = Math.max(MIN_DETAIL, Math.min(longest, room));
         // as many options to a page as the screen has room for (3 to 7)
-        int fixed = y + 24 + DETAIL_LINES * 9 + 8 + 28 + 8 + (hasToggle() ? 24 : 0) + (hasPlans() ? PLAN_H + 4 : 0);
+        int fixed = bare + detailLines * 9;
         perPage = Math.max(3, Math.min(7, (height - fixed) / 22));
         if (page < 0) {
             page = 0;
@@ -88,7 +111,7 @@ public class ChoiceScreen extends UiScreen {
             y += 24;
         }
         detailY = y + 2;
-        y += DETAIL_LINES * 9 + 8;
+        y += detailLines * 9 + 8;
         if (hasPlans()) {
             planY = y - 4;
             y += PLAN_H + 4;
@@ -121,8 +144,12 @@ public class ChoiceScreen extends UiScreen {
                 toggled = ask.toggle();
                 builtOnce = true;
             }
-            addRenderableWidget(net.minecraft.client.gui.components.Checkbox.builder(Component.literal(ask.toggleLabel()), font)
-                    .pos(left + PAD, top + toggleY).selected(toggled).onValueChange((cb, v) -> toggled = v).build());
+            var box = net.minecraft.client.gui.components.Checkbox.builder(Component.literal(toggleText()), font)
+                    .pos(left + PAD, top + toggleY).selected(toggled).onValueChange((cb, v) -> toggled = v);
+            if (!toggleTip().isEmpty()) {
+                box.tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(toggleTip())));
+            }
+            addRenderableWidget(box.build());
         }
         int half = (inner() - 4) / 2;
         confirm = button("Confirm", PAD, panelH - 28, half, this::confirm);
@@ -131,7 +158,9 @@ public class ChoiceScreen extends UiScreen {
     }
 
     private Component label(Net.Option o) {
-        return o.id().equals(selected) ? Component.literal("» " + o.label()).withStyle(ChatFormatting.YELLOW)
+        // a label may carry its own colour (a § code); the selected one is always yellow
+        return o.id().equals(selected)
+                ? Component.literal("» " + ChatFormatting.stripFormatting(o.label())).withStyle(ChatFormatting.YELLOW)
                 : Component.literal(o.label());
     }
 
@@ -166,6 +195,26 @@ public class ChoiceScreen extends UiScreen {
         super.onClose();
     }
 
+    /** The selected option's description, in the room it has (cut short with "…" only on a very short screen). */
+    private void detail(GuiGraphics g, String s) {
+        var lines = font.split(Component.literal(s), inner());
+        for (int i = 0; i < Math.min(lines.size(), detailLines); i++) {
+            var line = lines.get(i);
+            if (i == detailLines - 1 && lines.size() > detailLines) {
+                // the last line that fits, trimmed to leave room for the ellipsis
+                StringBuilder sb = new StringBuilder();
+                line.accept((idx, style, cp) -> {
+                    sb.appendCodePoint(cp);
+                    return true;
+                });
+                String rest = font.plainSubstrByWidth(sb.toString(), inner() - font.width("…")) + "…";
+                g.drawString(font, rest, left + PAD, top + detailY + i * 9, TEXT, false);
+            } else {
+                g.drawString(font, line, left + PAD, top + detailY + i * 9, TEXT, false);
+            }
+        }
+    }
+
     @Override
     protected void extras(GuiGraphics g, int mouseX, int mouseY) {
         wrap(g, ask.subtitle(), PAD, subtitleY, inner(), DIM);
@@ -178,7 +227,7 @@ public class ChoiceScreen extends UiScreen {
         String block = null;
         for (Net.Option o : ask.options()) {
             if (o.id().equals(selected)) {
-                wrap(g, o.detail(), PAD, detailY, inner(), TEXT);
+                detail(g, o.detail());
                 if (o.plan() != null) {
                     block = BlueprintView.draw(g, font, o.plan(), left + PAD, top + planY, inner(), PLAN_H, mouseX, mouseY);
                 }

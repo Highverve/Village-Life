@@ -49,6 +49,11 @@ final class GuardCompat {
         return Boolean.TRUE.equals(get(guard, "isPatrolling"));
     }
 
+    /** Where a patrolling guard keeps (null if unknown). */
+    static BlockPos patrolPos(Entity guard) {
+        return get(guard, "getPatrolPos") instanceof BlockPos b ? b : null;
+    }
+
     static void setVariant(Entity guard, String variant) {
         call(guard, "setVariant", String.class, variant);
     }

@@ -31,8 +31,10 @@ final class Laws {
         int fines = 1;
         /** 0 early (4pm), 1 evening (5:30pm), 2 late (6:30pm). */
         int curfew = 1;
-        /** 0 the guards roam at night, 1 they hold the bell. */
+        /** 0 the guards roam at night, 1 they keep the watch posts (see Watch). */
         int posture = 0;
+        /** The day a player last set the guards' posture: the villager elder leaves it be for three days after. */
+        long postureDay = -100;
         /** Villagers' requests for a vote, while a player is Elder: 0 ask me, 1 allow them all, 2 turn them all down. */
         int requests = 0;
         /** Threatening words to villagers and guards: 1 against the law (the default), 0 allowed. */
@@ -43,6 +45,48 @@ final class Laws {
         int animals = 1;
         /** The day a villager elder last changed the tax by decree. */
         long decreeDay = -1;
+        /**
+         * Who may vote (and call a vote): 0 anyone, 1 residents (the default), 2 those holding a title. -1 not settled
+         * yet: a village found standing draws it once (mostly residents), a founded one starts with residents. Only a
+         * vote changes it.
+         */
+        int voting = -1;
+    }
+
+    static final String[] VOTING = {"Unrestricted", "Residents", "Roles"};
+
+    /** Who may vote here (see Book.voting), settled the first time it's asked. */
+    static int voting(ServerLevel level, BlockPos bell) {
+        Book b = of(level, bell);
+        if (b.voting < 0 || b.voting > 2) {
+            double r = new java.util.Random().nextDouble();
+            b.voting = Settlements.ofBell(level, Crimes.main(level, bell)) != null || r < 0.7 ? 1 : r < 0.85 ? 0 : 2;
+            LifeState.save();
+        }
+        return b.voting;
+    }
+
+    /** May this villager or guard vote here? Under the Roles law, only the elder and those holding a title. */
+    static boolean mayVote(ServerLevel level, BlockPos bell, Mob m) {
+        return voting(level, bell) != 2 || m == Elder.elder(level, bell) || Roles.titleOf(m) != null;
+    }
+
+    /** May this player vote here, and call a vote? */
+    static boolean mayVote(ServerLevel level, BlockPos bell, net.minecraft.world.entity.player.Player p) {
+        return switch (voting(level, bell)) {
+            case 0 -> true;
+            case 2 -> Rank.atLeast(level, bell, p, Rank.ADVISOR) || Roles.holdsAny(level, bell, p);
+            default -> Rank.atLeast(level, bell, p, Rank.RESIDENT);
+        };
+    }
+
+    /** Who votes here, in a few words: "residents", "anyone", "title-holders". */
+    static String voters(ServerLevel level, BlockPos bell) {
+        return switch (voting(level, bell)) {
+            case 0 -> "anyone";
+            case 2 -> "title-holders, Advisors and the Elder";
+            default -> "residents";
+        };
     }
 
     static final int[] TAXES = {0, 5, 10, 15, 20};
@@ -51,8 +95,7 @@ final class Laws {
     private static final long[] CURFEW_END = {10000, 11500, 12500};
     private static final String[] BURGLARY = {"Fine only", "Seize the thief", "Seize and banish"};
     private static final String[] ANIMALS = {"Allowed", "Warning, then fines", "Fines"};
-    private static final String[] POSTURES = {"Roam", "Hold the bell"};
-    private static final String POSTED = "village_life_posted";
+    static final String[] POSTURES = {"Roam", "Keep the watch posts"};
 
     static Book of(ServerLevel level, BlockPos bell) {
         return LifeState.data.laws.computeIfAbsent(Builds.vkey(level, Crimes.main(level, bell)), k -> {
@@ -113,6 +156,7 @@ final class Laws {
         boolean elder = Rank.atLeast(level, bell, p, Rank.ELDER);
         boolean treasurer = elder || Roles.holds(level, bell, p, Roles.TREASURER);
         boolean marshal = elder || Roles.holds(level, bell, p, Roles.MARSHAL);
+        boolean guardsLaw = marshal || Rank.atLeast(level, bell, p, Rank.ADVISOR);
         String by = Rank.elderPlayer(level, bell) != null ? (elder ? "you" : Rank.elderName(level, bell))
                 : Rank.elderName(level, bell) == null ? "the village" : Rank.elderName(level, bell) + ", the elder";
         List<Net.Row> out = new ArrayList<>();
@@ -127,8 +171,13 @@ final class Laws {
         out.add(new Net.Row("Curfew: " + CURFEWS[b.curfew], "Outdoor work stops at " + clock(CURFEW_END[b.curfew])
                 + " (earlier while a threat keeps everyone in)", List.of("minecraft:clock"), btn, marshal ? "law:curfew" : Roles.need("Marshal", "Elder")));
         out.add(new Net.Row("Guards at night: " + POSTURES[b.posture], b.posture == 0 ? "Guards keep watch as they see fit"
-                : "Guards gather at the bell from dusk to dawn", List.of("minecraft:shield"), btn,
-                marshal ? "law:posture" : Roles.need("Marshal", "Elder")));
+                : "Guards keep the watch posts from dusk to dawn (see Night Watch, under Allies)", List.of("minecraft:shield"), btn,
+                guardsLaw ? "law:posture" : Roles.need("Marshal", "Advisor", "Elder")));
+        int vt = voting(level, bell);
+        out.add(new Net.Row("Voting: " + VOTING[vt], (vt == 0 ? "Anyone at the bell may vote and call a vote"
+                : vt == 1 ? "Residents may vote and call a vote" : "Only title-holders, Advisors and the Elder vote")
+                + " · only a vote changes this", List.of("minecraft:name_tag"), "Propose",
+                mayVote(level, bell, p) ? "goto:" + Ledger.PROPOSE : Net.TIP + "Only those who may vote can call one"));
         String[] req = {"Ask me", "Allow them all", "Turn them all down"};
         out.add(new Net.Row("Vote requests: " + req[Math.max(0, Math.min(2, b.requests))],
                 b.requests == 0 ? "A villager wanting a vote asks the Elder in person, the evening before"
@@ -154,7 +203,8 @@ final class Laws {
     static boolean action(ServerLevel level, BlockPos bell, ServerPlayer p, String action) {
         boolean elder = Rank.atLeast(level, bell, p, Rank.ELDER);
         boolean ok = elder || action.equals("law:tax") && Roles.holds(level, bell, p, Roles.TREASURER)
-                || (action.equals("law:curfew") || action.equals("law:posture")) && Roles.holds(level, bell, p, Roles.MARSHAL);
+                || (action.equals("law:curfew") || action.equals("law:posture")) && Roles.holds(level, bell, p, Roles.MARSHAL)
+                || action.equals("law:posture") && Rank.atLeast(level, bell, p, Rank.ADVISOR);
         if (!ok) {
             Works.say(p, "Only the Elder changes that law.", ChatFormatting.RED);
             return false;
@@ -211,8 +261,9 @@ final class Laws {
             }
             case "law:posture" -> {
                 b.posture = (b.posture + 1) % 2;
+                b.postureDay = level.getDayTime() / 24000L;
                 harsher = false;
-                what = b.posture == 1 ? "had the guards hold the bell at night" : "let the guards roam at night";
+                what = b.posture == 1 ? "had the guards keep the watch posts at night" : "let the guards roam at night";
             }
             default -> {
                 return false;
@@ -238,7 +289,7 @@ final class Laws {
 
     // ---------------------------------------------------------------- tick
 
-    /** Every five seconds: guards hold the bell at night where the law says so; a villager elder's decrees. */
+    /** Every five seconds: guards keep the watch posts at night where the law says so; a villager elder's decrees. */
     static void tick(MinecraftServer srv) {
         if (srv.getTickCount() % 100 != 71) {
             return;
@@ -258,24 +309,12 @@ final class Laws {
             decree(level, bell, b);
             long tod = level.getDayTime() % 24000L;
             boolean night = tod >= 13000 && tod < 23000;
-            for (Mob g : level.getEntitiesOfClass(Mob.class, new AABB(bell).inflate(64, 24, 64),
-                    m -> m.isAlive() && GuardCompat.isGuard(m))) {
-                boolean posted = g.getPersistentData().getBoolean(POSTED);
-                if (b.posture == 1 && night) {
-                    if (!posted && !GuardCompat.following(g) && !GuardCompat.patrolling(g)) {
-                        GuardCompat.stay(g, bell);
-                        g.getPersistentData().putBoolean(POSTED, true);
-                    }
-                } else if (posted) {
-                    GuardCompat.release(g);
-                    g.getPersistentData().remove(POSTED);
-                }
-            }
+            Watch.guards(level, bell, b.posture == 1 && night);
         }
     }
 
     /**
-     * A villager elder's decrees: the guards hold the bell while a threat lasts (and roam again after), and every few
+     * A villager elder's decrees: the guards keep the watch posts while a threat lasts (and roam again after), and every few
      * days the tax goes up a step when the treasury runs low or down a step when it's well stocked.
      */
     private static void decree(ServerLevel level, BlockPos bell, Book b) {
@@ -287,10 +326,11 @@ final class Laws {
             return;
         }
         boolean threat = Threats.active(level, bell);
-        if (threat != (b.posture == 1) && !Roles.byPlayer(level, bell, Roles.MARSHAL)) {
+        if (threat != (b.posture == 1) && !Roles.byPlayer(level, bell, Roles.MARSHAL)
+                && level.getDayTime() / 24000L - b.postureDay >= 3) {
             b.posture = threat ? 1 : 0;
             LifeState.save();
-            Treasury.note(level, bell, elder + " decreed the guards " + (threat ? "hold the bell at night, for the threat"
+            Treasury.note(level, bell, elder + " decreed the guards " + (threat ? "keep the watch posts at night, for the threat"
                     : "roam again, the threat over"));
             return;
         }

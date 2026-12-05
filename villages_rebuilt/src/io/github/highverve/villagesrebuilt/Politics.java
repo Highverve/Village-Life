@@ -26,7 +26,7 @@ final class Politics {
         String elder = Rank.elderName(level, bell);
         out.add(new Net.Row("Elder: " + (you ? "You" : elder == null ? "none yet" : elder),
                 elderId != null ? (you ? "Elected by your Standing" : "A player") : "The village's eldest",
-                List.of("minecraft:bell"), "", ""));
+                List.of("minecraft:bell"), you ? "Rename" : "", you ? "vote:rename:now" : ""));
         int rank = Rank.of(level, bell, p), st = Crimes.villageRegard(level, bell, p);
         String next = rank >= Rank.ELDER ? "Lost below " + cfg.elderLose
                 : rank == Rank.ADVISOR ? (elderId == null ? "Elder over " + cfg.elderGain : "The village has an Elder")

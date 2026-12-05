@@ -149,8 +149,15 @@ final class Votes {
         if (l.curfew < 2) {
             out.add(item("law", "curfew+", null, null, "Push the curfew back to " + CURFEW_NAMES[l.curfew + 1]));
         }
-        out.add(l.posture == 0 ? item("law", "posture1", null, null, "Have the guards hold the bell at night")
+        out.add(l.posture == 0 ? item("law", "posture1", null, null, "Have the guards keep the watch posts at night")
                 : item("law", "posture0", null, null, "Let the guards roam at night"));
+        String[] voting = {"Open the vote to everyone", "Let only residents vote", "Let only title-holders vote"};
+        int vt = Laws.voting(level, bell);
+        for (int i = 0; i < 3; i++) {
+            if (i != vt) {
+                out.add(item("law", "voting" + i, null, null, voting[i]));
+            }
+        }
         return out;
     }
 
@@ -182,6 +189,7 @@ final class Votes {
             case "pardon" -> "pardon prisoners";
             case "target" -> "add targets";
             case "untarget" -> "drop targets";
+            case "rename" -> "rename the village";
             default -> kind;
         };
     }
@@ -231,6 +239,9 @@ final class Votes {
                 case "curfew+" -> threat ? -25 : 5;
                 case "posture1" -> threat ? 25 : -10;
                 case "posture0" -> threat ? -20 : 10;
+                case "voting0" -> -5;
+                case "voting1" -> 5;
+                case "voting2" -> -10; // most would lose their say
                 default -> 0;
             };
             case "ally" -> {
@@ -242,6 +253,7 @@ final class Votes {
                 default -> 10;
             };
             case "banish" -> -20;
+            case "rename" -> -15; // folk are fond of the name they have
             case "title" -> 5;
             case "pardon" -> Jails.pardonNeed(level, bell, it.subject);
             case "target" -> Targets.voteNeed(level, bell, it.arg, true);
@@ -308,13 +320,14 @@ final class Votes {
         // their own leanings
         for (String t : traits(v)) {
             s += switch (t) {
-                case "cautious" -> it.kind.equals("law") ? -8 : it.kind.equals("banish") ? -10
+                case "cautious" -> it.kind.equals("law") || it.kind.equals("rename") ? -8 : it.kind.equals("banish") ? -10
                         : it.kind.equals("ally") || it.kind.equals("build") ? -5 : 0;
                 case "frugal" -> it.arg.equals("tax+") ? -20 : it.arg.equals("tax-") ? 15 : it.kind.equals("ally") ? -15 : 0;
                 case "kind" -> it.kind.equals("banish") ? -25 : it.kind.equals("pardon") ? 12 : it.kind.equals("target") ? -8
                         : it.kind.equals("untarget") ? 6
                         : it.arg.equals("fines+") || it.kind.equals("demote") ? -10 : 0;
-                case "bold" -> it.kind.equals("ally") ? 12 : it.kind.equals("build") ? 10 : it.arg.equals("posture1") ? 10 : 0;
+                case "bold" -> it.kind.equals("ally") ? 12 : it.kind.equals("build") ? 10 : it.arg.equals("posture1") ? 10
+                        : it.kind.equals("rename") ? 10 : 0;
                 case "stern" -> it.arg.equals("fines+") ? 15 : it.kind.equals("banish") ? 10 : it.arg.equals("curfew-") ? 8
                         : it.kind.equals("pardon") ? -15 : it.kind.equals("target") ? 8 : it.kind.equals("untarget") ? -6 : 0;
                 case "loyal" -> !pr.byPlayer && Elder.elder(level, bell) != null
@@ -344,6 +357,7 @@ final class Votes {
                     case "curfew+" -> l.curfew = Math.min(2, l.curfew + 1);
                     case "posture1" -> l.posture = 1;
                     case "posture0" -> l.posture = 0;
+                    case "voting0", "voting1", "voting2" -> l.voting = it.arg.charAt(6) - '0';
                     default -> {
                     }
                 }
@@ -366,6 +380,7 @@ final class Votes {
                     m.discard();
                 }
             }
+            case "rename" -> Standing.rename(level, bell, it.arg, "by a vote " + pr.byName + " called");
             case "demote" -> Rank.demote(level, bell, it.subject);
             case "elect" -> Rank.elect(level, bell, it.subject, it.subjectName);
             case "pardon" -> Jails.pardon(level, bell, it.subject);
@@ -401,8 +416,8 @@ final class Votes {
 
     /** A player calls (or adds to) a vote; null when it's done, else why not. */
     static String propose(ServerLevel level, BlockPos bell, ServerPlayer p, Item it) {
-        if (!Rank.atLeast(level, bell, p, Rank.RESIDENT)) {
-            return "Only residents may ask for a vote.";
+        if (!Laws.mayVote(level, bell, p)) {
+            return "Here only " + Laws.voters(level, bell) + " may ask for a vote.";
         }
         Book b = book(level, bell);
         if (it.kind.equals("pardon")) {
@@ -553,6 +568,12 @@ final class Votes {
                 best = List.of(ti);
             }
         }
+        // very rarely, someone thinks the village deserves a new name
+        if (top < 15 && rng.nextInt(60) == 0) {
+            String n = Settlements.randomName();
+            top = 15;
+            best = List.of(item("rename", n, null, null, "Rename the village " + n));
+        }
         // now and then, an honour for a well-suited neighbour
         if (top < 15 && rng.nextInt(4) == 0) {
             Item t = Roles.titleSuggestion(level, bell);
@@ -567,7 +588,7 @@ final class Votes {
         Mob elder = Elder.elder(level, bell);
         List<Villager> folk = new ArrayList<>(Laws.folk(level, bell));
         folk.remove(elder);
-        folk.removeIf(v -> v.isSleeping());
+        folk.removeIf(v -> v.isSleeping() || !Laws.mayVote(level, bell, v));
         if (folk.isEmpty()) {
             return;
         }
@@ -710,6 +731,9 @@ final class Votes {
         if (s.idx < 0 && p.level() instanceof ServerLevel lv) {
             return "The villagers are still gathering: voting begins at " + Laws.clock(voteTime(lv, s.bell)) + ".";
         }
+        if (p.level() instanceof ServerLevel lv && !Laws.mayVote(lv, s.bell, p)) {
+            return "Here only " + Laws.voters(lv, s.bell) + " may vote.";
+        }
         if (verdict == 0) {
             return "Couldn't tell if that was a yes or a no. Try \"@vote yes\" or \"@vote no\".";
         }
@@ -751,6 +775,7 @@ final class Votes {
         s.cast.clear();
         s.thinkingUntil = 0;
         List<Mob> v = able(level, s.bell, 20);
+        v.removeIf(m -> !Laws.mayVote(level, s.bell, m));
         Mob elder = Elder.elder(level, s.bell);
         Mob by = s.pr.byPlayer ? null : mob(level, s.pr.by);
         v.remove(elder);
@@ -767,8 +792,10 @@ final class Votes {
         speak(level, s.bell, reader == null ? "Vote" : reader, (s.pr.items.size() > 1 ? "Item " + (s.idx + 1) + " of "
                 + s.pr.items.size() + ": " : "") + it.label + ", as " + s.pr.byName + " proposes. Who's for it?");
         for (ServerPlayer p : present(level, s.bell)) {
-            p.displayClientMessage(Component.literal("Vote with \"@vote yes\" or \"@vote no\" (open chat)")
-                    .withStyle(ChatFormatting.YELLOW), true);
+            if (Laws.mayVote(level, s.bell, p)) {
+                p.displayClientMessage(Component.literal("Vote with \"@vote yes\" or \"@vote no\" (open chat)")
+                        .withStyle(ChatFormatting.YELLOW), true);
+            }
         }
     }
 
@@ -812,7 +839,7 @@ final class Votes {
         boolean villagersDone = s.spoken >= s.voters.size();
         boolean playersDone = true;
         for (ServerPlayer p : present(level, s.bell)) {
-            if (!s.cast.containsKey(p.getUUID())) {
+            if (!s.cast.containsKey(p.getUUID()) && Laws.mayVote(level, s.bell, p)) {
                 playersDone = false;
             }
         }
@@ -868,6 +895,9 @@ final class Votes {
         for (Item it : pr.items) {
             int yes = 0, no = 0;
             for (Mob m : able(level, bell, 64)) {
+                if (!Laws.mayVote(level, bell, m)) {
+                    continue;
+                }
                 if (judge(level, bell, m, pr, it)) {
                     yes++;
                 } else {
@@ -999,9 +1029,9 @@ final class Votes {
     static List<Net.Row> buttons(ServerLevel level, BlockPos bell, ServerPlayer p) {
         Book b = book(level, bell);
         boolean mine = b.next != null && b.next.byPlayer && b.next.by.equals(p.getUUID().toString());
-        boolean can = Rank.atLeast(level, bell, p, Rank.RESIDENT);
+        boolean can = Laws.mayVote(level, bell, p);
         return List.of(new Net.Row(mine ? "Add to Vote" : "Call a Vote", "", List.of(), "", can ? "goto:" + Ledger.PROPOSE
-                : Roles.need("Resident", "Advisor", "Elder")),
+                : Net.TIP + "Here only " + Laws.voters(level, bell) + " may call a vote"),
                 new Net.Row("Withdraw", "", List.of(), "", mine ? "vote:withdraw" : ""));
     }
 
@@ -1057,8 +1087,71 @@ final class Votes {
                         egg.isEmpty() ? List.of("minecraft:iron_sword") : egg, "Add", "vote:add:" + it.kind + ":" + it.arg));
             }
         }
+        out.add(Net.divider("The village's name"));
+        out.add(new Net.Row("Propose a new name", "Now " + Standing.placeName(level, bell), List.of("minecraft:name_tag"),
+                "Name…", "vote:rename"));
         out.add(new Net.Row("Titles and banishment", "Propose these from the Roles page and a villager's page", List.of(), "", ""));
         return out;
+    }
+
+    // ---------------------------------------------------------------- renaming
+
+    private record RenameAsk(String dim, BlockPos bell, boolean now) {
+    }
+
+    private static final Map<UUID, RenameAsk> RENAMING = new HashMap<>();
+
+    static void init() {
+        Net.on("rename", Votes::onRenamed);
+    }
+
+    /** The name box: a new name to put to the vote, or (the Elder) to give the village now. */
+    private static void askName(ServerLevel level, BlockPos bell, ServerPlayer p, boolean now) {
+        RENAMING.put(p.getUUID(), new RenameAsk(level.dimension().location().toString(), bell, now));
+        String place = Standing.placeName(level, bell);
+        Net.ask(p, new Net.Ask("rename", now ? "Rename " + place : "Propose a Name",
+                now ? "As Elder you may give " + place + " a new name. Its waystones and title follow."
+                        : "Put a new name for " + place + " to the village's vote. Folk are fond of the name they have.",
+                "New name", "", List.of(new Net.Option("name", now ? "Rename the village" : "Put it to the vote",
+                        now ? "The village takes the new name at once." : "Added to the next vote (up to "
+                                + MAX_ITEMS + " items of one kind).")), "name"));
+    }
+
+    /** A cleaned-up village name, or null if it won't do. */
+    static String cleanName(String text) {
+        String n = text == null ? "" : text.trim().replaceAll("\\s+", " ");
+        if (n.length() > 32) {
+            n = n.substring(0, 32).trim();
+        }
+        return n.length() < 2 || !n.matches("[\\p{L}0-9' .\\-]+") ? null : n;
+    }
+
+    private static void onRenamed(ServerPlayer p, String choice, String text, boolean toggled) {
+        RenameAsk a = RENAMING.remove(p.getUUID());
+        if (a == null || choice.isEmpty() || !(p.level() instanceof ServerLevel level)
+                || !level.dimension().location().toString().equals(a.dim())) {
+            return;
+        }
+        String n = cleanName(text);
+        if (n == null) {
+            Works.say(p, "That won't do for a name: letters, spaces and a little punctuation, 2 to 32 long.", ChatFormatting.RED);
+            return;
+        }
+        if (n.equalsIgnoreCase(Standing.placeName(level, a.bell()))) {
+            Works.say(p, "That's its name already.", ChatFormatting.RED);
+            return;
+        }
+        if (a.now()) {
+            if (!Rank.atLeast(level, a.bell(), p, Rank.ELDER)) {
+                Works.say(p, "Only the Elder renames the village.", ChatFormatting.RED);
+                return;
+            }
+            Standing.rename(level, a.bell(), n, "by " + p.getName().getString() + ", the Elder");
+            return;
+        }
+        String why = propose(level, a.bell(), p, item("rename", n, null, null, "Rename the village " + n));
+        Works.say(p, why != null ? why : "On the vote: " + Msg.g("Rename the village " + n) + ".",
+                why != null ? ChatFormatting.RED : ChatFormatting.GOLD);
     }
 
     /** A Votes page action; returns the page to show next (-1 to leave it). */
@@ -1066,6 +1159,16 @@ final class Votes {
         if (action.equals("vote:withdraw")) {
             withdraw(level, bell, p);
             return Ledger.VOTES;
+        }
+        if (action.equals("vote:rename") || action.equals("vote:rename:now")) {
+            boolean now = action.endsWith(":now");
+            if (now ? !Rank.atLeast(level, bell, p, Rank.ELDER) : !Laws.mayVote(level, bell, p)) {
+                Works.say(p, now ? "Only the Elder renames the village." : "Here only " + Laws.voters(level, bell)
+                        + " may ask for a vote.", ChatFormatting.RED);
+                return -1;
+            }
+            askName(level, bell, p, now);
+            return -1;
         }
         if (!action.startsWith("vote:add:")) {
             return -1;

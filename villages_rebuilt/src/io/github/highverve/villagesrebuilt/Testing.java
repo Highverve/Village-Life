@@ -27,8 +27,8 @@ final class Testing {
     }
 
     /** The grown villagers whose regard makes up the village's standing (as {@link Crimes#villageRegard}). */
-    private static List<Villager> folk(ServerLevel level, BlockPos bell) {
-        return level.getEntitiesOfClass(Villager.class, new AABB(bell).inflate(48), v -> v.isAlive() && !v.isBaby());
+    private static List<net.minecraft.world.entity.Mob> folk(ServerLevel level, BlockPos bell) {
+        return Crimes.folk(level, Crimes.main(level, bell));
     }
 
     static List<Net.Row> rows(ServerLevel level, BlockPos bell, ServerPlayer p) {
@@ -37,10 +37,11 @@ final class Testing {
             out.add(new Net.Row(Net.CENTER, "Creative mode only", List.of(), "", ""));
             return out;
         }
-        int st = Crimes.villageRegard(level, bell, p);
+        int st = Crimes.villageRegard(level, Crimes.main(level, bell), p);
         out.add(Net.divider("Standing"));
         out.add(new Net.Row("Standing: " + st + " · " + Standing.title(level, bell, p).text(),
-                "Every grown villager near the bell", List.of(), "+10", "cre:st:10"));
+                folk(level, bell).isEmpty() ? "Nobody lives near the bell now: ranks stay as they are"
+                        : "Every grown villager near the bell", List.of(), "+10", "cre:st:10"));
         out.add(new Net.Row("Lower standing", "", List.of(), "-10", "cre:st:-10"));
         out.add(new Net.Row("Reset regard", "Every villager's regard for you back to 0", List.of(), "Reset", "cre:st:0"));
         int rank = Rank.of(level, bell, p);
@@ -88,11 +89,15 @@ final class Testing {
         switch (a[1]) {
             case "st" -> {
                 int d = Integer.parseInt(a[2]);
+                if (folk(level, bell).isEmpty()) {
+                    Works.say(p, "Nobody lives near this bell to think better or worse of you.", ChatFormatting.RED);
+                    return Ledger.TESTING;
+                }
                 if (d == 0) {
                     standTo(level, bell, p, 0);
                     return Ledger.TESTING;
                 }
-                for (Villager v : folk(level, bell)) {
+                for (net.minecraft.world.entity.Mob v : folk(level, bell)) {
                     int own = Regard.own(v, id);
                     int other = Regard.get(v, p) - own; // vanilla reputation's share
                     Regard.set(v, id, d == 0 ? -other : own + d);
@@ -104,7 +109,7 @@ final class Testing {
                 int r = Integer.parseInt(a[2]);
                 // standing to match, or the five-second rank check undoes it at once
                 LifeSettings cfg = LifeSettings.get();
-                int st = Crimes.villageRegard(level, bell, p);
+                int st = Crimes.villageRegard(level, Crimes.main(level, bell), p);
                 if (r >= Rank.ELDER && st <= cfg.elderGain) {
                     standTo(level, bell, p, Math.min(100, cfg.elderGain + 3));
                 } else if (r == Rank.ADVISOR && st <= cfg.advisorGain) {
@@ -154,7 +159,7 @@ final class Testing {
     /** Every grown villager near the bell regards the player at {@code target} (so Standing becomes about that). */
     private static void standTo(ServerLevel level, BlockPos bell, ServerPlayer p, int target) {
         UUID id = p.getUUID();
-        for (Villager v : folk(level, bell)) {
+        for (net.minecraft.world.entity.Mob v : folk(level, bell)) {
             int own = Regard.own(v, id);
             int other = Regard.get(v, p) - own; // vanilla reputation's share
             Regard.set(v, id, target - other);

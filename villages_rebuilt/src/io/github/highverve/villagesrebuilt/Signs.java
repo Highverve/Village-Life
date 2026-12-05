@@ -297,6 +297,7 @@ final class Signs {
                 pl.z = d[0].getZ();
                 want.put(key(d[0]), pl); // d[0] the door, d[1].getX() its outward direction
                 outOf.put(key(d[0]), Direction.from3DDataValue(d[1].getX()));
+                sealAt.add(new Object[] {b.key(), d[0], Direction.from3DDataValue(d[1].getX())});
             }
         }
         // take down signs whose doors are gone (or whose kind changed), then put up and rewrite
@@ -356,10 +357,18 @@ final class Signs {
             old.z1 = nw.z1;
             write(level, at, old, v);
         }
+        // the village's seal beside a door of each building (after the signs, so it takes the other side)
+        for (Object[] sa : sealAt) {
+            Seals.atDoor(level, main, (String) sa[0], (BlockPos) sa[1], (Direction) sa[2]);
+        }
+        sealAt.clear();
         outOf.clear();
         LifeState.save();
         return changed;
     }
+
+    /** The doors of this check, for the seal: {building key, door, outward direction}. */
+    private static final List<Object[]> sealAt = new ArrayList<>();
 
     /** The outward direction of each door being signed this check. */
     private static final Map<String, Direction> outOf = new HashMap<>();

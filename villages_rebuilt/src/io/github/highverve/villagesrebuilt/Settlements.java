@@ -41,6 +41,8 @@ final class Settlements {
     /** A founded village. */
     static final class Settlement {
         String id, dim, name, founder, founderName, style;
+        /** Founded in name only: the founder picked its place, style and name, and has no founder's perks. */
+        boolean nameOnly;
         int x, y, z;
         int radius = 64;
         long day;
@@ -249,17 +251,20 @@ final class Settlements {
         order.addAll(rest);
         for (String st : order) {
             List<String> kinds = Builds.kinds(level, st);
-            String label = Builds.styleLabel(st) + "  · " + kinds.size() + (kinds.size() == 1 ? " building type" : " building types")
-                    + (fit.contains(st) ? "  (suits this land)" : fit.isEmpty() && st.equals(pre) ? "  (picked at random)" : "");
+            // styles that suit the land are green (the subtitle says so): a note after the name ran into the icons
+            String label = (fit.contains(st) ? ChatFormatting.GREEN.toString() : "") + Builds.styleLabel(st) + "  · "
+                    + kinds.size() + (kinds.size() == 1 ? " building type" : " building types");
             String detail = (st.contains(":") ? "A " + Builds.styleMod(st) + " style. "
                     : STYLE_TEXT.getOrDefault(st, "") + " ") + "Buildings: " + String.join(", ", kinds) + ".";
             opts.add(new io.github.highverve.villagesrebuilt.ui.Net.Option(st, label, detail, Builds.styleBlocks(level, st)));
         }
         PENDING.put(p.getUUID(), new Pending(level.dimension().location().toString(), at, name));
-        io.github.highverve.villagesrebuilt.ui.Net.ask(p, new io.github.highverve.villagesrebuilt.ui.Net.Ask("charter", "Found a Village",
+        io.github.highverve.villagesrebuilt.ui.Net.ask(p, new io.github.highverve.villagesrebuilt.ui.Net.Ask("charter", "Settle Land",
                 "Name your village and choose how it's built: every house and workshop will follow this style."
-                        + (fit.isEmpty() ? " No village style belongs to this land, so one was picked at random." : ""),
-                "Village name", name, opts, pre));
+                        + (fit.isEmpty() ? " No village style belongs to this land, so one was picked at random."
+                                : " Styles in green suit this land."),
+                "Village name", name, opts, pre,
+                "Honorary Founder\nYou pick the place, style and name,\nbut take no Advisor title or head start: earn your standing like anyone", false));
     }
 
     private record Pending(String dim, BlockPos at, String name) {
@@ -377,7 +382,9 @@ final class Settlements {
         if (name.length() > 32) {
             name = name.substring(0, 32).trim();
         }
+        NAME_ONLY.put(p.getUUID(), toggled);
         Builds.Founded f = Builds.found(level, at, p, name, choice);
+        NAME_ONLY.remove(p.getUUID());
         if (f.why() != null) {
             p.displayClientMessage(Component.literal("The town square won't fit here: " + f.why()
                     + ". Try more open, level ground.").withStyle(ChatFormatting.RED), true);
@@ -442,6 +449,17 @@ final class Settlements {
         return null;
     }
 
+    /** Founding in name only, as ticked on the Settle Land screen, while the town square goes in. */
+    private static final java.util.Map<UUID, Boolean> NAME_ONLY = new java.util.HashMap<>();
+
+    /**
+     * The village's founder, with the founder's perks (always an Advisor, a head start in regard, known to everyone as
+     * the founder): not someone who founded it in name only.
+     */
+    static boolean founderOf(Settlement s, Player p) {
+        return s != null && !s.nameOnly && s.founder != null && p.getUUID().toString().equals(s.founder);
+    }
+
     /** Called by Builds once the town square is placed: the village exists from here on. */
     static Settlement add(ServerLevel level, BlockPos bell, ServerPlayer founder, String name, String style) {
         Settlement s = new Settlement();
@@ -450,6 +468,7 @@ final class Settlements {
         s.name = name;
         s.founder = founder.getUUID().toString();
         s.founderName = founder.getName().getString();
+        s.nameOnly = NAME_ONLY.getOrDefault(founder.getUUID(), false);
         s.style = style;
         s.x = bell.getX();
         s.y = bell.getY();
@@ -697,8 +716,8 @@ final class Settlements {
 
     /** Everyone living in a founded village thinks a little better of its founder (+5), once. */
     private static void founderBonus(Settlement s, List<net.minecraft.world.entity.npc.Villager> folk) {
-        if (s.founder == null) {
-            return;
+        if (s.founder == null || s.nameOnly) {
+            return; // founded in name only: no head start
         }
         UUID f = UUID.fromString(s.founder);
         for (var v : folk) {
@@ -725,7 +744,7 @@ final class Settlements {
         String you = p.getName().getString();
         Settlement s = ofBell(level, bell);
         StringBuilder sb = new StringBuilder();
-        if (s != null && p.getUUID().toString().equals(s.founder)) {
+        if (founderOf(s, p)) {
             sb.append(you).append(" founded ").append(s.name).append(" with a Village Charter, and is its Advisor;")
                     .append(" everyone here knows it and is glad of it. ");
         } else {

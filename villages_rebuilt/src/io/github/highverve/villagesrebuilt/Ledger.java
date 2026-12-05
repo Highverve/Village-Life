@@ -46,12 +46,13 @@ final class Ledger {
         return r != null && r.distSqr(bell) < 200 * 200 ? r : bell;
     }
     /** Page numbers, for coming back to a page. */
-    static final int PATHWAYS = 6, PALISADES = 7, DECONSTRUCTION = 8, RECRUITS = 9, RECRUIT = 10, POLITICS = 11, LAWS = 12, TRIBUTE = 13, ROLES = 14, APPOINT = 15, VOTES = 16, PROPOSE = 17, RECORD = 18, CALENDAR = 19, EXPEDITIONS = 20, EXPEDITION = 21, REALM = 22, DETAILS = 23, SIGNAGE = 24, PAL_HISTORY = 25, TESTING = 26, SIGN_STYLE = 27, AUXILIARY = 28, VILLAGERS = 1;
+    static final int PATHWAYS = 6, PALISADES = 7, DECONSTRUCTION = 8, RECRUITS = 9, RECRUIT = 10, POLITICS = 11, LAWS = 12, TRIBUTE = 13, ROLES = 14, APPOINT = 15, VOTES = 16, PROPOSE = 17, RECORD = 18, CALENDAR = 19, EXPEDITIONS = 20, EXPEDITION = 21, REALM = 22, DETAILS = 23, SIGNAGE = 24, PAL_HISTORY = 25, TESTING = 26, SIGN_STYLE = 27, AUXILIARY = 28, WATCH = 29, VILLAGERS = 1;
     /** Villagers called to the bell (from the Ledger), so a ring sending everyone home can let them go. */
     private static final java.util.Set<UUID> CALLED = new java.util.HashSet<>();
 
     static void init() {
         Net.on("ledger", Ledger::onAction);
+        Votes.init();
     }
 
     /** Lets go of everyone called to this bell, so they can answer its ring and hurry home. */
@@ -218,6 +219,8 @@ final class Ledger {
         if (st != null) {
             details.add(new Net.Row("Founded on day " + (st.day + 1), "by " + st.founderName + " with a Village Charter"));
         }
+        details.add(new Net.Row("Seal of " + place, "Flown by the doors and gateways · the Elder sells copies",
+                List.of(Seals.icon(level, bell)), "", ""));
         String style = Builds.styleOf(level, bell);
         details.add(new Net.Row("Style: " + Builds.styleLabel(style), Builds.styleMod(style), Builds.styleBlocks(level, style),
                 "", ""));
@@ -325,8 +328,9 @@ final class Ledger {
                 + Storehouse.SIZE + " slots used · what expeditions bring home" : "Opens up with expeditions",
                 List.of("villages_rebuilt:expedition_key"), "Open", expOpen ? "store:expeditions" : Net.TIP + "Opens up with expeditions"));
 
-        Net.show(p, new Net.Board("ledger", place, "Village Ledger", Roles.gate(level, bell, p, List.of(
+        Net.show(p, new Net.Board("ledger", place, stage(level, bell, folk.size() + guards.size()) + " Ledger", Roles.gate(level, bell, p, List.of(
                 new Net.Page("Overview", over, overButtons).withLinks(1, 9, 2, 3, 11, 20, 19, 4).withCorner("goto:" + DETAILS)
+                        .withIcon(Seals.icon(level, bell))
                         .withView(Signs.above(level, bell)).withTools(Testing.allowed(p) ? "goto:" + TESTING : ""),
                 new Net.Page("Villagers", rows, List.of(), true).withIcon("minecraft:totem_of_undying"),
                 new Net.Page("Planning", planning, List.of()).withLinks(5, 6, 7, 8, SIGNAGE, AUXILIARY).withIcon("minecraft:writable_book"),
@@ -372,8 +376,36 @@ final class Ledger {
                         .withBack(0),
                 new Net.Page("Sign Style", Signs.styleRows(level, bell, p), List.of()).withIcon("minecraft:glow_ink_sac")
                         .withBack(SIGNAGE),
-                new Net.Page("Auxiliary", Auxiliary.rows(level, bell, p), Auxiliary.buttons()).withIcon("villages_rebuilt:aux_builder"))),
+                new Net.Page("Auxiliary", Auxiliary.rows(level, bell, p), Auxiliary.buttons()).withIcon("villages_rebuilt:aux_builder"),
+                new Net.Page("Night Watch", Watch.rows(level, bell, p), Watch.buttons(Roles.can(level, bell, p, Roles.MARSHAL)))
+                        .withIcon("minecraft:lantern").withFixed(Watch.FIXED).withBack(RECRUITS))),
                 page));
+    }
+
+    /** How big the place has grown, by its people (villagers and guards): Hamlet, Village, then Town. */
+    static String stage(int people) {
+        return STAGES[stageOf(people)];
+    }
+
+    private static final String[] STAGES = {"Hamlet", "Village", "Town"};
+
+    private static int stageOf(int people) {
+        return people < 8 ? 0 : people < 25 ? 1 : 2;
+    }
+
+    /**
+     * The place's stage, never going back: once grown to a Village or a Town it keeps the name (the houses built for
+     * that many are still standing), whatever befalls its people.
+     */
+    static String stage(ServerLevel level, BlockPos bell, int people) {
+        String k = Builds.vkey(level, Crimes.main(level, bell));
+        int was = LifeState.data.stages.getOrDefault(k, 0), now = stageOf(people);
+        if (now > was) {
+            LifeState.data.stages.put(k, now);
+            LifeState.save();
+            was = now;
+        }
+        return STAGES[Math.max(0, Math.min(2, was))];
     }
 
     /** What a villager or guard is up to, in a few words. */
@@ -594,6 +626,12 @@ final class Ledger {
                 if (action.startsWith("tri:")) {
                     if (Tribute.action(level, bell, p, action)) {
                         show(level, bell, p, TRIBUTE);
+                    }
+                    return;
+                }
+                if (action.startsWith("watch:")) {
+                    if (Watch.action(level, bell, p, action)) {
+                        show(level, bell, p, WATCH);
                     }
                     return;
                 }

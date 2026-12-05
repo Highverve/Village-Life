@@ -467,7 +467,7 @@ final class Builds {
                 continue;
             }
             String id = Auxiliary.itemId(s.state());
-            int n = b.free ? 0 : Auxiliary.cost(s.state());
+            int n = b.free || Auxiliary.free(level, bell, s.state()) ? 0 : Auxiliary.cost(s.state());
             return id != null && n > 0 && Storehouse.count(level, bell, id) < n ? id : null;
         }
         return null;
@@ -484,7 +484,7 @@ final class Builds {
         }
         BlockPos bell = new BlockPos(b.bx, b.by, b.bz);
         String id = Auxiliary.itemId(s.state());
-        int n = b.free ? 0 : Auxiliary.cost(s.state());
+        int n = b.free || Auxiliary.free(level, bell, s.state()) ? 0 : Auxiliary.cost(s.state());
         if (id != null && n > 0 && Storehouse.count(level, bell, id) < n) {
             b.need = id;
             return false;

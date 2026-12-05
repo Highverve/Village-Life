@@ -118,6 +118,12 @@ final class Roles {
         return h != null && h.kind.equals("p") && h.id.equals(p.getUUID().toString());
     }
 
+    /** Does this player hold any title here? */
+    static boolean holdsAny(ServerLevel level, BlockPos bell, Player p) {
+        String id = p.getUUID().toString();
+        return book(level, bell).held.values().stream().anyMatch(h -> h.kind.equals("p") && h.id.equals(id));
+    }
+
     /** Is the title held by a player (who then runs it, not the village)? */
     static boolean byPlayer(ServerLevel level, BlockPos bell, String role) {
         Holder h = book(level, bell).held.get(role);
@@ -180,6 +186,16 @@ final class Roles {
                 : action.equals("request") ? PLANNER
                 : action.equals("aux:marker") || action.equals("aux:tool") || action.startsWith("aux:build") || action.startsWith("aux:cancel") ? PLANNER
                 : action.equals("home") && day(level) || action.equals("callall") && !day(level) ? MARSHAL : null;
+        if (action.equals("rec:tool") && !can(level, bell, p, STEWARD) && !can(level, bell, p, MARSHAL)) {
+            return need("Steward", "Marshal", "Advisor", "Elder");
+        }
+        if (action.equals("rec:tool")) {
+            return null; // a Marshal needs the flag for watch posts and golem patrols
+        }
+        if (action.startsWith("watch:") && !action.startsWith("watch:view") && !action.equals("watch:posture")
+                && !can(level, bell, p, MARSHAL)) {
+            return needRole(MARSHAL);
+        }
         if (action.equals("hammer") && !can(level, bell, p, PLANNER) && !can(level, bell, p, WALLWARDEN)
                 && !can(level, bell, p, WAYMASTER)) {
             return need("Planner", "Wallwarden", "Waymaster", "Advisor", "Elder");
@@ -693,10 +709,28 @@ final class Roles {
             pick = folk.get(rng.nextInt(folk.size()));
         }
         b.held.put(role, of(pick));
-        b.seeded = true;
-        LifeState.save();
+        folk.remove(pick);
         Treasury.note(level, bell, adv.getName().getString() + " serves as Advisor");
         Treasury.note(level, bell, pick.getName().getString() + " serves as " + name(role));
+        if (Laws.voting(level, bell) == 2) {
+            // only title-holders vote here: more of the village holds one (3 or 4 titles in all)
+            List<String> more = new ArrayList<>(List.of(TREASURER, PLANNER, STEWARD, WALLWARDEN, WAYMASTER, MARSHAL));
+            more.remove(role);
+            java.util.Collections.shuffle(more, rng);
+            int extra = 1 + rng.nextInt(2);
+            for (String r : more) {
+                if (extra <= 0 || folk.isEmpty()) {
+                    break;
+                }
+                Villager v = folk.stream().filter(x -> suits(x, r)).findFirst().orElse(folk.get(rng.nextInt(folk.size())));
+                folk.remove(v);
+                b.held.put(r, of(v));
+                Treasury.note(level, bell, v.getName().getString() + " serves as " + name(r));
+                extra--;
+            }
+        }
+        b.seeded = true;
+        LifeState.save();
     }
 
     /** The trade that fits a title, for a village's first holder. */

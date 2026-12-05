@@ -1284,6 +1284,7 @@ final class Works {
         if (!ham) {
             offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, hammerPrice), hammer(), 3, 5, 0.05f));
         }
+        Seals.offer(level, v);
     }
 
     // ---------------------------------------------------------------- the Ledger
