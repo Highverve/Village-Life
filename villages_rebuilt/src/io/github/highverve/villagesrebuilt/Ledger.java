@@ -276,6 +276,14 @@ final class Ledger {
                     elder ? List.of("Elder") : List.of(), "inspect:" + m.getUUID()).withView("cam:e:" + m.getId())
                     .withAdjust(Testing.allowed(p) ? "cre:reg:" + m.getId() : ""));
         }
+        // villagers turned zombie: still the village's, in the jail or out there
+        for (net.minecraft.world.entity.monster.ZombieVillager z : level.getEntitiesOfClass(
+                net.minecraft.world.entity.monster.ZombieVillager.class, area.inflate(32, 0, 32),
+                z -> z.isAlive() && Zombies.former(z))) {
+            String where = Jails.prisoner(z) ? (z.isConverting() ? "in the jail, being cured" : "held in the jail") : "loose";
+            rows.add(new Net.Row(z.getName().getString(), "Zombie villager · " + where, List.of("minecraft:zombie_villager_spawn_egg"),
+                    "", "").withView("cam:e:" + z.getId()));
+        }
 
         // ---- building
         List<Net.Row> build = Builds.ledgerRows(level, bell);

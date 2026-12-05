@@ -36,8 +36,9 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
- * The village jail. Every village puts up three cells side by side (iron bars round a 2x2 room, two high, with a floor
- * and a roof of its most common building block) somewhere quiet 20-45 blocks from the bell, and Marshals can mark cells
+ * The village jail. Every village has its builders put up three cells (iron bars round a 2x2 room, two high, with a
+ * floor and a roof of its most common building block) somewhere quiet 20-45 blocks from the bell, as Prison Cells, the
+ * built-in Auxiliary design; a Prison Cell a player marks joins the jail too once it's up. Marshals can also mark cells
  * they've built themselves with the Rallying Flag. A guard or golem blow that would leave a player on 2 health or less
  * throws them in a free cell instead (the middle default cell is kept for players); a guard comes along to read their
  * fines: pay and walk free, refuse (or can't) and be banished. Breaking the bars or roof is breaking out.
@@ -69,6 +70,12 @@ final class Jails {
         long hour = -1, seen;
         /** What the prisoner killed in the village: "villager", "guard", "golem", "livestock". */
         List<String> kills = new ArrayList<>();
+        /**
+         * A zombie villager's cure: the day the cleric comes (-1 not set), 0 waiting / 1 potion thrown / 2 being cured,
+         * and when the next step falls due (or when the cleric set out).
+         */
+        long cureDay = -1, cureAt;
+        int cure;
 
         boolean empty() {
             return who == null || who.isEmpty();
@@ -85,6 +92,13 @@ final class Jails {
             stage = 0;
             guard = "";
             kills = new ArrayList<>();
+            cureDay = -1;
+            cureAt = 0;
+            cure = 0;
+        }
+
+        boolean zombieVillager() {
+            return "minecraft:zombie_villager".equals(kind);
         }
 
         BlockPos room() {
@@ -498,92 +512,142 @@ final class Jails {
     }
 
     /**
-     * Puts up the village's cells: three of them, each where a 4x4 patch can be had (clearing a few plants, a tree or a
-     * hump of earth if need be), near one another. Whatever fits goes up now; the rest is tried again later.
+     * Marks the village's cells for its builders: three of them, each where a 4x4 patch can be had (clearing a few
+     * plants, a tree or a hump of earth if need be), near one another. They go up block by block as Prison Cells (an
+     * Auxiliary design), ahead of anything else on that page, and join the jail as each is finished. Whatever spot
+     * can't be found now is tried again later.
      */
     private static boolean build(ServerLevel level, BlockPos main, Book b) {
+        long own = b.cells.stream().filter(c -> c.auto).count();
+        if (own >= 3) {
+            b.made = true;
+            return true;
+        }
         Settlements.Settlement wall = Settlements.wall(level, main);
         int reach = wall != null && wall.wallR > 0 ? Math.max(42, Math.min(60, wall.wallR - 7)) : 42;
-        long own = b.cells.stream().filter(c -> c.auto).count();
-        boolean anyReserved = b.cells.stream().anyMatch(c -> c.reserved);
-        BlockState mat = b.block.isEmpty() ? material(level, main)
-                : BuiltInRegistries.BLOCK.get(ResourceLocation.parse(b.block)).defaultBlockState();
-        if (mat.isAir()) {
-            mat = material(level, main);
-        }
+        String mat = cellBlock(level, main);
         java.util.Arrays.fill(WHY, 0);
+        List<Builds.Build> ordered = Builds.cellOrders(level, main);
+        List<Cell> taken = new ArrayList<>(b.cells);
+        for (Builds.Build o : ordered) {
+            taken.add(roomOf(o));
+        }
         List<Cell> made = new ArrayList<>();
-        List<BlockPos> bars = new ArrayList<>();
-        while (own + made.size() < 3) {
-            List<Cell> taken = new ArrayList<>(b.cells);
-            taken.addAll(made);
+        while (own + ordered.size() + made.size() < 3) {
             Site s = bestSite(level, main, wall, taken, reach);
             if (s == null) {
                 break;
+            }
+            // the hollows under the floor made up, the room and a little headroom over the roof cleared
+            int[] fill = new int[16];
+            int below = 0;
+            for (int x = 0; x < 4; x++) {
+                for (int z = 0; z < 4; z++) {
+                    BlockPos g = Builds.groundAtPublic(level, s.ox() + x, s.oz() + z);
+                    fill[z * 4 + x] = Math.max(0, s.y0() - g.getY() - 1);
+                    below = Math.max(below, fill[z * 4 + x]);
+                }
+            }
+            Builds.Build o = Builds.orderAux(level, main, null, Auxiliary.cellDesign(mat, fill, below, 2),
+                    new BlockPos(s.ox(), s.y0() - below, s.oz()), 0);
+            if (!LifeSettings.get().houses) {
+                Builds.buildNow(level, o); // the village doesn't build: up at once, as cells used to go
             }
             Cell c = new Cell();
             c.x = s.ox() + 1;
             c.z = s.oz() + 1;
             c.y = s.y0() + 1;
-            c.auto = true;
-            c.reserved = !anyReserved && own + made.size() == 1; // the second cell is kept for players
-            anyReserved |= c.reserved;
             made.add(c);
-            for (int x = s.ox(); x < s.ox() + 4; x++) {
-                for (int z = s.oz(); z < s.oz() + 4; z++) {
-                    BlockPos g = Builds.groundAtPublic(level, x, z);
-                    for (int y = g.getY() + 1; y < s.y0(); y++) {
-                        level.setBlock(new BlockPos(x, y, z), mat, 3); // the hollows made up
-                    }
-                    level.setBlock(new BlockPos(x, s.y0(), z), mat, 3);
-                    for (int y = s.y0() + 1; y <= s.y0() + 5; y++) {
-                        level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
-                    }
-                    boolean room = x >= c.x && x <= c.x + 1 && z >= c.z && z <= c.z + 1;
-                    if (room) {
-                        level.setBlock(new BlockPos(x, s.y0() + 3, z), mat, 3);
-                    } else {
-                        for (int y = s.y0() + 1; y <= s.y0() + 3; y++) {
-                            BlockPos q = new BlockPos(x, y, z);
-                            level.setBlock(q, Blocks.IRON_BARS.defaultBlockState(), 3);
-                            bars.add(q);
-                        }
-                    }
-                }
-            }
-            List<Cell> all = new ArrayList<>(b.cells);
-            all.addAll(made);
-            evict(level, s, all);
-        }
-        for (BlockPos q : bars) {
-            level.setBlock(q, Block.updateFromNeighbourShapes(level.getBlockState(q), level, q), 3);
+            taken.add(c);
         }
         String place = Standing.placeName(level, main);
         if (made.isEmpty()) {
-            if (TOLD_NO_SITE.add(Builds.vkey(level, main))) {
+            if (ordered.isEmpty() && TOLD_NO_SITE.add(Builds.vkey(level, main))) {
                 VillagesRebuilt.LOG.info("[villages_rebuilt] No spot for a jail cell yet in {} (18-{} blocks out). Turned down for:"
                         + " unloaded {}, palisade {}, footprint not natural ground {}, overhead {}, slope {}, border built on {},"
                         + " too near a cell {}", place, reach, WHY[0], WHY[1], WHY[2], WHY[3], WHY[4], WHY[5], WHY[6]);
             }
             return false;
         }
-        b.cells.addAll(made);
-        b.block = BuiltInRegistries.BLOCK.getKey(mat.getBlock()).toString();
-        b.made = own + made.size() >= 3;
+        if (b.block.isEmpty()) {
+            b.block = mat;
+        }
         LifeState.save();
         for (Cell c : made) {
-            VillagesRebuilt.LOG.info("[villages_rebuilt] {} put up a jail cell at {},{},{} ({} blocks from the bell, {})", place,
-                    c.x, c.y, c.z, (int) Math.round(Math.sqrt(main.distSqr(c.room()))), b.block);
+            VillagesRebuilt.LOG.info("[villages_rebuilt] {} marked a jail cell to build at {},{},{} ({} blocks from the bell, {})",
+                    place, c.x, c.y, c.z, (int) Math.round(Math.sqrt(main.distSqr(c.room()))), mat);
         }
         int far = (int) Math.round(Math.sqrt(main.distSqr(made.get(0).room())));
         String what = made.size() == 1 ? "a jail cell" : made.size() + " jail cells";
         for (ServerPlayer p : level.players()) {
             if (p.distanceToSqr(main.getX(), main.getY(), main.getZ()) < 128 * 128) {
-                Works.say(p, Msg.b(place) + " has put up " + Msg.g(what) + ", about " + Msg.g(far + " blocks")
-                        + " from the bell. ~~See the jail on the Ledger's Threats page.~~", ChatFormatting.GOLD);
+                Works.say(p, Msg.b(place) + " has marked " + Msg.g(what) + " to build, about " + Msg.g(far + " blocks")
+                        + " from the bell. ~~Its builders put them up before anything else on the Auxiliary page.~~",
+                        ChatFormatting.GOLD);
             }
         }
-        return b.made;
+        return false; // made once they're built
+    }
+
+    /** The block a village's jail cells are built of: its own (as before), else its most common building block. */
+    static String cellBlock(ServerLevel level, BlockPos bell) {
+        BlockPos main = Crimes.main(level, bell);
+        Book b = LifeState.data.jails.get(Builds.vkey(level, main));
+        if (b != null && !b.block.isEmpty() && BuiltInRegistries.BLOCK.get(ResourceLocation.parse(b.block)) != Blocks.AIR) {
+            return b.block;
+        }
+        return BuiltInRegistries.BLOCK.getKey(material(level, main).getBlock()).toString();
+    }
+
+    /** Where a Prison Cell being built has its room: inside its 4x4, on the first layer that's cleared. */
+    static Cell roomOf(Builds.Build o) {
+        Auxiliary.Design d = o.aux;
+        int cave = d.palette.indexOf("minecraft:cave_air"), ry = 1;
+        for (int y = 0; y < d.sy; y++) {
+            if (d.cells[(y * d.sz + 1) * d.sx + 1] == cave) {
+                ry = y;
+                break;
+            }
+        }
+        Cell c = new Cell();
+        c.x = o.ox + 1;
+        c.y = o.oy + ry;
+        c.z = o.oz + 1;
+        return c;
+    }
+
+    /** A Prison Cell finished (the village's own, or one a player marked): it joins the jail, and is mended like the rest. */
+    static void cellBuilt(ServerLevel level, Builds.Build o) {
+        BlockPos main = Crimes.main(level, new BlockPos(o.bx, o.by, o.bz));
+        Book b = of(Builds.vkey(level, main));
+        Cell c = roomOf(o);
+        for (Cell x : b.cells) {
+            if (x.x == c.x && x.y == c.y && x.z == c.z) {
+                return; // already one
+            }
+        }
+        long own = b.cells.stream().filter(x -> x.auto).count();
+        c.auto = true;
+        c.reserved = own == 1 && b.cells.stream().noneMatch(x -> x.reserved); // the second is kept for players
+        b.cells.add(c);
+        if (b.block.isEmpty()) {
+            b.block = o.aux.palette.get(0);
+        }
+        b.made = own + 1 >= 3;
+        LifeState.save();
+        VillagesRebuilt.LOG.info("[villages_rebuilt] A jail cell was finished in {} at {},{},{}{}", o.place, c.x, c.y, c.z,
+                c.reserved ? " (kept for players)" : "");
+        // whoever was still inside when the roof went on (the builder, often) is let out
+        BlockPos out = outsideSpot(level, c, main);
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class,
+                new AABB(c.x, c.y, c.z, c.x + c.w, c.y + c.h, c.z + c.d), x -> x.isAlive()
+                        && !(x instanceof net.minecraft.world.entity.monster.Enemy))) {
+            e.teleportTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5);
+            if (e instanceof Mob m) {
+                m.getNavigation().stop();
+            }
+            VillagesRebuilt.LOG.info("[villages_rebuilt] {} was inside the new jail cell; let out", e.getName().getString());
+        }
     }
 
     /** The village's own cells, put back as they were where something's knocked out (explosions, break-outs). */
@@ -1472,14 +1536,20 @@ final class Jails {
                 && !(m instanceof net.minecraft.world.entity.monster.EnderMan)
                 && !(m instanceof net.minecraft.world.entity.monster.Shulker) && !(m instanceof net.minecraft.world.entity.monster.Vex)
                 && !m.getType().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES) && m.getBbWidth() < 1.95f
-                && m.getBbHeight() < 1.99f && !m.hasCustomName() && !m.isLeashed() && !prisoner(m);
+                && m.getBbHeight() < 1.99f && (!m.hasCustomName() || m instanceof net.minecraft.world.entity.monster.ZombieVillager) && !m.isLeashed() && !prisoner(m);
     }
 
     /** A guard's blow that leaves a monster on a tenth of its health or less: now and then, into a cell with it. */
     static void onMobDamage(LivingDamageEvent.Pre e) {
         if (!(e.getEntity() instanceof Mob m) || !(m.level() instanceof ServerLevel level) || !LifeSettings.get().jails
-                || !(e.getSource().getEntity() instanceof Mob by) || !GuardCompat.isGuard(by) || m.getHealth() - e.getNewDamage() > m.getMaxHealth() * 0.1f
-                || !capturable(m) || RNG.nextInt(100) >= LifeSettings.get().captureChance) {
+                || !(e.getSource().getEntity() instanceof Mob by) || m.getHealth() - e.getNewDamage() > m.getMaxHealth() * 0.1f
+                || !capturable(m)) {
+            return;
+        }
+        // zombie villagers (someone's neighbour, maybe): half the time, by golems too
+        boolean zv = m instanceof net.minecraft.world.entity.monster.ZombieVillager;
+        if (!(GuardCompat.isGuard(by) || zv && by instanceof IronGolem)
+                || RNG.nextInt(100) >= (zv ? 50 : LifeSettings.get().captureChance)) {
             return;
         }
         BlockPos bell = Crimes.bell(level, m.blockPosition(), 96);
@@ -1504,8 +1574,12 @@ final class Jails {
         m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, net.minecraft.world.item.ItemStack.EMPTY);
         calm(m);
         m.setPersistenceRequired();
-        String name = m.getType().getDescription().getString();
-        m.setCustomName(net.minecraft.network.chat.Component.literal(name));
+        // a name of its own (a zombie villager who was someone) is kept; else it's known by what it is
+        String name = m.hasCustomName() ? m.getCustomName().getString() : m.getType().getDescription().getString();
+        if (!m.hasCustomName()) {
+            m.setCustomName(net.minecraft.network.chat.Component.literal(name));
+            m.getPersistentData().putBoolean(JAILNAME, true);
+        }
         m.getPersistentData().putString(PRISONER, key(vk, c));
         m.teleportTo(c.centre().x, c.y, c.centre().z);
         m.setDeltaMovement(Vec3.ZERO);
@@ -1523,13 +1597,23 @@ final class Jails {
                 c.kills.add(k);
             }
         }
+        boolean zv = m instanceof net.minecraft.world.entity.monster.ZombieVillager;
+        if (zv) {
+            c.cureDay = Calendar.day(level) + 1; // the cleric comes the next day
+        }
         LifeState.save();
         level.playSound(null, c.room(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.HOSTILE, 1f, 0.9f);
         String k = killText(c.kills);
+        String by = guard instanceof IronGolem ? "golems" : "guards";
+        BlockPos main = Works.bellOf(level, vk);
+        String after = !zv ? "" : main != null && hasCleric(level, main) ? " ~~The " + Msg.CLERIC + " will come to cure them tomorrow.~~"
+                : " ~~With no " + Msg.CLERIC + " to cure them, they'll face Trial Day.~~";
         for (ServerPlayer p : level.players()) {
             if (p.distanceToSqr(c.centre()) < 96 * 96) {
-                Works.say(p, "The guards have caught " + article(name) + Msg.b(name) + " and locked it in the " + Msg.g("jail")
-                        + "." + (k.isEmpty() ? "" : " ~~" + k + ".~~"), ChatFormatting.GOLD);
+                Works.say(p, (zv && m.getPersistentData().getBoolean(JAILNAME) == false
+                        ? "The " + by + " have caught " + Msg.b(name) + ", now a zombie villager, and locked them in the " + Msg.g("jail") + "."
+                        : "The " + by + " have caught " + article(name) + Msg.b(name) + " and locked it in the " + Msg.g("jail") + ".")
+                        + (k.isEmpty() ? "" : " ~~" + k + ".~~") + after, ChatFormatting.GOLD);
             }
         }
         VillagesRebuilt.LOG.info("[villages_rebuilt] Guards caught a {} for the jail at {},{},{}", name, c.x, c.y, c.z);
@@ -1565,6 +1649,9 @@ final class Jails {
                     continue;
                 }
                 for (Cell c : en.getValue().cells) {
+                    if (c.empty() && level.hasChunkAt(c.room()) && srv.getTickCount() % 100 < 20) {
+                        letOut(level, en.getKey(), c); // a villager who wandered (or was built) into an empty cell
+                    }
                     if (c.empty() || c.player() || !level.hasChunkAt(c.room())) {
                         continue;
                     }
@@ -1584,6 +1671,9 @@ final class Jails {
                     if (!m.getMainHandItem().isEmpty()) {
                         m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
                     }
+                    if (m instanceof net.minecraft.world.entity.monster.ZombieVillager z && inCell(c, m)) {
+                        tend(level, en.getKey(), c, z);
+                    }
                     if (inCell(c, m)) {
                         continue;
                     }
@@ -1598,10 +1688,224 @@ final class Jails {
         }
     }
 
+    /** On a prisoner: the jail gave it its name ("Zombie"), to come off again when it's let go. */
+    static final String JAILNAME = "villages_rebuilt:jailname";
+
+    /** A prisoner let go or loose: the name the jail gave it comes off (one of its own stays). */
+    private static void unname(Mob m) {
+        if (m.getPersistentData().getBoolean(JAILNAME)) {
+            m.setCustomName(null);
+        }
+        m.getPersistentData().remove(JAILNAME);
+    }
+
+    // ---------------------------------------------------------------- curing zombie villagers
+
+    /** The village has a cleric (awake or not): its jailed zombie villagers are cured, not tried. */
+    static boolean hasCleric(ServerLevel level, BlockPos main) {
+        return Laws.folk(level, main).stream().anyMatch(Clerics::isCleric);
+    }
+
+    /** The village's cleric nearest to {@code near}, awake; or null. */
+    private static net.minecraft.world.entity.npc.Villager cleric(ServerLevel level, BlockPos main, BlockPos near) {
+        net.minecraft.world.entity.npc.Villager best = null;
+        for (net.minecraft.world.entity.npc.Villager v : Laws.folk(level, main)) {
+            if (Clerics.isCleric(v) && !v.isSleeping() && (best == null || v.distanceToSqr(near.getCenter()) < best.distanceToSqr(near.getCenter()))) {
+                best = v;
+            }
+        }
+        return best;
+    }
+
+    private static final String[] CURE_START = {"Hold still, %s. This will help.", "Easy now, %s. We'll have you back.",
+            "Steady, %s. This won't hurt for long."};
+    private static final String[] CURE_FEED = {"Now eat this. All of it.", "Here, eat this golden apple.",
+            "Eat this, and rest."};
+
+    /**
+     * A jailed zombie villager, each second: from the day after they were caught (in working hours), the village's
+     * cleric comes to the cell, splashes them with a potion of weakness and feeds them a golden apple, and the cure
+     * begins. Being cured, they're let out ({@link #cured}).
+     */
+    private static void tend(ServerLevel level, String vk, Cell c, net.minecraft.world.entity.monster.ZombieVillager z) {
+        if (z.isConverting()) {
+            c.cure = 2;
+            return;
+        }
+        if (c.cure == 2) {
+            c.cure = 0; // the cure didn't take: the cleric comes again
+        }
+        long now = level.getGameTime(), tod = level.getDayTime() % 24000L, day = Calendar.day(level);
+        if (c.cureDay < 0) {
+            c.cureDay = day + 1;
+        }
+        if (day < c.cureDay || tod < 1000 || tod >= 11000) {
+            return;
+        }
+        BlockPos main = Works.bellOf(level, vk);
+        net.minecraft.world.entity.npc.Villager cl = main == null ? null : cleric(level, main, c.room());
+        if (cl == null) {
+            c.cure = 0;
+            c.cureAt = 0;
+            return;
+        }
+        BlockPos spot = outsideSpot(level, c, main);
+        String who = c.name, clName = cl.getName().getString();
+        if (c.cure == 0) {
+            if (c.cureAt == 0) {
+                c.cureAt = now; // setting out
+            }
+            Builds.keepFor(level, cl, spot, c.room(), 100);
+            double d = cl.distanceToSqr(spot.getBottomCenter());
+            // there, or near enough after a while (or a minute on, wherever they've got to)
+            if (d > 2.5 * 2.5 && !(d < 8 * 8 && now - c.cureAt > 600) && now - c.cureAt < 1200) {
+                return;
+            }
+            cl.getLookControl().setLookAt(z);
+            cl.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            Votes.speakAt(level, spot, clName, cl, String.format(CURE_START[RNG.nextInt(CURE_START.length)], who));
+            // a real splash potion, thrown at them: it breaks on the bars (or on them), close enough either way
+            var potion = new net.minecraft.world.entity.projectile.ThrownPotion(level, cl);
+            potion.setItem(net.minecraft.world.item.alchemy.PotionContents.createItemStack(
+                    net.minecraft.world.item.Items.SPLASH_POTION, net.minecraft.world.item.alchemy.Potions.WEAKNESS));
+            Vec3 aim = z.getBoundingBox().getCenter().subtract(cl.getEyePosition());
+            potion.shoot(aim.x, aim.y + aim.horizontalDistance() * 0.15, aim.z, 0.55f, 0.5f);
+            level.addFreshEntity(potion);
+            level.playSound(null, cl.blockPosition(), SoundEvents.SPLASH_POTION_THROW, SoundSource.NEUTRAL, 0.8f, 0.9f);
+            z.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 1200));
+            c.cure = 1;
+            c.cureAt = now + 60;
+            LifeState.save();
+        } else if (c.cure == 1 && now >= c.cureAt) {
+            Builds.keepFor(level, cl, spot, c.room(), 60);
+            cl.getLookControl().setLookAt(z);
+            Votes.speakAt(level, spot, clName, cl, CURE_FEED[RNG.nextInt(CURE_FEED.length)]);
+            level.playSound(null, z.blockPosition(), SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, 1f, 1f);
+            if (startCure(z, 3600 + RNG.nextInt(2401))) {
+                c.cure = 2;
+                for (ServerPlayer p : level.players()) {
+                    if (p.distanceToSqr(c.centre()) < 96 * 96) {
+                        Works.say(p, Msg.g(clName) + " has begun curing " + Msg.b(who) + ". ~~It takes a few minutes.~~",
+                                ChatFormatting.GOLD);
+                    }
+                }
+                VillagesRebuilt.LOG.info("[villages_rebuilt] {} began curing {} in the jail", clName, who);
+            } else {
+                c.cure = 0;
+                c.cureAt = 0;
+                c.cureDay = day + 1;
+            }
+            LifeState.save();
+        }
+    }
+
+    /** Starts Minecraft's own cure (what a weakened zombie villager fed a golden apple does). */
+    private static boolean startCure(net.minecraft.world.entity.monster.ZombieVillager z, int ticks) {
+        try {
+            var m = net.minecraft.world.entity.monster.ZombieVillager.class.getDeclaredMethod("startConverting", UUID.class, int.class);
+            m.setAccessible(true);
+            m.invoke(z, null, ticks);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            VillagesRebuilt.LOG.warn("[villages_rebuilt] Couldn't start curing a zombie villager: {}", e.toString());
+            return false;
+        }
+    }
+
+    private static final String[] CURED = {"Where... where am I?", "I feel like myself again. Thank you.",
+            "What happened to me?", "Thank you. I thought I was lost."};
+
+    /**
+     * A zombie villager cured (by the cleric, or a player): if they were in a cell, they walk free. The name of the
+     * cleric who cured them ("" if none's by), or null if they weren't in the jail.
+     */
+    static String cured(ServerLevel level, Mob z, net.minecraft.world.entity.npc.Villager v) {
+        if (z.getPersistentData().getBoolean(JAILNAME)) {
+            v.setCustomName(null); // the jail's "Zombie Villager" isn't a name
+        }
+        v.getPersistentData().remove(JAILNAME);
+        v.getPersistentData().remove(PRISONER);
+        v.getPersistentData().remove(KILLS);
+        String zid = z.getUUID().toString();
+        String dim = level.dimension().location() + "|";
+        for (var en : LifeState.data.jails.entrySet()) {
+            if (!en.getKey().startsWith(dim)) {
+                continue;
+            }
+            for (Cell c : en.getValue().cells) {
+                if (!zid.equals(c.who)) {
+                    continue;
+                }
+                BlockPos main = Works.bellOf(level, en.getKey());
+                c.free();
+                LifeState.save();
+                BlockPos out = outsideSpot(level, c, main);
+                v.teleportTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5);
+                v.getNavigation().stop();
+                String name = v.getName().getString();
+                net.minecraft.world.entity.npc.Villager cl = main == null ? null : cleric(level, main, out);
+                String by = cl == null ? "" : cl.getName().getString();
+                if (cl != null && cl.distanceToSqr(v) < 16 * 16) {
+                    Votes.speakAt(level, out, cl.getName().getString(), cl, "Welcome back, " + name + ".");
+                }
+                Votes.speakAt(level, out, name, v, CURED[RNG.nextInt(CURED.length)]);
+                for (ServerPlayer p : level.players()) {
+                    if (p.distanceToSqr(v) < 96 * 96) {
+                        Works.say(p, "**" + Msg.g(name) + " is cured** and walks free of the jail.", ChatFormatting.GOLD);
+                    }
+                }
+                VillagesRebuilt.LOG.info("[villages_rebuilt] {} was cured and let out of the jail", name);
+                return by;
+            }
+        }
+        return null;
+    }
+
+    /** Villagers, guards and golems shut in an empty cell (not prisoners): out beside it. */
+    private static void letOut(ServerLevel level, String vk, Cell c) {
+        List<Mob> in = level.getEntitiesOfClass(Mob.class, new AABB(c.x, c.y, c.z, c.x + c.w, c.y + c.h, c.z + c.d),
+                m -> m.isAlive() && !prisoner(m) && (m instanceof net.minecraft.world.entity.npc.AbstractVillager
+                        || GuardCompat.isGuard(m) || m instanceof IronGolem));
+        if (in.isEmpty() || !usable(level, c)) {
+            return; // nobody, or the cell's open anyway
+        }
+        BlockPos out = outsideSpot(level, c, Works.bellOf(level, vk));
+        for (Mob m : in) {
+            m.teleportTo(out.getX() + 0.5, out.getY(), out.getZ() + 0.5);
+            m.getNavigation().stop();
+            VillagesRebuilt.LOG.info("[villages_rebuilt] {} was shut in an empty jail cell; let out", m.getName().getString());
+        }
+    }
+
+    /** Beside a cell, on the side nearest the bell: where someone let out stands. */
+    private static BlockPos outsideSpot(ServerLevel level, Cell c, BlockPos main) {
+        BlockPos best = null;
+        double bd = Double.MAX_VALUE;
+        int[][] spots = {{-2, 0}, {-2, 1}, {3, 0}, {3, 1}, {0, -2}, {1, -2}, {0, 3}, {1, 3}};
+        for (int[] s : spots) {
+            for (int dy = -1; dy <= 2; dy++) {
+                BlockPos q = new BlockPos(c.x + s[0], c.y + dy, c.z + s[1]);
+                if (solid(level, q.below()) && !solid(level, q) && !solid(level, q.above())) {
+                    double d = main == null ? 0 : q.distSqr(main);
+                    if (d < bd) {
+                        best = q;
+                        bd = d;
+                    }
+                    break;
+                }
+            }
+        }
+        if (best == null) {
+            int x = c.x - 2, z = c.z;
+            best = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+        }
+        return best;
+    }
+
     /** A prisoner out of a broken cell: a monster again. */
     private static void loose(ServerLevel level, Mob m, Cell c) {
         m.getPersistentData().remove(PRISONER);
-        m.setCustomName(null);
+        unname(m);
         c.free();
         LifeState.save();
         for (ServerPlayer p : level.players()) {
@@ -1674,7 +1978,10 @@ final class Jails {
             if (!seen.add(vk) || b == null || b.trialDone == day) {
                 continue;
             }
-            List<Cell> left = held(b);
+            List<Cell> left = new ArrayList<>(held(b));
+            if (hasCleric(level, main)) {
+                left.removeIf(Cell::zombieVillager); // to be cured, not tried
+            }
             String place = Standing.placeName(level, main);
             long[] tr = TRIALS.get(vk);
             if (tr == null) {
@@ -1756,6 +2063,11 @@ final class Jails {
                 tr[1] = now + 50;
                 String what = c.name.toLowerCase(java.util.Locale.ROOT);
                 String did = killText(c.kills);
+                if (Zombies.former(e)) {
+                    Votes.speakAt(level, spot, judgeName, judge, c.name + " was one of us. With no " + Msg.CLERIC + " to cure them,"
+                            + " the village must put them to rest.");
+                    continue;
+                }
                 Votes.speakAt(level, spot, judgeName, judge, "This " + what + (did.isEmpty() ? " was caught within our walls."
                         : " " + Character.toLowerCase(did.charAt(0)) + java.util.regex.Pattern.compile("\\d+").matcher(did.substring(1))
                                 .replaceAll(mr -> Votes.words(Integer.parseInt(mr.group()))) + ".")
@@ -1769,6 +2081,7 @@ final class Jails {
                 g.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
             }
             String k = killText(c.kills), name = c.name; // (the death clears the cell)
+            boolean former = Zombies.former(m);
             m.getPersistentData().putString(EXECUTED, vk);
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, m.getX(), m.getY() + 1, m.getZ(), 20, 0.3, 0.5, 0.3, 0.1);
             level.playSound(null, m.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 1f, 0.8f);
@@ -1788,13 +2101,16 @@ final class Jails {
                 if (!crowd.isEmpty()) {
                     java.util.Random r = new java.util.Random();
                     var v = crowd.get(r.nextInt(crowd.size()));
-                    Votes.speakAt(level, spot, v.getName().getString(), v, CROWD[r.nextInt(CROWD.length)]);
+                    Votes.speakAt(level, spot, v.getName().getString(), v, former
+                            ? String.format(MOURN[r.nextInt(MOURN.length)], name) : CROWD[r.nextInt(CROWD.length)]);
                 }
             }
             VillagesRebuilt.LOG.info("[villages_rebuilt] Trial Day in {}: the {} was put to death", place, name);
         }
     }
 
+    private static final String[] MOURN = {"Rest well, %s.", "Goodbye, %s.", "I'll miss you, %s.",
+            "May you find peace, %s."};
     private static final String[] CROWD = {"Good riddance.", "Justice is done.", "It won't trouble us again.",
             "About time.", "Rest easy, everyone.", "One less of them."};
 
@@ -1897,7 +2213,7 @@ final class Jails {
         boolean animal = e instanceof net.minecraft.world.entity.animal.Animal;
         if (e instanceof Mob m) {
             m.getPersistentData().remove(PRISONER);
-            m.setCustomName(null);
+            unname(m);
             BlockPos to;
             if (animal) {
                 BlockPos pen = Recruits.pen(level, main);
@@ -1966,7 +2282,7 @@ final class Jails {
                 String sub;
                 List<String> icon;
                 if (c.empty()) {
-                    sub = c.reserved ? "Empty · kept for lawbreakers" : "Empty";
+                    sub = c.reserved ? "Empty · reserved" : "Empty";
                     icon = List.of("minecraft:iron_bars");
                 } else {
                     full++;
@@ -1975,7 +2291,13 @@ final class Jails {
                         sub = c.name + " · jailed " + ago(level, c.since) + (c.stage == 3 ? " · serving time" : c.stage == 2 ? " · fines read" : " · waiting for a guard");
                         icon = List.of("minecraft:player_head");
                     } else {
-                        sub = c.name + " · caught " + ago(level, c.since);
+                        sub = c.name + (c.zombieVillager() && !"Zombie Villager".equals(c.name) ? " · a zombie villager" : "")
+                                + " · caught " + ago(level, c.since);
+                        if (c.zombieVillager()) {
+                            sub += c.cure == 2 ? " · being cured" : hasCleric(level, Crimes.main(level, bell))
+                                    ? (Calendar.day(level) < c.cureDay ? " · the " + Msg.CLERIC + " comes tomorrow" : " · the " + Msg.CLERIC + " comes today")
+                                    : " · no " + Msg.CLERIC + ", so faces Trial Day";
+                        }
                         icon = Threats.egg(c.kind);
                         if (icon.isEmpty()) {
                             icon = List.of("minecraft:iron_bars");

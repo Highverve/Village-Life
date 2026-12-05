@@ -763,7 +763,7 @@ final class Votes {
     static void speakAt(ServerLevel level, BlockPos at, String who, Mob by, String line) {
         for (ServerPlayer pl : level.getEntitiesOfClass(ServerPlayer.class, new AABB(at).inflate(48, 24, 48))) {
             pl.sendSystemMessage(Component.literal("[" + who + "] ").withStyle(ChatFormatting.GOLD)
-                    .append(Component.literal(line).withStyle(ChatFormatting.WHITE)));
+                    .append(Msg.of(line)));
             if (by != null && by.isAlive() && by.level() == level && pl.distanceToSqr(by) < 64 * 64) {
                 io.github.highverve.villagesrebuilt.ui.Net.say(pl, by, line);
             }

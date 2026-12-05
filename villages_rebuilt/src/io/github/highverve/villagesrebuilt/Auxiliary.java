@@ -77,6 +77,51 @@ final class Auxiliary {
         long made;
     }
 
+    // ---------------------------------------------------------------- the Prison Cell (built in)
+
+    /** The Prison Cell: in everyone's library, free to build, and part of the jail once it's up. The village's own too. */
+    static final String CELL_ID = "prison_cell", CELL_NAME = "Prison Cell";
+
+    static boolean isCell(Design d) {
+        return d != null && CELL_ID.equals(d.id);
+    }
+
+    /** The Prison Cell as it's shown and marked: 4x4, a floor, iron bars round a 2x2 room two high, a roof. */
+    static Design prisonCell() {
+        return cellDesign("minecraft:cobblestone", new int[16], 0, 0);
+    }
+
+    /**
+     * A Prison Cell of this block. {@code below} layers under the floor make up the hollows ({@code fill}: how many of
+     * them each column, z * 4 + x, needs); {@code above} layers over the roof are cleared. The room is cleared too
+     * (cave air: a design's plain air leaves whatever's there).
+     */
+    static Design cellDesign(String block, int[] fill, int below, int above) {
+        Design d = new Design();
+        d.id = CELL_ID;
+        d.name = CELL_NAME;
+        d.sx = 4;
+        d.sz = 4;
+        d.sy = below + 4 + above;
+        d.palette = new ArrayList<>(List.of(block, "minecraft:iron_bars", "minecraft:cave_air"));
+        d.cells = new int[d.sx * d.sy * d.sz];
+        for (int y = 0; y < d.sy; y++) {
+            for (int z = 0; z < 4; z++) {
+                for (int x = 0; x < 4; x++) {
+                    boolean ring = x == 0 || x == 3 || z == 0 || z == 3;
+                    int k = y - below, c;
+                    if (k < 0) {
+                        c = y >= below - fill[z * 4 + x] ? 0 : -1;
+                    } else {
+                        c = k == 0 ? 0 : k <= 2 ? (ring ? 1 : 2) : k == 3 ? (ring ? 1 : 0) : 2;
+                    }
+                    d.cells[(y * d.sz + z) * d.sx + x] = c;
+                }
+            }
+        }
+        return d;
+    }
+
     // ---------------------------------------------------------------- the library
 
     static List<Design> library(UUID player) {
@@ -87,6 +132,9 @@ final class Auxiliary {
     }
 
     static Design find(String id) {
+        if (CELL_ID.equals(id)) {
+            return prisonCell();
+        }
         if (LifeState.data.designs == null) {
             return null;
         }
@@ -101,6 +149,9 @@ final class Auxiliary {
     }
 
     private static Design mine(ServerPlayer p, String id) {
+        if (CELL_ID.equals(id)) {
+            return prisonCell();
+        }
         for (Design d : library(p.getUUID())) {
             if (d.id.equals(id)) {
                 return d;
@@ -633,11 +684,8 @@ final class Auxiliary {
             return;
         }
         if (by < 0) {
-            List<Design> lib = library(p.getUUID());
-            if (lib.isEmpty()) {
-                p.displayClientMessage(Component.literal("Your library is empty.").withStyle(ChatFormatting.RED), true);
-                return;
-            }
+            List<Design> lib = new ArrayList<>(library(p.getUUID()));
+            lib.add(0, prisonCell());
             String cur = Works.tag(held).getString("design");
             int i = 0;
             while (i < lib.size() && !lib.get(i).id.equals(cur)) {
@@ -676,8 +724,9 @@ final class Auxiliary {
             Works.say(p, "Only a village can build it: there's no village bell near here.", ChatFormatting.RED);
             return;
         }
-        if (!Roles.can(level, bell, p, Roles.PLANNER)) {
-            Works.say(p, "Only the village's Planner, an Advisor or the Elder can mark it here.", ChatFormatting.RED);
+        if (!Roles.can(level, bell, p, Roles.PLANNER) && !(isCell(d) && Roles.can(level, bell, p, Roles.MARSHAL))) {
+            Works.say(p, "Only the village's Planner" + (isCell(d) ? ", Marshal" : "") + ", an Advisor or the Elder can mark it here.",
+                    ChatFormatting.RED);
             return;
         }
         if (Builds.auxOrders(level, bell) >= MAX_ORDERS) {
@@ -688,9 +737,13 @@ final class Auxiliary {
             Works.say(p, "Something's already marked there.", ChatFormatting.RED);
             return;
         }
-        Builds.orderAux(level, bell, p, copy(d), pl.origin(), pl.rot());
+        Design use = copy(d);
+        if (isCell(d)) {
+            use.palette.set(0, Jails.cellBlock(level, bell)); // in the village's own block, like its other cells
+        }
+        Builds.orderAux(level, bell, p, use, pl.origin(), pl.rot());
         int short_ = 0;
-        for (var en : p.isCreative() ? Map.<String, Integer>of().entrySet() : materials(level, d).entrySet()) {
+        for (var en : p.isCreative() || isCell(d) ? Map.<String, Integer>of().entrySet() : materials(level, d).entrySet()) {
             var item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(en.getKey()));
             if (item instanceof net.minecraft.world.item.BlockItem bi && free(level, bell, bi.getBlock().defaultBlockState())) {
                 continue; // the village's own blocks cost nothing
@@ -700,7 +753,7 @@ final class Auxiliary {
         level.playSound(null, pl.origin(), net.minecraft.sounds.SoundEvents.WOOD_PLACE, net.minecraft.sounds.SoundSource.PLAYERS,
                 0.8f, 1.2f);
         p.displayClientMessage(Msg.of("Marked " + Msg.g(d.name) + " for " + Msg.g(Standing.placeName(level, bell))
-                + (p.isCreative() ? " · creative: no Supplies needed" : short_ > 0 ? " · Supplies is "
+                + (isCell(d) ? " · free · it joins the jail when it's built" : p.isCreative() ? " · creative: no Supplies needed" : short_ > 0 ? " · Supplies is "
                 + Msg.warn("short " + short_ + " blocks") : " · all in Supplies")), true);
         VillagesRebuilt.LOG.info("[villages_rebuilt] {} marked {} at {}", p.getName().getString(), d.name, pl.origin().toShortString());
     }
@@ -993,6 +1046,9 @@ final class Auxiliary {
             out.add(Net.divider("Being built here"));
             out.addAll(under);
         }
+        out.add(Net.divider("Village designs"));
+        out.add(new Net.Row(CELL_NAME, "4 wide, 4 deep, 4 tall · free · joins the jail when it's built",
+                Builds.planBlocks(level, "auxd:" + CELL_ID), "", "", List.of(), List.of(), "aux:view:" + CELL_ID));
         List<Design> lib = library(p.getUUID());
         out.add(Net.divider("Your designs · " + lib.size() + " of " + MAX_DESIGNS));
         if (lib.isEmpty()) {
@@ -1032,11 +1088,7 @@ final class Auxiliary {
             }
             case "tool" -> {
                 List<Design> lib = library(p.getUUID());
-                if (lib.isEmpty()) {
-                    Works.say(p, "Save a design with the " + MEASURER_NAME + " first.", ChatFormatting.RED);
-                    return -1;
-                }
-                give(p, builder(lib.get(lib.size() - 1)));
+                give(p, builder(lib.isEmpty() ? prisonCell() : lib.get(lib.size() - 1)));
                 TURNS.remove(p.getUUID());
                 Works.say(p, "You have an " + Msg.g(MARKER_NAME) + ". ~~Sneak + scroll up for another design, down to turn it;"
                         + " right-click to mark where it goes.~~", ChatFormatting.GOLD);
@@ -1141,10 +1193,12 @@ final class Auxiliary {
         if (d == null) {
             return;
         }
-        List<Net.Row> buttons = List.of(new Net.Row("Match this Village", "", List.of(), "", "aux:match:" + d.id),
+        List<Net.Row> buttons = isCell(d) ? List.of(new Net.Row("Mark one", "", List.of(), "", "aux:build:" + d.id))
+                : List.of(new Net.Row("Match this Village", "", List.of(), "", "aux:match:" + d.id),
                 new Net.Row("Rename", "", List.of(), "", "aux:rename:" + d.id),
                 new Net.Row("Delete", "", List.of(), "", "aux:delete:" + d.id));
-        show(level, bell, p, d, d.name, size(d) + " · " + blocks(d) + " blocks", buttons,
+        show(level, bell, p, d, d.name, size(d) + (isCell(d) ? " · free · joins the jail when it's built"
+                : " · " + blocks(d) + " blocks"), buttons,
                 Builds.blueprint(level, "auxd:" + d.id));
     }
 
@@ -1156,7 +1210,8 @@ final class Auxiliary {
             var item = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(en.getKey()));
             int have = Storehouse.count(level, bell, en.getKey());
             boolean free = item instanceof net.minecraft.world.item.BlockItem bi && free(level, bell, bi.getBlock().defaultBlockState());
-            rows.add(new Net.Row(item.getDescription().getString() + " ×" + en.getValue(), free
+            rows.add(new Net.Row(item.getDescription().getString() + " ×" + en.getValue(), isCell(d)
+                    ? "Free: jail cells cost the village nothing" : free
                     ? "Free here: one of " + Standing.placeName(level, bell) + "'s own blocks" : have + " in Supplies",
                     List.of(en.getKey()), "", ""));
         }

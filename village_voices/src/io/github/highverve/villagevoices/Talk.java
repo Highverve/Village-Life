@@ -144,7 +144,7 @@ final class Talk {
     static boolean inView(LocalPlayer player, Mob m) {
         Vec3 to = m.getBoundingBox().getCenter().subtract(player.getEyePosition());
         double len = to.length();
-        return len > 0.01 && to.scale(1 / len).dot(player.getViewVector(1f)) > 0.5 && player.hasLineOfSight(m);
+        return len > 0.01 && to.scale(1 / len).dot(player.getViewVector(1f)) > 0.5 && Sight.sees(player, m);
     }
 
     static void onChat(ClientChatEvent e) {
@@ -325,7 +325,7 @@ final class Talk {
             var hit = box.clip(eye, end);
             if (hit.isPresent()) {
                 double d = eye.distanceToSqr(hit.get());
-                if (d < bestD && player.hasLineOfSight(m)) {
+                if (d < bestD && Sight.sees(player, m)) {
                     bestD = d;
                     best = m;
                 }

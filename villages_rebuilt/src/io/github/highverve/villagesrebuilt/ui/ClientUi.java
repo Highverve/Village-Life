@@ -106,7 +106,7 @@ final class ClientUi {
         }
         if (actionSay != null) {
             try {
-                actionSay.invoke(null, mob, s.text());
+                actionSay.invoke(null, mob, io.github.highverve.villagesrebuilt.Msg.local(s.text()));
             } catch (ReflectiveOperationException | RuntimeException e) {
                 actionSay = null;
             }

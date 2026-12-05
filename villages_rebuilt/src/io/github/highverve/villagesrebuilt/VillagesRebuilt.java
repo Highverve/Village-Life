@@ -55,7 +55,7 @@ public final class VillagesRebuilt {
         bus.addListener(EventPriority.HIGH, false, PlayerInteractEvent.EntityInteract.class, Crimes::onInteract);
         bus.addListener(EventPriority.LOW, false,
                 net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.class, Crimes::onTarget);
-        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, Crimes::onDeath);
+        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, Zombies.deferred(Crimes::onDeath));
         bus.addListener(EventPriority.NORMAL, false, LivingDropsEvent.class, Gifts::onDrops);
         bus.addListener(EventPriority.NORMAL, false, net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent.class,
                 Livestock::onBaby);
@@ -66,7 +66,7 @@ public final class VillagesRebuilt {
                 Jails::onDamage);
         bus.addListener(EventPriority.LOWEST, false, net.neoforged.neoforge.event.level.BlockEvent.BreakEvent.class,
                 Jails::onBreak);
-        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, Jails::onDeath);
+        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, Zombies.deferred(Jails::onDeath));
         bus.addListener(EventPriority.LOW, false, net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre.class,
                 Jails::onMobDamage);
         bus.addListener(EventPriority.HIGH, false, net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.class,
@@ -75,11 +75,12 @@ public final class VillagesRebuilt {
         bus.addListener(EventPriority.LOW, false, LivingDropsEvent.class, Targets::onDrops);
         bus.addListener(EventPriority.NORMAL, false, LivingDropsEvent.class, GuardWeapons::onDrops);
         bus.addListener(EventPriority.NORMAL, false, LivingConversionEvent.Post.class, Gifts::onConverted);
-        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, Regard::onDeath);
-        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, NightWatch::onDeath);
-        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, Events::onDeath);
-        bus.addListener(EventPriority.LOW, false, LivingDeathEvent.class, Threats::onDeath);
-        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, Roles::onDeath);
+        bus.addListener(EventPriority.LOW, false, LivingConversionEvent.Post.class, Zombies::onConverted);
+        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, Zombies.deferred(Regard::onDeath));
+        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, Zombies.deferred(NightWatch::onDeath));
+        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, Zombies.deferred(Events::onDeath));
+        bus.addListener(EventPriority.LOW, false, LivingDeathEvent.class, Zombies.deferred(Threats::onDeath));
+        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, Zombies.deferred(Roles::onDeath));
         bus.addListener(EventPriority.NORMAL, false,
                 net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post.class, Threats::onHurt);
         bus.addListener(EventPriority.LOWEST, false, net.neoforged.neoforge.event.entity.item.ItemTossEvent.class,
@@ -92,6 +93,8 @@ public final class VillagesRebuilt {
                 Migrate::onJoin);
         bus.addListener(EventPriority.NORMAL, false, net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class,
                 Conversions::onJoin);
+        bus.addListener(EventPriority.HIGH, false, net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class,
+                Zombies::onJoin);
         bus.addListener(EventPriority.HIGH, false, net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class,
                 GuardWeapons::onShot);
         bus.addListener(EventPriority.NORMAL, false, net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class,
@@ -139,7 +142,7 @@ public final class VillagesRebuilt {
                 Crops::onBreak);
         bus.addListener(EventPriority.LOWEST, false,
                 net.neoforged.neoforge.event.level.BlockEvent.FarmlandTrampleEvent.class, Crops::onTrample);
-        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, Service::onKill);
+        bus.addListener(EventPriority.NORMAL, false, LivingDeathEvent.class, Zombies.deferred(Service::onKill));
         // LOW: before Vandalism/Crops (LOWEST) forget which blocks the player placed
         bus.addListener(EventPriority.LOW, false, net.neoforged.neoforge.event.level.BlockEvent.BreakEvent.class,
                 Repairs::onBreak);
@@ -180,6 +183,7 @@ public final class VillagesRebuilt {
             timed("Standing.waystoneTick", () -> Standing.waystoneTick(e.getServer()));
             timed("VillageTitles.tick", () -> VillageTitles.tick(e.getServer()));
             timed("Stuck.tick", () -> Stuck.tick(e.getServer()));
+            timed("Zombies.tick", Zombies::tick);
             timed("Builds.palisadeTick", () -> Builds.palisadeTick(e.getServer()));
             timed("LifeState.flushTick", () -> LifeState.flushTick(e.getServer()));
         });

@@ -120,6 +120,13 @@ final class WorldFacts {
     }
 
     static void onDeath(LivingDeathEvent e) {
+        if (!e.getEntity().level().isClientSide()) {
+            // a villager killed by a zombie may turn into one instead: only a death if they didn't
+            io.github.highverve.villagesrebuilt.VillagesRebuiltApi.unlessTurned(e, () -> noteDeath(e));
+        }
+    }
+
+    private static void noteDeath(LivingDeathEvent e) {
         LivingEntity ent = e.getEntity();
         if (ent.level().isClientSide() || !(ent.level() instanceof ServerLevel level) || serverDir == null
                 || !VoicesSettings.get().aiDeathMemory) {

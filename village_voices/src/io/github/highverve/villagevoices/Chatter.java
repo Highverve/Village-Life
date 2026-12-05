@@ -425,7 +425,7 @@ final class Chatter {
     private static boolean onScreen(LocalPlayer player, Mob m) {
         Vec3 to = m.getBoundingBox().getCenter().subtract(player.getEyePosition());
         double len = to.length();
-        return len > 0.01 && to.scale(1 / len).dot(player.getViewVector(1f)) > 0.55 && player.hasLineOfSight(m);
+        return len > 0.01 && to.scale(1 / len).dot(player.getViewVector(1f)) > 0.55 && Sight.sees(player, m);
     }
 
     private static boolean stillOk(Minecraft mc, Conv c) {

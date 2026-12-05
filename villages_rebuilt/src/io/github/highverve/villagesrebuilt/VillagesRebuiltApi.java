@@ -349,6 +349,14 @@ public final class VillagesRebuiltApi {
         return Settlements.build(mob, p, what);
     }
 
+    /**
+     * What a death means, now; or, for a villager killed by a zombie (who may turn into a zombie villager instead,
+     * decided just after), at the end of the tick, and only if they didn't. Server thread.
+     */
+    public static void unlessTurned(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e, Runnable r) {
+        Zombies.unlessTurned(e, r);
+    }
+
     /** A few sentences about the mob's situation with the player, for the AI. */
     public static String status(Mob mob, Player p) {
         return status(mob, p, null);
@@ -396,7 +404,7 @@ public final class VillagesRebuiltApi {
                 Service.status(mob, p), Appearance.status(mob, p), Social.status(mob, p), Lost.status(mob, p),
                 Repairs.status(mob, p), houses ? Builds.status(mob, p) : "",
                 houses ? Houses.status(mob, p) : "", Settlements.status(mob, p, topic),
-                Settlements.titleStatus(mob, p, topic)}) {
+                Settlements.titleStatus(mob, p, topic), Zombies.status(mob, p)}) {
             if (!extra.isEmpty()) {
                 parts.add(extra);
             }

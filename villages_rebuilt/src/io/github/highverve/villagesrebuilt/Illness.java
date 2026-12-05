@@ -115,7 +115,8 @@ final class Illness {
         cleric.getPersistentData().putLong(REMEDY_DAY, day + 1);
         ItemStack r = new ItemStack(Items.HONEY_BOTTLE);
         r.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
-                Component.literal("Cleric's Remedy").withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
+                Component.translatable("entity.minecraft.villager.cleric").append("'s Remedy")
+                        .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE)); // named as the player's game names clerics
         Gifts.drop(cleric, r, p);
         return null;
     }

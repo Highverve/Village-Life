@@ -40,6 +40,16 @@ public final class Msg {
         int i = 0;
         while (i < s.length()) {
             String two = i + 1 < s.length() ? s.substring(i, i + 2) : "";
+            int end = two.equals("{{") ? s.indexOf("}}", i + 2) : -1;
+            if (end > 0) {
+                // a name the player's own game supplies (their language, their resource packs)
+                flush(out, buf, base, gold, bold, hint, warn);
+                int c = warn ? WARN : gold ? GOLD : hint ? HINT : base;
+                out.append(Component.translatable(s.substring(i + 2, end)).setStyle(Style.EMPTY
+                        .withColor(TextColor.fromRgb(c)).withBold(bold).withItalic(hint)));
+                i = end + 2;
+                continue;
+            }
             boolean mark = true;
             switch (two) {
                 case "[[" -> {
@@ -105,8 +115,39 @@ public final class Msg {
         return "!!" + clean(s) + "!!";
     }
 
+    /**
+     * A name as each player's game has it (a translation key: "entity.minecraft.villager.cleric" is "Cleric", or
+     * whatever a resource pack renames it), put in text as a token the client fills in.
+     */
+    public static String tr(String key) {
+        return "{{" + key + "}}";
+    }
+
+    /** The cleric profession, as each player's game names it. */
+    public static final String CLERIC = tr("entity.minecraft.villager.cleric");
+
+    /** The text with its name tokens filled in from this side's language (the client's, with its resource packs). */
+    public static String local(String s) {
+        if (s == null || !s.contains("{{")) {
+            return s;
+        }
+        StringBuilder sb = new StringBuilder();
+        int i = 0;
+        while (i < s.length()) {
+            int a = s.indexOf("{{", i), z = a < 0 ? -1 : s.indexOf("}}", a + 2);
+            if (a < 0 || z < 0) {
+                sb.append(s, i, s.length());
+                break;
+            }
+            sb.append(s, i, a).append(net.minecraft.locale.Language.getInstance().getOrDefault(s.substring(a + 2, z)));
+            i = z + 2;
+        }
+        return sb.toString();
+    }
+
     /** The text without its markup (for logs). */
     public static String plain(String s) {
+        s = local(s);
         return s.replace("[[", "").replace("]]", "").replace("**", "").replace("~~", "").replace("!!", "");
     }
 

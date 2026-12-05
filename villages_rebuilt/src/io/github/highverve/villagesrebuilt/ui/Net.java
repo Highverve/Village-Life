@@ -508,7 +508,8 @@ public final class Net {
         int n = b.readVarInt();
         List<Row> out = new ArrayList<>();
         for (int i = 0; i < n; i++) {
-            String text = b.readUtf(), sub = b.readUtf();
+            String text = io.github.highverve.villagesrebuilt.Msg.local(b.readUtf()),
+                    sub = io.github.highverve.villagesrebuilt.Msg.local(b.readUtf());
             List<String> icons = readList(b);
             String button = b.readUtf(), action = b.readUtf();
             List<String> badges = readList(b), tips = readList(b);

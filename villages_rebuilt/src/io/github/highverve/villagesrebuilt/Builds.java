@@ -257,11 +257,18 @@ final class Builds {
                 return true;
             }
         }
+        // prison cells go ahead of the other auxiliary orders; within each, oldest first
+        boolean cell = Auxiliary.isCell(b.aux), before = true;
         for (Build o : aux()) {
             if (o == b) {
-                return false;
+                before = false;
+                continue;
             }
-            if (!o.done && sameVillage(o, b)) {
+            if (o.done || !sameVillage(o, b)) {
+                continue;
+            }
+            boolean oc = Auxiliary.isCell(o.aux);
+            if (cell ? oc && before : oc || before) {
                 return true;
             }
         }
@@ -292,7 +299,19 @@ final class Builds {
         return n;
     }
 
-    static void orderAux(ServerLevel level, BlockPos bell, ServerPlayer p, Auxiliary.Design d, BlockPos origin, int rot) {
+    /** The prison cells this village has marked and not yet built. */
+    static List<Build> cellOrders(ServerLevel level, BlockPos bell) {
+        List<Build> out = new ArrayList<>();
+        for (Build b : aux()) {
+            if (!b.done && Auxiliary.isCell(b.aux) && ofVillage(level, b, bell)) {
+                out.add(b);
+            }
+        }
+        return out;
+    }
+
+    /** Marks an auxiliary structure for the village to build ({@code p} null: the village marked it itself). */
+    static Build orderAux(ServerLevel level, BlockPos bell, ServerPlayer p, Auxiliary.Design d, BlockPos origin, int rot) {
         Build b = new Build();
         b.id = UUID.randomUUID().toString();
         b.dim = level.dimension().location().toString();
@@ -309,10 +328,19 @@ final class Builds {
         b.oz = origin.getZ();
         b.rot = rot;
         b.started = level.getGameTime();
-        b.free = p.isCreative();
+        b.free = p == null || p.isCreative() || Auxiliary.isCell(d); // jail cells cost nothing
         aux().add(b);
         b.total = steps(level, b).size();
         LifeState.save();
+        return b;
+    }
+
+    /** Puts an auxiliary order up all at once: villages that don't build (houses off) still get their jail cells. */
+    static void buildNow(ServerLevel level, Build b) {
+        for (Step s : steps(level, b)) {
+            apply(level, s);
+        }
+        finishAux(level, b);
     }
 
     static void cancelAux(ServerLevel level, String id) {
@@ -372,7 +400,7 @@ final class Builds {
             List<Step> steps = steps(level, b);
             for (int i = b.next; i < steps.size(); i++) {
                 Step s = steps.get(i);
-                if (s.kind() == 2 && !level.getBlockState(s.pos()).equals(s.state())) {
+                if (s.kind() == 2 && !same(level.getBlockState(s.pos()), s.state())) {
                     out.add(s.pos().getX(), s.pos().getY(), s.pos().getZ(), Outlines.PLACE);
                 }
             }
@@ -463,7 +491,7 @@ final class Builds {
         BlockPos bell = new BlockPos(b.bx, b.by, b.bz);
         for (int i = b.next; i < steps.size(); i++) {
             Step s = steps.get(i);
-            if (s.kind() != 2 || level.getBlockState(s.pos()).equals(s.state())) {
+            if (s.kind() != 2 || same(level.getBlockState(s.pos()), s.state())) {
                 continue;
             }
             String id = Auxiliary.itemId(s.state());
@@ -479,7 +507,7 @@ final class Builds {
             return apply(level, s);
         }
         BlockState now = level.getBlockState(s.pos());
-        if (now.equals(s.state())) {
+        if (same(now, s.state())) {
             return true;
         }
         BlockPos bell = new BlockPos(b.bx, b.by, b.bz);
@@ -514,6 +542,9 @@ final class Builds {
         b.need = "";
         STEPS.remove(b.id);
         WORK.remove(b.id);
+        if (Auxiliary.isCell(b.aux)) {
+            Jails.cellBuilt(level, b); // part of the jail now
+        }
         LifeState.save();
         for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new AABB(new BlockPos(b.bx, b.by, b.bz))
                 .inflate(160, 64, 160))) {
@@ -1168,8 +1199,8 @@ final class Builds {
                 for (int z = 0; z < d.sz; z++) {
                     for (int x = 0; x < d.sx; x++) {
                         int c = d.cells[(y * d.sz + z) * d.sx + x];
-                        if (c < 0 || c >= pal.size() || pal.get(c).isAir()) {
-                            continue; // air in a design leaves whatever's there
+                        if (c < 0 || c >= pal.size() || pal.get(c).isAir() && !pal.get(c).is(Blocks.CAVE_AIR)) {
+                            continue; // air in a design leaves whatever's there (cave air, as in a prison cell, clears it)
                         }
                         BlockState st = pal.get(c);
                         if (st.getBlock() instanceof BedBlock && st.getValue(BedBlock.PART) == BedPart.HEAD) {
@@ -1807,7 +1838,7 @@ final class Builds {
                 return true;
             }
             default -> {
-                if (now.equals(s.state())) {
+                if (same(now, s.state())) {
                     return true;
                 }
                 if (s.state().canOcclude() && !clearSpot(level, s.pos())) {
@@ -1827,12 +1858,20 @@ final class Builds {
                     level.setBlock(s.pos(), st, 2);
                     level.setBlock(other, st.setValue(BedBlock.PART,
                             st.getValue(BedBlock.PART) == BedPart.FOOT ? BedPart.HEAD : BedPart.FOOT), 3);
+                } else if (st.getBlock() instanceof net.minecraft.world.level.block.CrossCollisionBlock) {
+                    level.setBlock(s.pos(), Block.updateFromNeighbourShapes(st, level, s.pos()), 2);
                 } else {
                     level.setBlock(s.pos(), st, 2);
                 }
                 return true;
             }
         }
+    }
+
+    /** The block wanted is there: bars, panes and fences count however they've joined up with what's round them. */
+    private static boolean same(BlockState now, BlockState want) {
+        return now.equals(want) || now.getBlock() == want.getBlock()
+                && want.getBlock() instanceof net.minecraft.world.level.block.CrossCollisionBlock;
     }
 
     static void tick(MinecraftServer srv) {

@@ -195,7 +195,12 @@ final class Elder {
     }
 
     static void onDeath(Villager v, ServerLevel level) {
-        String id = v.getUUID().toString();
+        onDeath(v.getUUID(), v.getName().getString(), level);
+    }
+
+    /** The villager with this UUID has died (as a villager, or as the zombie villager they'd become). */
+    static void onDeath(UUID uuid, String name, ServerLevel level) {
+        String id = uuid.toString();
         var it = all().entrySet().iterator();
         while (it.hasNext()) {
             var en = it.next();
@@ -205,9 +210,9 @@ final class Elder {
             it.remove();
             String[] p = en.getKey().split("\\|")[1].split(",");
             BlockPos bell = new BlockPos(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]));
-            Villager next = oldest(level, bell, v.getUUID());
+            Villager next = oldest(level, bell, uuid);
             String place = en.getValue().place;
-            String msg = Msg.g(v.getName().getString()) + ", elder of " + place + ", has died.";
+            String msg = Msg.g(name) + ", elder of " + place + ", has died.";
             if (next != null) {
                 Rec r = new Rec();
                 r.id = next.getUUID().toString();

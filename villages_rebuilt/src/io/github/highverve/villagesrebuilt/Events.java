@@ -143,12 +143,14 @@ final class Events {
         if (!(e.getEntity() instanceof net.minecraft.world.entity.Mob v) || !(v.level() instanceof ServerLevel level)) {
             return;
         }
-        // villagers, and guards with a name (most were villagers once): mourned the same
-        if (!(v instanceof Villager) && !(GuardCompat.isGuard(v) && v.hasCustomName())) {
+        // villagers, guards with a name (most were villagers once), and villagers turned zombie: mourned the same
+        if (!(v instanceof Villager) && !(GuardCompat.isGuard(v) && v.hasCustomName()) && !Zombies.former(v)) {
             return;
         }
         if (v instanceof Villager villager) {
             Elder.onDeath(villager, level);
+        } else if (Zombies.former(v) && Zombies.was(v) != null) {
+            Elder.onDeath(Zombies.was(v), v.getName().getString(), level);
         }
         BlockPos bell = Crimes.bell(level, v.blockPosition(), 64);
         if (bell != null) {

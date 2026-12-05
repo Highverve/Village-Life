@@ -698,6 +698,8 @@ final class Roles {
                 return;
             }
             id = saved.getUUID("UUID").toString();
+        } else if (Zombies.former(v) && Zombies.was(v) != null) {
+            id = Zombies.was(v).toString(); // a villager turned zombie: their titles fall as if they'd died a villager
         } else {
             return;
         }

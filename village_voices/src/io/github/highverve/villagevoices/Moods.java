@@ -55,7 +55,7 @@ final class Moods {
                 m -> m.isAlive() && !m.isSleeping() && Life.acts(m) && Persona.speaksWords(m))) {
             Integer r = REGARD.get(m.getUUID());
             if (r == null || now < NEXT.getOrDefault(m.getUUID(), 0L) || ActionTextApi.hasBubble(m)
-                    || Chatter.isInConversation(m) || !mc.player.hasLineOfSight(m)) {
+                    || Chatter.isInConversation(m) || !Sight.sees(mc.player, m)) {
                 continue;
             }
             NEXT.put(m.getUUID(), now + 20 * (90 + RNG.nextInt(120)));

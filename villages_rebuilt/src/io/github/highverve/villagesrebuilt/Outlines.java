@@ -92,6 +92,7 @@ final class Outlines {
                     Works.outline(vk, true, true, out);
                 }
                 Builds.hammerOutline(p, out);
+                Builds.auxOutline(level, p, out); // auxiliary builds (the village's jail cells among them)
             }
             if (!out.pos.isEmpty()) {
                 SENT.add(p.getUUID());

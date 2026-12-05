@@ -279,15 +279,26 @@ final class Life {
                     + "|\\breturn\\s+to\\s+(the|your)\\s+village\\b|\\bgo\\s+back\\b");
     private static final Pattern SAYS_STOP = Pattern.compile(
             "(?i)\\b(stop|quit)\\s+following\\b|\\byou\\s+can\\s+(go|leave)\\b|\\b(you're|you\\s+are)\\s+free\\s+to\\s+go\\b"
-                    + "|\\bdon'?t\\s+follow\\b|\\bthat'?s\\s+far\\s+enough\\b");
+                    + "|\\bdon'?t\\s+follow\\b|\\bthat'?s\\s+far\\s+enough\\b|\\b(you're|you\\s+are)\\s+dismissed\\b"
+                    + "|^\\s*dismissed\\b|\\bleave\\s+me\\s+(alone|be)\\b|\\bno\\s+need\\s+to\\s+follow\\b");
 
     /**
      * Sending someone home or letting them go needs no persuading, so plain words do it even when the model
      * forgets the tag (only when they're actually doing something for the traveler).
      */
     static void addPlainOrders(Mob mob, String said, List<Action> acts) {
-        if (said == null || !busy(mob) && !isGuard(mob)
-                || has(acts, "GO_HOME") || has(acts, "STOP") || has(acts, "FOLLOW") || has(acts, "GUIDE")) {
+        if (said == null || !busy(mob) && !isGuard(mob)) {
+            return;
+        }
+        // told plainly to stop following: that's the order, whatever tag the model picked ("I'll stay here" + FOLLOW)
+        if (SAYS_STOP.matcher(said).find() && !has(acts, "GO_HOME")) {
+            acts.removeIf(a -> a.verb().equals("FOLLOW") || a.verb().equals("GUIDE") || a.verb().equals("STAY"));
+            if (!has(acts, "STOP")) {
+                acts.add(new Action("STOP", ""));
+            }
+            return;
+        }
+        if (has(acts, "GO_HOME") || has(acts, "STOP") || has(acts, "FOLLOW") || has(acts, "GUIDE")) {
             return;
         }
         if (SAYS_HOME.matcher(said).find()) {
