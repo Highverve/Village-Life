@@ -162,6 +162,11 @@ final class Repairs {
                 || Builds.inside(level, pos) || Signs.is(level, pos);
     }
 
+    /** A block a player put there (in a village), or a crop they planted. */
+    static boolean byPlayer(ServerLevel level, BlockPos pos) {
+        return playerPlaced(level, pos);
+    }
+
     private static boolean playerPlaced(ServerLevel level, BlockPos pos) {
         String k = key(level, pos);
         return LifeState.data.playerPlaced.contains(k) || LifeState.data.placedBlocks.contains(k)

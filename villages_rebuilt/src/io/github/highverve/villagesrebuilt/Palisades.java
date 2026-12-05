@@ -68,6 +68,11 @@ final class Palisades {
         int y, profile, kind;
         /** Marked by a player (the village's own wall never takes it down). */
         boolean hand;
+        /**
+         * The footing the village's own ring gave it: {@code fill} blocks laid in a dip under it (it stands on the
+         * ground at y - 1 - fill), and {@code plug} blocks closing a hollow beneath its ground, the top one at plugTop.
+         */
+        int fill, plug, plugTop;
     }
 
     static final class Pal {
@@ -451,6 +456,11 @@ final class Palisades {
         nc.y = y;
         nc.profile = pf;
         nc.hand = hand;
+        if (c != null) {
+            nc.fill = c.fill; // it keeps the footing it stands on
+            nc.plug = c.plug;
+            nc.plugTop = c.plugTop;
+        }
         pal.cols.put(colKey(x, z), nc);
         return true;
     }
@@ -460,8 +470,19 @@ final class Palisades {
             List<Works.Task> out, Set<String> keys) {
         Col c = pal.cols.remove(colKey(x, z));
         int y = c != null ? c.y : groundUnder(level, bell, x, z).getY() + 1;
+        List<BlockPos> at = new ArrayList<>();
         for (int i = 0; i < 6; i++) {
-            BlockPos pos = new BlockPos(x, y + i, z);
+            at.add(new BlockPos(x, y + i, z));
+        }
+        if (c != null) {
+            for (int i = 1; i <= c.fill; i++) {
+                at.add(new BlockPos(x, c.y - i, z)); // its footing comes out too, from the top down
+            }
+            for (int i = 0; i < c.plug; i++) {
+                at.add(new BlockPos(x, c.plugTop - i, z));
+            }
+        }
+        for (BlockPos pos : at) {
             keys.add(Works.key(pos));
             if (wp.placed.containsKey(Works.key(pos))) {
                 out.add(new Works.Task(pos, "", true, true));
@@ -494,26 +515,110 @@ final class Palisades {
      * Raises one column of the village's ring palisade: the first profile, or (at a gateway) the third. Blocks it must
      * be given come from Supplies; when there are none, the default block goes in instead. Built round anything in the way.
      */
-    static void raiseAuto(ServerLevel level, BlockPos bell, BlockPos g, int pf) {
+    static void raiseAuto(ServerLevel level, BlockPos bell, BlockPos g, int pf, int fill, int plug, int plugTop) {
         BlockPos main = Crimes.main(level, bell);
         Pal pal = pal(level, main);
         Works.Plan wp = Works.plan(Builds.vkey(level, main));
         String[] l = layers(pal.profiles.get(pf)), dl = layers(defaults(level, main).get(pf));
         Col col = new Col();
-        col.y = g.getY() + 1;
+        col.y = g.getY() + 1 + fill;
         col.profile = pf;
+        col.fill = fill;
+        col.plug = plug;
+        col.plugTop = plugTop;
         pal.cols.put(colKey(g.getX(), g.getZ()), col);
+        // the footing first, from the bottom up (it holds up the ground over a hollow before anything above is touched)
+        String[] f = footing(level, main, pal, pf);
+        for (int y = plugTop - plug + 1; y <= plugTop; y++) {
+            layAuto(level, main, wp, new BlockPos(g.getX(), y, g.getZ()), f[0], f[1]);
+        }
+        for (int i = 1; i <= fill; i++) {
+            layAuto(level, main, wp, g.above(i), f[0], f[1]);
+        }
         for (int i = 0; i < LAYERS; i++) {
             if (!l[i].isEmpty()) {
-                layAuto(level, main, wp, g.above(i + 1), l[i], dl[i]);
+                layAuto(level, main, wp, new BlockPos(g.getX(), col.y + i, g.getZ()), l[i], dl[i]);
             }
         }
+    }
+
+    /** What a column's footing is made of: the bottom block of its profile (of the Wall profile, at a gateway). */
+    private static String[] footing(ServerLevel level, BlockPos main, Pal pal, int pf) {
+        List<Profile> def = defaults(level, main);
+        for (int p : new int[] {pf, 0}) {
+            if (p >= pal.profiles.size() || p >= def.size()) {
+                continue;
+            }
+            String id = layers(pal.profiles.get(p))[0], d = layers(def.get(p))[0];
+            if (!id.isEmpty() || !d.isEmpty()) {
+                return new String[] {id.isEmpty() ? d : id, d.isEmpty() ? id : d};
+            }
+        }
+        return new String[] {"minecraft:cobblestone", "minecraft:cobblestone"};
+    }
+
+    /** The footing under a ring column (a dip filled, a hollow closed) comes down with it: what the crews put in. */
+    private static void takeFooting(ServerLevel level, BlockPos bell, int x, int z, Col c) {
+        for (int i = 1; i <= c.fill; i++) {
+            BlockPos q = new BlockPos(x, c.y - i, z);
+            if (takeBack(level, bell, q)) {
+                level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+        for (int i = 0; i < c.plug; i++) {
+            BlockPos q = new BlockPos(x, c.plugTop - i, z);
+            if (takeBack(level, bell, q)) {
+                level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+    }
+
+    /** A column of the village's own ring taken down whole, footing and all, and off the map (a player's stays). */
+    static void takeDown(ServerLevel level, BlockPos bell, int x, int z) {
+        Col c = pal(level, bell).cols.get(colKey(x, z));
+        if (c == null || c.hand) {
+            return;
+        }
+        Works.Plan wp = Works.all().get(Builds.vkey(level, Crimes.main(level, bell)));
+        for (int i = LAYERS; i >= 0; i--) {
+            BlockPos q = new BlockPos(x, c.y + i, z);
+            if (takeBack(level, bell, q)) {
+                level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+            if (wp != null) {
+                wp.blocked.remove(Works.key(q));
+            }
+        }
+        takeFooting(level, bell, x, z, c);
+        forget(level, bell, x, z);
+    }
+
+    /** The village's own ring column here (not a player's), or null. */
+    static Col autoColAt(ServerLevel level, BlockPos bell, int x, int z) {
+        Col c = pal(level, bell).cols.get(colKey(x, z));
+        return c == null || c.hand ? null : c;
+    }
+
+    /** The ground a column of this village's palisade stands on (under any footing), or MIN_VALUE if there's none. */
+    static int groundY(ServerLevel level, BlockPos bell, int x, int z) {
+        Col c = pal(level, bell).cols.get(colKey(x, z));
+        return c == null ? Integer.MIN_VALUE : c.y - 1 - c.fill;
+    }
+
+    /** Can a column's block go in here: nothing there but air, plants, a tree, or a cactus (cleared for it)? */
+    static boolean clearable(BlockState s) {
+        return s.isAir() || s.is(BlockTags.REPLACEABLE) || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS)
+                || s.is(net.minecraft.world.level.block.Blocks.CACTUS) || s.is(net.minecraft.world.level.block.Blocks.BAMBOO)
+                || s.is(net.minecraft.world.level.block.Blocks.SUGAR_CANE) || s.is(net.minecraft.world.level.block.Blocks.WATER)
+                || s.is(net.minecraft.world.level.block.Blocks.KELP) || s.is(net.minecraft.world.level.block.Blocks.KELP_PLANT)
+                || s.getBlock() instanceof net.minecraft.world.level.block.BushBlock
+                        && !(s.getBlock() instanceof net.minecraft.world.level.block.CropBlock) && !s.hasBlockEntity();
     }
 
     /** One block of the ring going in: given from Supplies, or the default when there's none. Round anything in the way. */
     private static void layAuto(ServerLevel level, BlockPos main, Works.Plan wp, BlockPos q, String id, String def) {
         BlockState s = level.getBlockState(q);
-        if (!(s.isAir() || s.is(BlockTags.REPLACEABLE) || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS))) {
+        if (!clearable(s)) {
             wp.blocked.add(Works.key(q));
             return;
         }
@@ -1081,6 +1186,13 @@ final class Palisades {
         }
         Works.Plan wp = Works.all().get(vk);
         if (wp != null) {
+            // its footing stays where it is, as ground for what comes (no longer the wall's)
+            for (int i = 1; i <= c.fill; i++) {
+                wp.placed.remove(Works.key(new BlockPos(x, c.y - i, z)));
+            }
+            for (int i = 0; i < c.plug; i++) {
+                wp.placed.remove(Works.key(new BlockPos(x, c.plugTop - i, z)));
+            }
             for (int i = 0; i < LAYERS; i++) {
                 BlockPos q = new BlockPos(x, c.y + i, z);
                 Works.Placed pl = wp.placed.remove(Works.key(q));

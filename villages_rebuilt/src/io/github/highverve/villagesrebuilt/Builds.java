@@ -3558,33 +3558,6 @@ final class Builds {
         return full;
     }
 
-    /**
-     * How high the wall stands at this column: two blocks above the higher of its own ground and its neighbours'
-     * along the ring, so a step in the ground never leaves a stretch only one block high (at most 4 above its own).
-     */
-    private static int wallTop(ServerLevel level, List<int[]> ring, int i, BlockPos g) {
-        int top = g.getY();
-        for (int k : new int[] {i - 1, i + 1}) {
-            int[] c = ring.get(Math.floorMod(k, ring.size()));
-            if (level.hasChunkAt(new BlockPos(c[0], 0, c[1]))) {
-                top = Math.max(top, groundAt(level, c[0], c[1], false).getY());
-            }
-        }
-        return Math.min(g.getY() + 4, top + 2);
-    }
-
-    private static void raise(ServerLevel level, BlockPos g, int top, BlockState wall) {
-        for (int y = g.getY() + 1; y <= top; y++) {
-            BlockPos q = new BlockPos(g.getX(), y, g.getZ());
-            BlockState s = level.getBlockState(q);
-            if (s.isAir() || s.is(BlockTags.REPLACEABLE) || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS)) {
-                level.setBlock(q, wall, 3);
-            } else if (!s.is(wall.getBlock())) {
-                return; // something built here: leave it be
-            }
-        }
-    }
-
     /** The gateways at the four quarters (north, south, east, west of the bell), three blocks wide. */
     static boolean quarterGate(BlockPos bell, int[] c, int r) {
         int dx = c[0] - bell.getX(), dz = c[1] - bell.getZ();
@@ -3596,17 +3569,8 @@ final class Builds {
         if (Palisades.handCol(level, bell, c[0], c[1])) {
             return; // marked by a player: theirs to keep
         }
-        int cy = Palisades.colY(level, bell, c[0], c[1]);
-        Palisades.forget(level, bell, c[0], c[1]);
-        if (cy != Integer.MIN_VALUE) {
-            // the column as laid: a gateway's open bottom doesn't stop its top coming down too
-            for (int i = 0; i < 6; i++) {
-                BlockPos q = new BlockPos(c[0], cy + i, c[1]);
-                if (Palisades.takeBack(level, bell, q)) {
-                    level.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
-                }
-            }
-        }
+        // the column as laid, with any footing under it: a gateway's open bottom doesn't stop its top coming down too
+        Palisades.takeDown(level, bell, c[0], c[1]);
         BlockPos g = Palisades.groundUnder(level, bell, c[0], c[1]);
         for (int y = 1; y <= 6; y++) {
             BlockPos q = g.above(y);
@@ -3818,7 +3782,48 @@ final class Builds {
     private static boolean roadAt(ServerLevel level, int x, int z, double ux, double uz, int side, int o, int from, int to) {
         for (int t = from; t <= to; t++) {
             int px = (int) Math.round(x + side * ux * t - uz * o), pz = (int) Math.round(z + side * uz * t + ux * o);
-            if (level.hasChunkAt(new BlockPos(px, 0, pz)) && isRoad(level, groundAt(level, px, pz, false))) {
+            if (level.hasChunkAt(new BlockPos(px, 0, pz))) {
+                BlockPos g = groundAt(level, px, pz, false);
+                if (isRoad(level, g) || worldStreet(level, g)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The street pieces of the world's villages (their bounds), by village, and when that was last looked up. */
+    private static final Map<String, List<net.minecraft.world.level.levelgen.structure.BoundingBox>> STREETS = new HashMap<>();
+    private static long streetsAt;
+
+    /**
+     * On one of the streets a village was generated with, any style's (a piece from its streets pool), where it's laid
+     * with something other than bare ground: modded villages pave theirs with planks, bricks and the like.
+     */
+    private static boolean worldStreet(ServerLevel level, BlockPos g) {
+        if (natural(level.getBlockState(g))) {
+            return false;
+        }
+        var start = Crimes.village(level, g);
+        if (start == null) {
+            return false;
+        }
+        if (level.getGameTime() - streetsAt > 6000 || level.getGameTime() < streetsAt) {
+            STREETS.clear();
+            streetsAt = level.getGameTime();
+        }
+        var boxes = STREETS.computeIfAbsent(level.dimension().location() + "|" + start.getChunkPos().toLong(), k -> {
+            List<net.minecraft.world.level.levelgen.structure.BoundingBox> out = new ArrayList<>();
+            for (var piece : start.getPieces()) {
+                if (piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pp
+                        && pp.getElement().toString().contains("street")) {
+                    out.add(pp.getBoundingBox());
+                }
+            }
+            return out;
+        });
+        for (var b : boxes) {
+            if (g.getX() >= b.minX() && g.getX() <= b.maxX() && g.getZ() >= b.minZ() && g.getZ() <= b.maxZ()) {
                 return true;
             }
         }
@@ -3846,46 +3851,162 @@ final class Builds {
         return 0;
     }
 
-    /** A hole: this column's ground is 3 or more blocks below the ground on both sides of it along the wall. */
+    /** How deep a dip, or a hollow under the ground, the wall builds a footing up from (deeper is a ravine: left open). */
+    private static final int MAX_FILL = 16;
+
     /**
-     * Where column {@code i} of the ring stands, measured against the ground of the ring around it (the middle height
-     * of the loaded columns up to 6 either side), or null to leave it open:
-     * - more than 3 below that (a pit or a ravine): left open, nothing climbs out of it;
-     * - more than 3 above (a rock outcrop): if there's open ground under an overhang near the ring's height, the column
-     *   stands there, under it, so nothing walks through beneath; a solid outcrop is wall enough, and is left be.
+     * Where a ring column goes: on the ground at {@code g}, with {@code fill} blocks of footing laid in a dip first, and
+     * {@code plug} blocks closing a hollow under the ground (the top one at {@code plugTop}).
      */
-    private static BlockPos wallGround(ServerLevel level, BlockPos bell, List<int[]> cols, int i, BlockPos g) {
-        List<Integer> ys = new ArrayList<>();
-        for (int k = i - 6; k <= i + 6; k++) {
-            if (k == i) {
-                continue;
+    private record WallSpot(BlockPos g, int fill, int plug, int plugTop) {
+    }
+
+    /**
+     * Where column {@code i} of the ring stands, on its ground at height {@code gy}, or null to leave it open:
+     * - in a dip (2 or more below the middle height of the ground 6 columns either side, and below the highest ground
+     *   on each side), a footing goes in up to that height first, so the top of the wall runs level instead of sinking;
+     *   a ravine deeper than 16 is left open;
+     * - over a hollow just under the ground (an overhang, a crust over a pit) that's open to the air close by, the
+     *   hollow under it is closed down to its floor, so nothing walks through beneath (on an outcrop the wall still
+     *   stands on top, so nothing walks over it either);
+     * - never on water, in a building, on a player's or the crews' work; a gateway stands on its street as it lies.
+     */
+    private static WallSpot wallSpot(ServerLevel level, BlockPos bell, List<int[]> cols, int i, int gy, int pf) {
+        int[] c = cols.get(i);
+        BlockPos g = new BlockPos(c[0], gy, c[1]);
+        BlockState gs = level.getBlockState(g);
+        if (gs.is(Blocks.WATER) && pf != 2) {
+            // shallow water (a shore, a pond's edge, up to 3 deep): the column stands on the bed, through the water
+            for (int d = 1; d <= 3 && !wallSolid(level, g); d++) {
+                BlockState s = level.getBlockState(g.below());
+                if (!(s.is(Blocks.WATER) || s.is(Blocks.SEAGRASS) || s.is(Blocks.TALL_SEAGRASS) || s.is(Blocks.KELP)
+                        || s.is(Blocks.KELP_PLANT) || wallSolid(level, g.below()))) {
+                    break;
+                }
+                g = g.below();
             }
-            int[] n = cols.get(Math.floorMod(k, cols.size()));
-            if (level.hasChunkAt(new BlockPos(n[0], 0, n[1]))) {
-                // the ground a column already up stands on, not the top of the wall
-                int cy = Palisades.colY(level, bell, n[0], n[1]);
-                ys.add(cy != Integer.MIN_VALUE ? cy - 1 : groundAt(level, n[0], n[1], false).getY());
+            if (!wallSolid(level, g)) {
+                return null; // deeper: a river or a lake, left open
             }
+            gy = g.getY();
+            gs = level.getBlockState(g);
         }
-        if (ys.size() < 4) {
-            return g;
-        }
-        java.util.Collections.sort(ys);
-        int ref = ys.get(ys.size() / 2);
-        if (g.getY() < ref - 3) {
+        if (gs.isAir() || !gs.getFluidState().isEmpty() || inside(level, g) || inside(level, g.above())) {
             return null;
         }
-        if (g.getY() <= ref + 3) {
-            return g;
+        if (pf == 2) {
+            return new WallSpot(g, 0, 0, 0);
         }
-        for (int y = ref + 3; y >= ref - 3; y--) {
-            BlockPos q = new BlockPos(g.getX(), y, g.getZ());
-            if (wallSolid(level, q) && !wallSolid(level, q.above()) && !wallSolid(level, q.above(2))
-                    && level.getBlockState(q.above()).getFluidState().isEmpty()) {
-                return q;
+        if (!wallBase(level, bell, g, gs)) {
+            return null;
+        }
+        // the ground along the ring round it: its middle height, and the highest on either side
+        List<Integer> ys = new ArrayList<>();
+        int left = Integer.MIN_VALUE, right = Integer.MIN_VALUE;
+        for (int k = -6; k <= 6; k++) {
+            int[] n = cols.get(Math.floorMod(i + k, cols.size()));
+            if (k == 0 || Math.abs(n[0] - c[0]) > 9 || Math.abs(n[1] - c[1]) > 9
+                    || !level.hasChunkAt(new BlockPos(n[0], 0, n[1]))) {
+                continue;
+            }
+            int y = natGround(level, bell, n);
+            ys.add(y);
+            if (k < 0) {
+                left = Math.max(left, y);
+            } else {
+                right = Math.max(right, y);
             }
         }
-        return null;
+        int fill = 0;
+        if (ys.size() >= 4 && left != Integer.MIN_VALUE && right != Integer.MIN_VALUE) {
+            java.util.Collections.sort(ys);
+            int to = Math.min(ys.get((ys.size() - 1) / 2), Math.min(left, right));
+            if (gy < to - 1) {
+                if (to - gy > MAX_FILL) {
+                    return null; // a ravine: too deep to build up from
+                }
+                fill = to - gy;
+                for (int y = gy + 1; y <= to + 1; y++) {
+                    if (inside(level, new BlockPos(c[0], y, c[1]))) {
+                        return null;
+                    }
+                }
+            }
+        }
+        // a hollow under the ground, up to 16 down (under an overhang or a ledge, a crust over a pit)
+        int top = Integer.MIN_VALUE;
+        for (int y = gy - 1; y >= gy - MAX_FILL; y--) {
+            BlockPos q = new BlockPos(c[0], y, c[1]);
+            if (!level.getBlockState(q).getFluidState().isEmpty()) {
+                break; // water under it: left be
+            }
+            if (!wallSolid(level, q)) {
+                top = y;
+                break;
+            }
+        }
+        if (top != Integer.MIN_VALUE) {
+            int floor = top - 1;
+            while (floor > top - MAX_FILL && !wallSolid(level, new BlockPos(c[0], floor, c[1]))) {
+                if (!level.getBlockState(new BlockPos(c[0], floor, c[1])).getFluidState().isEmpty()) {
+                    floor = Integer.MIN_VALUE;
+                    break;
+                }
+                floor--;
+            }
+            boolean loose = false; // sand or gravel just over it would fall in once the wall goes on top
+            for (int y = top + 1; y <= Math.min(gy, top + 3); y++) {
+                loose |= level.getBlockState(new BlockPos(c[0], y, c[1])).getBlock() instanceof net.minecraft.world.level.block.FallingBlock;
+            }
+            if (floor > top - MAX_FILL && wallSolid(level, new BlockPos(c[0], floor, c[1]))
+                    && (loose && gy - top <= 3 || openBeside(level, c[0], c[1], top))) {
+                return new WallSpot(g, fill, top - floor, top); // open to a pit or a cliff close by: closed to its floor
+            }
+        }
+        return new WallSpot(g, fill, 0, 0);
+    }
+
+    /** Is a hollow reaching up to {@code top} open to the air close by (a column within 4 whose ground is lower)? */
+    private static boolean openBeside(ServerLevel level, int x, int z, int top) {
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                if ((dx != 0 || dz != 0) && level.hasChunkAt(new BlockPos(x + dx, 0, z + dz))
+                        && wallFloor(level, x + dx, z + dz).getY() < top) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The ground at this ring column before the wall: under a column already up (and its footing), or from the sky. */
+    private static int natGround(ServerLevel level, BlockPos bell, int[] n) {
+        int y = Palisades.groundY(level, bell, n[0], n[1]);
+        return y != Integer.MIN_VALUE ? y : wallFloor(level, n[0], n[1]).getY();
+    }
+
+    /** The top of the ground at x, z for the wall: down through trees, plants and cacti (water stops it). */
+    private static BlockPos wallFloor(ServerLevel level, int x, int z) {
+        BlockPos p = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z)).below();
+        for (int i = 0; i < 48 && p.getY() > level.getMinBuildHeight(); i++) {
+            BlockState s = level.getBlockState(p);
+            if (!s.getFluidState().isEmpty() || wallSolid(level, p) && !s.is(Blocks.CACTUS) && !s.is(Blocks.BAMBOO)) {
+                break;
+            }
+            p = p.below();
+        }
+        return p;
+    }
+
+    /**
+     * Ground a column of the wall can stand on: the land as the world made it, modded rock too (not a building, a
+     * structure's blocks, nor what a player or the crews put there).
+     */
+    private static boolean wallBase(ServerLevel level, BlockPos bell, BlockPos g, BlockState s) {
+        if (s.hasBlockEntity() || isRoad(level, g) || Repairs.byPlayer(level, g) || Works.placedAt(level, Crimes.main(level, bell), g)) {
+            return false; // (a street: a gateway goes there, or it's left open)
+        }
+        return natural(s) || s.is(BlockTags.OVERWORLD_CARVER_REPLACEABLES) || wallSolid(level, g) && wild(level, g, s);
     }
 
     private static boolean wallSolid(ServerLevel level, BlockPos q) {
@@ -3894,23 +4015,13 @@ final class Builds {
                 || !s.getFluidState().isEmpty() || s.getCollisionShape(level, q).isEmpty());
     }
 
-    private static boolean hole(ServerLevel level, List<int[]> cols, int i, BlockPos g) {
-        int deeper = 0;
-        for (int k : new int[] {i - 1, i + 1}) {
-            int[] n = cols.get(Math.floorMod(k, cols.size()));
-            if (level.hasChunkAt(new BlockPos(n[0], 0, n[1])) && groundAt(level, n[0], n[1], false).getY() - g.getY() >= 3) {
-                deeper++;
-            }
-        }
-        return deeper == 2;
-    }
-
     /** Version of the ring's layout: walls finished under an older one are walked once more and brought up to it. */
-    private static final int WALL_REV = 2;
+    private static final int WALL_REV = 3;
 
     /**
-     * A finished wall walked once more: gateways only where streets cross (a stretch alongside a street was all
-     * gateway before), pillars beside them, and a column on the outside of each diagonal step. A stretch at a time.
+     * A finished wall walked once more: gateways only where streets cross, pillars beside them, a column on the outside
+     * of each diagonal step, a column wherever one can now stand (modded rock, a dip given a footing, over a hollow),
+     * and a column sunk into a dip, or over an open hollow, laid again on a footing. A stretch at a time.
      */
     private static void revise(ServerLevel level, Settlements.Settlement st, BlockPos bell) {
         List<int[]> ls = lobes(st);
@@ -3940,7 +4051,7 @@ final class Builds {
                 st.wallRev = WALL_REV;
                 st.revAt = 0;
                 LifeState.save();
-                VillagesRebuilt.LOG.info("[villages_rebuilt] {} brought its palisade up to date (gateways, pillars, corners)", st.name);
+                VillagesRebuilt.LOG.info("[villages_rebuilt] {} brought its palisade up to date (gateways, footings, gaps)", st.name);
                 return;
             }
             List<int[]> cols = parts.get(part);
@@ -3953,9 +4064,15 @@ final class Builds {
             n++;
             int[] lb = part == 0 ? null : ls.get(part - 1);
             int want = profileAt(level, bell, st, lb, cols, at);
-            int has = Palisades.autoProfile(level, bell, c[0], c[1]);
-            if (has >= 0) {
-                if (want == 2 || want == Palisades.PILLAR || has == 2 || has == Palisades.PILLAR) {
+            Palisades.Col has = Palisades.autoColAt(level, bell, c[0], c[1]);
+            if (has != null) {
+                int gy = has.y - 1 - has.fill;
+                WallSpot sp = wallSpot(level, bell, cols, at, gy, want);
+                if (sp != null && (sp.fill() > has.fill || sp.plug() > 0 && has.plug == 0)) {
+                    // sunk into a dip, or over a hollow open beneath it: laid again on a footing
+                    Palisades.takeDown(level, bell, c[0], c[1]);
+                    Palisades.raiseAuto(level, bell, sp.g(), want, sp.fill(), sp.plug(), sp.plugTop());
+                } else if (want == 2 || want == Palisades.PILLAR || has.profile == 2 || has.profile == Palisades.PILLAR) {
                     Palisades.reprofile(level, bell, c[0], c[1], want);
                 }
                 continue;
@@ -3964,16 +4081,10 @@ final class Builds {
                 continue; // a player's column
             }
             // no column here: a corner the wall now fills, or a stretch it couldn't stand on before
-            BlockPos g = wallGround(level, bell, cols, at, groundAt(level, c[0], c[1], false));
-            if (g == null) {
-                continue;
+            WallSpot sp = wallSpot(level, bell, cols, at, wallFloor(level, c[0], c[1]).getY(), want);
+            if (sp != null) {
+                Palisades.raiseAuto(level, bell, sp.g(), want, sp.fill(), sp.plug(), sp.plugTop());
             }
-            BlockState gs = level.getBlockState(g);
-            if (gs.isAir() || !gs.getFluidState().isEmpty() || want != 2 && !natural(gs) || inside(level, g)
-                    || inside(level, g.above()) || want == 2 || hole(level, cols, at, g)) {
-                continue;
-            }
-            Palisades.raiseAuto(level, bell, g, want);
         }
         LifeState.save();
     }
@@ -4119,30 +4230,15 @@ final class Builds {
             VillagesRebuilt.LOG.info("[villages_rebuilt] {} opened gateways in its palisade", st.name);
             return;
         }
-        if (st.wallDone && st.wallTopAt < 0 && st.wallRev < WALL_REV) {
+        if (st.wallDone && st.wallTopAt >= 0) {
+            st.wallTopAt = -1; // the old walk round topping up low stretches: the revision below sees to them now
+            LifeState.save();
+        }
+        if (st.wallDone && st.wallRev < WALL_REV) {
             revise(level, st, bell);
             return;
         }
         if (st.wallDone) {
-            // a wall finished before walls followed the slope: walk round once, topping up the low stretches
-            int done = 0;
-            while (st.wallTopAt < ring.size() && done < 24) {
-                int[] c = ring.get(st.wallTopAt);
-                if (!level.hasChunkAt(new BlockPos(c[0], 0, c[1]))) {
-                    return;
-                }
-                BlockPos g = groundAt(level, c[0], c[1], false);
-                if (!quarterGate(bell, c, st.wallR) && level.getBlockState(g.above()).is(wall.getBlock())) {
-                    raise(level, g, wallTop(level, ring, st.wallTopAt, g), wall);
-                }
-                st.wallTopAt++;
-                done++;
-            }
-            if (st.wallTopAt >= ring.size()) {
-                st.wallTopAt = -1;
-                VillagesRebuilt.LOG.info("[villages_rebuilt] {} topped up its palisade", st.name);
-            }
-            LifeState.save();
             return;
         }
         // raising: one column a second (see palisadeTick), for as long as these 10 s checks keep passing
@@ -4191,18 +4287,15 @@ final class Builds {
                 break; // wait for that land to be loaded
             }
             int pf = profileAt(level, bell, st, lobe ? lb : null, raising, st.wallAt);
-            boolean gate = pf == 2;
             st.wallAt++;
-            BlockPos g = wallGround(level, bell, raising, st.wallAt - 1, groundAt(level, c[0], c[1], false));
-            if (g == null) {
-                continue; // a pit, or a solid outcrop: left as it is
+            if (Palisades.colAt(level, c[0], c[1])) {
+                continue; // a column already stands here (a player's, or one of an older ring)
             }
-            BlockState gs = level.getBlockState(g);
-            if (gs.isAir() || !gs.getFluidState().isEmpty() || !gate && !natural(gs) || inside(level, g)
-                    || inside(level, g.above()) || hole(level, raising, st.wallAt - 1, g)) {
-                continue; // (in a hole, 3 deep: left open)
+            WallSpot sp = wallSpot(level, bell, raising, st.wallAt - 1, wallFloor(level, c[0], c[1]).getY(), pf);
+            if (sp == null) {
+                continue; // water, a building, a ravine, or what someone built: left as it is
             }
-            Palisades.raiseAuto(level, bell, g, pf);
+            Palisades.raiseAuto(level, bell, sp.g(), pf, sp.fill(), sp.plug(), sp.plugTop());
             placed++;
         }
         if (st.wallAt >= raising.size() && lobe) {
@@ -4214,7 +4307,7 @@ final class Builds {
         }
         if (st.wallAt >= raising.size()) {
             st.wallDone = true;
-            st.wallTopAt = 0; // one walk round to top up any stretch built before walls followed the slope
+            st.wallTopAt = -1;
             VillagesRebuilt.LOG.info("[villages_rebuilt] {} finished its palisade", st.name);
             for (ServerPlayer pl : level.getEntitiesOfClass(ServerPlayer.class, new AABB(bell).inflate(160, 64, 160))) {
                 pl.sendSystemMessage(Msg.of("The villagers of " + Msg.g(st.name) + " **have finished their palisade.**"));
