@@ -1684,7 +1684,7 @@ final class Jails {
                     continue;
                 }
                 BlockPos spot = front(level, left.get(0), main, 4);
-                tr = new long[] {spot.asLong(), now + 400};
+                tr = new long[] {spot.asLong(), now + 400, 0}; // {where, next step at, 0 opening / 1 sentence / 2 carry out}
                 TRIALS.put(vk, tr);
                 BlockPos look = left.get(0).room();
                 int i = 0;
@@ -1709,10 +1709,19 @@ final class Jails {
             if (now < tr[1]) {
                 continue;
             }
+            BlockPos spot = BlockPos.of(tr[0]);
+            Mob judge = Votes.elderNear(level, bell, spot, 32);
+            if (judge == null) {
+                judge = nearestGuard(level, spot.getCenter(), 24);
+            }
+            String judgeName = judge == null ? null : judge.getName().getString();
             if (left.isEmpty()) {
                 b.trialDone = day;
                 TRIALS.remove(vk);
                 LifeState.save();
+                if (judge != null && tr[2] != 0) {
+                    Votes.speakAt(level, spot, judgeName, judge, "That's the last of them. Back to your day, everyone.");
+                }
                 for (ServerPlayer o : level.players()) {
                     if (o.distanceToSqr(main.getX(), main.getY(), main.getZ()) < 128 * 128) {
                         Works.say(o, "The trial in " + Msg.g(place) + " is over. ~~What they left behind is in the Disposal.~~",
@@ -1735,6 +1744,25 @@ final class Jails {
                 }
                 continue;
             }
+            if (judge != null && tr[2] == 0) {
+                tr[2] = 1;
+                Votes.speakAt(level, spot, judgeName, judge, "Thank you all for coming. " + (left.size() == 1
+                        ? "One prisoner answers" : capital(Votes.words(left.size())) + " prisoners answer")
+                        + " to the village today.");
+                continue;
+            }
+            if (judge != null && tr[2] == 1) {
+                tr[2] = 2;
+                tr[1] = now + 50;
+                String what = c.name.toLowerCase(java.util.Locale.ROOT);
+                String did = killText(c.kills);
+                Votes.speakAt(level, spot, judgeName, judge, "This " + what + (did.isEmpty() ? " was caught within our walls."
+                        : " " + Character.toLowerCase(did.charAt(0)) + java.util.regex.Pattern.compile("\\d+").matcher(did.substring(1))
+                                .replaceAll(mr -> Votes.words(Integer.parseInt(mr.group()))) + ".")
+                        + " The village puts it to death.");
+                continue;
+            }
+            tr[2] = 1;
             Mob g = nearestGuard(level, c.centre(), 16);
             if (g != null) {
                 g.getLookControl().setLookAt(m);
@@ -1745,14 +1773,33 @@ final class Jails {
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, m.getX(), m.getY() + 1, m.getZ(), 20, 0.3, 0.5, 0.3, 0.1);
             level.playSound(null, m.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 1f, 0.8f);
             m.kill();
-            for (ServerPlayer o : level.players()) {
-                if (o.distanceToSqr(m) < 96 * 96) {
-                    Works.say(o, "The village puts the " + Msg.b(name) + " to death." + (k.isEmpty() ? "" : " ~~" + k + ".~~"),
-                            ChatFormatting.GOLD);
+            if (judge == null) {
+                for (ServerPlayer o : level.players()) {
+                    if (o.distanceToSqr(m) < 96 * 96) {
+                        Works.say(o, "The village puts the " + Msg.b(name) + " to death." + (k.isEmpty() ? "" : " ~~" + k + ".~~"),
+                                ChatFormatting.GOLD);
+                    }
+                }
+            } else {
+                Mob j0 = judge;
+                List<net.minecraft.world.entity.npc.Villager> crowd = new ArrayList<>(level.getEntitiesOfClass(
+                        net.minecraft.world.entity.npc.Villager.class, new net.minecraft.world.phys.AABB(spot).inflate(12, 4, 12),
+                        v -> v.isAlive() && !v.isBaby() && !v.isSleeping() && v != j0));
+                if (!crowd.isEmpty()) {
+                    java.util.Random r = new java.util.Random();
+                    var v = crowd.get(r.nextInt(crowd.size()));
+                    Votes.speakAt(level, spot, v.getName().getString(), v, CROWD[r.nextInt(CROWD.length)]);
                 }
             }
             VillagesRebuilt.LOG.info("[villages_rebuilt] Trial Day in {}: the {} was put to death", place, name);
         }
+    }
+
+    private static final String[] CROWD = {"Good riddance.", "Justice is done.", "It won't trouble us again.",
+            "About time.", "Rest easy, everyone.", "One less of them."};
+
+    private static String capital(String s) {
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
     /** A spot {@code out} blocks out from a cell, on the side facing the bell. */

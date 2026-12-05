@@ -85,6 +85,34 @@ final class ClientUi {
     private static int[] colours = new int[0];
     private static long boxesAt;
 
+    /** Action Text's say(Mob, String), looked up once; null when Action Text isn't installed. */
+    private static java.lang.reflect.Method actionSay;
+    private static boolean actionLooked;
+
+    /** A mob's spoken line, put in a bubble over its head by Action Text (when it's installed and switched on). */
+    static void say(Net.Say s) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || !(mc.level.getEntity(s.entity()) instanceof net.minecraft.world.entity.Mob mob)) {
+            return;
+        }
+        if (!actionLooked) {
+            actionLooked = true;
+            try {
+                actionSay = Class.forName("io.github.highverve.actiontext.ActionTextApi")
+                        .getMethod("say", net.minecraft.world.entity.Mob.class, String.class);
+            } catch (ReflectiveOperationException | LinkageError e) {
+                actionSay = null;
+            }
+        }
+        if (actionSay != null) {
+            try {
+                actionSay.invoke(null, mob, s.text());
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                actionSay = null;
+            }
+        }
+    }
+
     static void notice(Net.Notice n) {
         if (n.text().startsWith(Net.TITLE)) {
             String[] t = n.text().substring(Net.TITLE.length()).split("\n", 2);

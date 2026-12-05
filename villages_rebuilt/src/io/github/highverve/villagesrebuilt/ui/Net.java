@@ -404,6 +404,26 @@ public final class Net {
         PacketDistributor.sendToPlayer(p, new Notice(text, color));
     }
 
+    /** A line spoken by a mob: shown in a bubble over its head when Action Text is installed (chat has it either way). */
+    public record Say(int entity, String text) implements CustomPacketPayload {
+        public static final Type<Say> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("villages_rebuilt", "say"));
+        public static final StreamCodec<FriendlyByteBuf, Say> CODEC = StreamCodec.of(
+                (b, s) -> {
+                    b.writeVarInt(s.entity());
+                    b.writeUtf(s.text());
+                },
+                b -> new Say(b.readVarInt(), b.readUtf()));
+
+        @Override
+        public Type<Say> type() {
+            return TYPE;
+        }
+    }
+
+    public static void say(ServerPlayer p, net.minecraft.world.entity.Entity who, String text) {
+        PacketDistributor.sendToPlayer(p, new Say(who.getId(), text));
+    }
+
     public record Chosen(String key, String choice, String text, boolean toggled) implements CustomPacketPayload {
         public static final Type<Chosen> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("villages_rebuilt", "chosen"));
         public static final StreamCodec<FriendlyByteBuf, Chosen> CODEC = StreamCodec.of(
@@ -549,12 +569,13 @@ public final class Net {
 
     /** Mod bus: registers the messages. */
     public static void register(RegisterPayloadHandlersEvent e) {
-        PayloadRegistrar r = e.registrar("10");
+        PayloadRegistrar r = e.registrar("11");
         r.playToClient(Outline.TYPE, Outline.CODEC, (d, ctx) -> ctx.enqueueWork(() -> ClientUi.outline(d)));
         r.playToClient(Profiles.TYPE, Profiles.CODEC, (d, ctx) -> ctx.enqueueWork(() -> ClientUi.open(d)));
         r.playToClient(Ask.TYPE, Ask.CODEC, (a, ctx) -> ctx.enqueueWork(() -> ClientUi.open(a)));
         r.playToClient(Board.TYPE, Board.CODEC, (d, ctx) -> ctx.enqueueWork(() -> ClientUi.open(d)));
         r.playToClient(Notice.TYPE, Notice.CODEC, (d, ctx) -> ctx.enqueueWork(() -> ClientUi.notice(d)));
+        r.playToClient(Say.TYPE, Say.CODEC, (d, ctx) -> ctx.enqueueWork(() -> ClientUi.say(d)));
         r.playToServer(Chosen.TYPE, Chosen.CODEC, (c, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) {
                 Handler h = HANDLERS.get(c.key());

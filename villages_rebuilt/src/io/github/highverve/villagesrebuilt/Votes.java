@@ -751,10 +751,34 @@ final class Votes {
     }
 
     private static void speak(ServerLevel level, BlockPos bell, String who, String line) {
-        for (ServerPlayer pl : level.getEntitiesOfClass(ServerPlayer.class, new AABB(bell).inflate(48, 24, 48))) {
+        speak(level, bell, who, null, line);
+    }
+
+    /** A line said at the vote: in chat, and in a bubble over the speaker's head (when it's a mob and Action Text's in). */
+    private static void speak(ServerLevel level, BlockPos bell, String who, Mob by, String line) {
+        speakAt(level, bell, who, by, line);
+    }
+
+    /** A line said aloud somewhere (a vote, a trial): in chat for those within earshot, and in a bubble over the speaker. */
+    static void speakAt(ServerLevel level, BlockPos at, String who, Mob by, String line) {
+        for (ServerPlayer pl : level.getEntitiesOfClass(ServerPlayer.class, new AABB(at).inflate(48, 24, 48))) {
             pl.sendSystemMessage(Component.literal("[" + who + "] ").withStyle(ChatFormatting.GOLD)
                     .append(Component.literal(line).withStyle(ChatFormatting.WHITE)));
+            if (by != null && by.isAlive() && by.level() == level && pl.distanceToSqr(by) < 64 * 64) {
+                io.github.highverve.villagesrebuilt.ui.Net.say(pl, by, line);
+            }
         }
+    }
+
+    /** The Elder, if they're a villager and at (or near) the bell to read the vote; else null. */
+    private static Mob reader(ServerLevel level, BlockPos bell) {
+        return elderNear(level, bell, bell, 24);
+    }
+
+    /** The village's Elder, if they're a villager and within {@code r} blocks of {@code at}; else null. */
+    static Mob elderNear(ServerLevel level, BlockPos bell, BlockPos at, int r) {
+        Mob e = Rank.elderPlayer(level, bell) != null ? null : Elder.elder(level, bell); // a player Elder speaks for themself
+        return e != null && e.isAlive() && e.blockPosition().distSqr(at) < r * r ? e : null;
     }
 
     private static boolean fighting(Mob m) {
@@ -864,7 +888,8 @@ final class Votes {
         } else {
             line = USUAL[r.nextInt(USUAL.length)];
         }
-        speak(level, s.bell, here.get(r.nextInt(here.size())).getName().getString(), line);
+        Mob who = here.get(r.nextInt(here.size()));
+        speak(level, s.bell, who.getName().getString(), who, line);
     }
 
     /** As voting begins: the turnout goes into what the village is used to (the last ten votes or so weigh most). */
@@ -960,14 +985,34 @@ final class Votes {
         }
         s.voters = v;
         String reader = Rank.elderName(level, s.bell);
-        speak(level, s.bell, reader == null ? "Vote" : reader, (s.pr.items.size() > 1 ? "Item " + (s.idx + 1) + " of "
-                + s.pr.items.size() + ": " : "") + it.label + ", as " + s.pr.byName + " proposes. Who's for it?");
+        int n = s.pr.items.size();
+        String lead = n == 1 ? "" : s.idx == 0 ? "First, " : s.idx == n - 1 ? "And last, " : "Next, ";
+        speak(level, s.bell, reader == null ? "Vote" : reader, reader(level, s.bell),
+                lead + s.pr.byName + " proposes we " + said(it.label) + ". Who's for it?");
         for (ServerPlayer p : present(level, s.bell)) {
             if (Laws.mayVote(level, s.bell, p)) {
                 p.displayClientMessage(Component.literal("Vote with \"@vote yes\" or \"@vote no\" (open chat)")
                         .withStyle(ChatFormatting.YELLOW), true);
             }
         }
+    }
+
+    /** An item's label as it's said aloud, mid-sentence: "Raise the tax to 15%" becomes "raise the tax to 15%". */
+    static String said(String label) {
+        String s = label.replace("Set the targets: ", "Set the targets to ");
+        return s.isEmpty() ? s : Character.toLowerCase(s.charAt(0)) + s.substring(1);
+    }
+
+    private static String capital(String s) {
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
+
+    private static final String[] NUMBERS = {"none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+            "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"};
+
+    /** A vote count as it's said: "four", or digits past twenty. */
+    static String words(int n) {
+        return n >= 0 && n < NUMBERS.length ? NUMBERS[n] : Integer.toString(n);
     }
 
     private static final String[] AYE = {"Aye.", "Aye!", "I'm for it.", "Yes.", "Aye, I say."};
@@ -1017,7 +1062,7 @@ final class Votes {
             boolean yes = judge(level, s.bell, m, s.pr, it);
             s.cast.put(m.getUUID(), yes ? 1 : -1);
             java.util.Random r = new java.util.Random(m.getUUID().getLeastSignificantBits() + s.idx);
-            speak(level, s.bell, m.getName().getString(), yes ? AYE[r.nextInt(AYE.length)] : NAY[r.nextInt(NAY.length)]);
+            speak(level, s.bell, m.getName().getString(), m, yes ? AYE[r.nextInt(AYE.length)] : NAY[r.nextInt(NAY.length)]);
         }
         boolean villagersDone = s.spoken >= s.voters.size();
         boolean playersDone = true;
@@ -1044,8 +1089,14 @@ final class Votes {
         boolean passed = yes > no;
         it.result = (passed ? "Passed " : "Failed ") + yes + " to " + no;
         String reader = Rank.elderName(level, s.bell);
-        speak(level, s.bell, reader == null ? "Vote" : reader, it.label + ": " + (passed ? "passed" : "failed") + ", "
-                + yes + " to " + no + ".");
+        String count = words(yes) + " to " + words(no);
+        int pick = new java.util.Random().nextInt(2);
+        String verdict = yes == no ? "It's a tie, " + count + ", so the motion to " + said(it.label) + " fails."
+                : passed ? (pick == 0 ? "The motion to " + said(it.label) + " carries, " + count + "."
+                        : "Then it's decided, " + count + ". We'll " + said(it.label) + ".")
+                : (pick == 0 ? "The motion to " + said(it.label) + " fails, " + count + "."
+                        : "Then we won't " + said(it.label) + ". " + capital(words(yes)) + " for, " + words(no) + " against.");
+        speak(level, s.bell, reader == null ? "Vote" : reader, reader(level, s.bell), capital(verdict));
         Treasury.note(level, s.bell, "Vote: " + it.label + " — " + it.result.toLowerCase(java.util.Locale.ROOT));
         b.past.add("Day " + (s.pr.day + 1) + ": " + it.label + " — " + it.result.toLowerCase(java.util.Locale.ROOT));
         while (b.past.size() > 40) {
