@@ -16,7 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Village Life: villagers with a bit of a will of their own. They like or dislike you (regard), forgive accidental
+ * Villages: Rebuilt: villagers with a bit of a will of their own. They like or dislike you (regard), forgive accidental
  * hits during fights, accept gifts, follow / stay / go home / guide when asked, take up the arms of fallen guards,
  * and have children now and then. All server-side; Village Voices lets them talk about it.
  */

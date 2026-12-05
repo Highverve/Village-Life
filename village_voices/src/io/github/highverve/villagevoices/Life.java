@@ -23,7 +23,7 @@ import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.Level;
 
 /**
- * Bridge to Village Life (singleplayer: the integrated server). Reads how a mob feels and what it's doing for the
+ * Bridge to Villages: Rebuilt (singleplayer: the integrated server). Reads how a mob feels and what it's doing for the
  * prompt, and carries out the actions the AI agreed to ([FOLLOW], [GUIDE:place]...).
  */
 final class Life {

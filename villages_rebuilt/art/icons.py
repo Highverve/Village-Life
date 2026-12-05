@@ -1,4 +1,4 @@
-"""Draws the village_life item icons (16x16, vanilla style) and a preview sheet."""
+"""Draws the Villages: Rebuilt item icons (16x16, vanilla style) and a preview sheet."""
 import math, os, sys
 from PIL import Image, ImageDraw
 

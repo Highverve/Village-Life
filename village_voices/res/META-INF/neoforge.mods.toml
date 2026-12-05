@@ -5,7 +5,7 @@ license="MIT"
 modId="village_voices"
 version="1.0.0"
 displayName="Village Voices"
-description='''Talk to villagers and named mobs through chat ("@Name ..."), answered by a local AI model, with memory, game awareness and villager-to-villager chatter. Shows its lines with Action Text and acts through Village Life. Client-side, singleplayer.'''
+description='''Talk to villagers and named mobs through chat ("@Name ..."), answered by a local AI model, with memory, game awareness and villager-to-villager chatter. Shows its lines with Action Text and acts through Villages: Rebuilt. Client-side, singleplayer.'''
 [[dependencies.village_voices]]
 modId="neoforge"
 type="required"

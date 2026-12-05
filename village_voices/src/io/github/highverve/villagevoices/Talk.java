@@ -635,8 +635,9 @@ final class Talk {
                 VoicesSettings.get().aiChatLog);
     }
 
+    /** Adds a line to chat history if that's wanted, and always when Action Text's bubbles are off: chat is then the only place to read it. */
     static void log(MutableComponent c, boolean enabled) {
-        if (enabled) {
+        if (enabled || !ActionTextApi.enabled()) {
             Minecraft.getInstance().gui.getChat().addMessage(c);
         }
     }
@@ -646,7 +647,7 @@ final class Talk {
         if (Ai.shouldWarn()) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
-                mc.player.displayClientMessage(Component.literal("Action Text: local AI not reachable at "
+                mc.player.displayClientMessage(Component.literal("Village Voices: local AI not reachable at "
                         + VoicesSettings.get().aiUrl + " (using normal lines)").withStyle(ChatFormatting.YELLOW), true);
             }
         }

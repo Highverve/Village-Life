@@ -8,7 +8,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 
-/** Village Life events (gifts, accidents, guiding...) turned into something the mob says. */
+/** Villages: Rebuilt events (gifts, accidents, guiding...) turned into something the mob says. */
 final class Reactions {
     private static final Random RNG = new Random();
     private static final String[] ACCIDENT = {"Hey! Watch the blade!", "Careful with that thing!", "Oof! Mind your swing!",

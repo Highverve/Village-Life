@@ -6,7 +6,7 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 
-/** Keeps a talking mob still and facing someone (done by Village Life on the integrated server). */
+/** Keeps a talking mob still and facing someone (done by Villages: Rebuilt on the integrated server). */
 final class Holds {
     private Holds() {
     }

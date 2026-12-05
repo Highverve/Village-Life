@@ -62,7 +62,8 @@ final class Chatter {
             run(mc, conv, now);
             return;
         }
-        if (!cfg.aiChatter || !Ai.enabled() || mc.isPaused()) {
+        // villager-to-villager chatter is something seen in bubbles; with them off it would only clutter chat
+        if (!cfg.aiChatter || !Ai.enabled() || !ActionTextApi.enabled() || mc.isPaused()) {
             return;
         }
         if (nextTry < 0) {
@@ -161,7 +162,7 @@ final class Chatter {
         return known.equals(you) ? s : s.replace(you, known);
     }
 
-    /** How the two get along, from Village Life (friends, rivals, partners). */
+    /** How the two get along, from Villages: Rebuilt (friends, rivals, partners). */
     private static String bondLine(Conv c) {
         var srv = Life.srv();
         if (srv == null) {

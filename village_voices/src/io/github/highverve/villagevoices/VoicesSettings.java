@@ -18,8 +18,10 @@ public final class VoicesSettings {
     public boolean aiEnabled = true;
     /** Base URL of the OpenAI-compatible API. LM Studio: http://127.0.0.1:1234/v1  Ollama: http://127.0.0.1:11434/v1 */
     public String aiUrl = "http://127.0.0.1:1234/v1";
-    /** Model id as the server lists it. */
+    /** Model id as the server lists it. If the server doesn't have it, the first model it lists is used; blank = always that. */
     public String aiModel = "action-text";
+    /** Sent as "Authorization: Bearer ..." when set, for servers that want a key (cloud or remote). Local servers don't. */
+    public String aiApiKey = "";
     /** Appends Qwen3's "/no_think" switch so replies come quickly. Turn off for other model families. */
     public boolean aiNoThink = true;
     public double aiTemperature = 0.8;
@@ -119,13 +121,22 @@ public final class VoicesSettings {
         }
     }
 
-    private static void sanitize() {
+    /** Every setting back to a fresh install's (the config screen's Reset to Defaults); saved on Done. */
+    static void reset() {
+        instance = new VoicesSettings();
+        sanitize();
+    }
+
+    static void sanitize() {
         VoicesSettings s = instance;
         if (s.aiUrl == null || s.aiUrl.isBlank()) {
             s.aiUrl = "http://127.0.0.1:1234/v1";
         }
         if (s.aiModel == null) {
             s.aiModel = "action-text";
+        }
+        if (s.aiApiKey == null) {
+            s.aiApiKey = "";
         }
         if (s.aiStartCommand == null || s.aiStartCommand.isBlank()) {
             s.aiStartCommand = writeStartScript();

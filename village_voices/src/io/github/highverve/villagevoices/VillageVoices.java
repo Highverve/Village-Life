@@ -19,15 +19,18 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Village Voices: talk to villagers and named mobs through chat ("@Name ..."), answered by a local AI model with
- * memory and awareness of the world. Lines appear through Action Text; actions go through Village Life.
+ * memory and awareness of the world. Lines appear through Action Text; actions go through Villages: Rebuilt.
  */
 @Mod(value = VillageVoices.MODID, dist = Dist.CLIENT)
 public final class VillageVoices {
     public static final String MODID = "village_voices";
     public static final Logger LOG = LoggerFactory.getLogger(MODID);
 
-    public VillageVoices(IEventBus modBus) {
+    public VillageVoices(IEventBus modBus, net.neoforged.fml.ModContainer container) {
         VoicesSettings.load();
+        // the Config button in the Mods list
+        container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+                (mod, parent) -> new VoicesConfigScreen(parent));
         var bus = NeoForge.EVENT_BUS;
         bus.addListener(EventPriority.NORMAL, false, ScreenEvent.Init.Post.class, Talk::onScreenInit);
         bus.addListener(EventPriority.HIGH, false, ClientChatEvent.class, Talk::onChat);

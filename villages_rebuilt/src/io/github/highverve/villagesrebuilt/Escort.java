@@ -11,7 +11,7 @@ import net.minecraft.world.entity.Mob;
 
 /**
  * Guards who agreed to come along (follow / patrol with you). Guard Villagers only lets heroes of the village lead
- * its guards, so Village Life walks them itself: close behind, catching up if left far behind, pausing to fight.
+ * its guards, so Villages: Rebuilt walks them itself: close behind, catching up if left far behind, pausing to fight.
  */
 final class Escort {
     private static final Map<UUID, UUID> GUARDS = new ConcurrentHashMap<>();
