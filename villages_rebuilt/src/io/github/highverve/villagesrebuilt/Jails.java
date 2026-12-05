@@ -1822,6 +1822,7 @@ final class Jails {
     static String cured(ServerLevel level, Mob z, net.minecraft.world.entity.npc.Villager v) {
         if (z.getPersistentData().getBoolean(JAILNAME)) {
             v.setCustomName(null); // the jail's "Zombie Villager" isn't a name
+            Gender.give(v);
         }
         v.getPersistentData().remove(JAILNAME);
         v.getPersistentData().remove(PRISONER);

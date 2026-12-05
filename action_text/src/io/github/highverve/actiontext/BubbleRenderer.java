@@ -245,7 +245,7 @@ public final class BubbleRenderer {
 
     /** A translucent rounded panel from (x0, y0) to (x1, y1), drawn just behind the text. */
     private static void panel(Matrix4f m, MultiBufferSource buffers, float x0, float y0, float x1, float y1, int textAlpha,
-            int light, boolean front) {
+            int light, boolean front, float depth) {
         double base = Math.max(0, Math.min(1, Settings.get().panelOpacity));
         double strong = Math.max(base, Math.min(1, Settings.get().focusPanelOpacity));
         int a = (int) (textAlpha * (base + (strong - base) * PANEL_BOOST));
@@ -255,7 +255,7 @@ public final class BubbleRenderer {
         int color = (a << 24) | panelRgb();
         VertexConsumer vc = buffers.getBuffer(SCREEN > 0 ? RenderType.gui()
                 : front ? RenderType.textBackgroundSeeThrough() : RenderType.textBackground());
-        float z = SCREEN > 0 ? 0f : 0.01f;
+        float z = SCREEN > 0 ? 0f : depth;
         float[][] rows = cornerRows();
         float top = y0, bottom = y1;
         for (float[] row : rows) {
@@ -315,6 +315,15 @@ public final class BubbleRenderer {
         }
         Matrix4f matrix = pose.last().pose();
         Matrix4f textMatrix = SCREEN > 0 ? new Matrix4f(matrix).translate(0, 0, 0.1f) : matrix;
+        // Layers in the world sit a step apart (panel, then shadow, then text), far enough for the depth
+        // buffer to keep them in order. Its precision falls off with the square of the distance, so the
+        // step grows with it: 2 mm up close, about 4 mm at 32 blocks, 9 mm at 48.
+        float step = 0f;
+        if (SCREEN <= 0) {
+            double d = matrix.getTranslation(new org.joml.Vector3f()).length();
+            step = (float) (Math.max(0.002, d * d * 4e-6) / base);
+        }
+        Matrix4f shadowMatrix = SCREEN > 0 ? textMatrix : new Matrix4f(matrix).translate(0, 0, step);
         int black = alpha << 24;
         int white = (alpha << 24) | 0xFFFFFF;
         if (wantsPanel(bubble, text)) {
@@ -322,24 +331,27 @@ public final class BubbleRenderer {
             for (FormattedCharSequence seq : lines) {
                 maxW = Math.max(maxW, font.width(seq));
             }
-            panel(matrix, buffers, -maxW / 2f - 4, -total - 2, maxW / 2f + 4, 2, alpha, light, front);
+            panel(matrix, buffers, -maxW / 2f - 4, -total - 2, maxW / 2f + 4, 2, alpha, light, front, step * 2);
         }
+        // Every shadow first, as a batch of its own, then the text. Translucent text is sorted glyph by glyph
+        // when a batch is drawn, so a shadow sharing the text's batch can land on top of its letter (the
+        // see-through and on-screen modes have no depth test to settle it). Separate batches can't swap.
+        Font.DisplayMode shadowMode = SCREEN <= 0 && front ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL;
+        Font.DisplayMode textMode = SCREEN > 0 ? Font.DisplayMode.NORMAL
+                : front ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET;
         for (int i = 0; i < lines.size(); i++) {
             FormattedCharSequence seq = lines.get(i);
             FormattedCharSequence sh = i < shade.size() ? shade.get(i) : seq;
             float x = -font.width(seq) / 2f;
-            float y = i * lh - total;
-            // Shadow first, then the text drawn with polygon offset so it always sits in front of its shadow.
-            if (SCREEN > 0) {
-                font.drawInBatch(sh, x + 1f, y + 1f, black, false, textMatrix, buffers, Font.DisplayMode.NORMAL, 0, light);
-                font.drawInBatch(seq, x, y, white, false, textMatrix, buffers, Font.DisplayMode.NORMAL, 0, light);
-            } else if (front) {
-                font.drawInBatch(sh, x + 1f, y + 1f, black, false, matrix, buffers, Font.DisplayMode.SEE_THROUGH, 0, light);
-                font.drawInBatch(seq, x, y, white, false, matrix, buffers, Font.DisplayMode.SEE_THROUGH, 0, light);
-            } else {
-                font.drawInBatch(sh, x + 1f, y + 1f, black, false, matrix, buffers, Font.DisplayMode.NORMAL, 0, light);
-                font.drawInBatch(seq, x, y, white, false, matrix, buffers, Font.DisplayMode.POLYGON_OFFSET, 0, light);
-            }
+            font.drawInBatch(sh, x + 1f, i * lh - total + 1f, black, false, shadowMatrix, buffers, shadowMode, 0, light);
+        }
+        if (buffers instanceof MultiBufferSource.BufferSource source) {
+            source.endLastBatch();
+        }
+        for (int i = 0; i < lines.size(); i++) {
+            FormattedCharSequence seq = lines.get(i);
+            float x = -font.width(seq) / 2f;
+            font.drawInBatch(seq, x, i * lh - total, white, false, SCREEN > 0 ? textMatrix : matrix, buffers, textMode, 0, light);
         }
         pose.popPose();
     }

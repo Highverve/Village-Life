@@ -95,6 +95,8 @@ public final class VillagesRebuilt {
                 Conversions::onJoin);
         bus.addListener(EventPriority.HIGH, false, net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class,
                 Zombies::onJoin);
+        bus.addListener(EventPriority.LOW, false, net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class,
+                Gender::onJoin);
         bus.addListener(EventPriority.HIGH, false, net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class,
                 GuardWeapons::onShot);
         bus.addListener(EventPriority.NORMAL, false, net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class,

@@ -24,6 +24,7 @@ final class Family {
     static void onBaby(BabyEntitySpawnEvent e) {
         if (e.getChild() instanceof Villager child && e.getParentA() instanceof Villager a
                 && e.getParentB() instanceof Villager b && !child.level().isClientSide()) {
+            Gender.give(child); // named now, so the family remembers the right name
             record(a, b, child);
         }
     }
