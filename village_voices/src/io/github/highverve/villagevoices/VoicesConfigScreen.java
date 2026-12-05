@@ -370,7 +370,9 @@ final class VoicesConfigScreen extends Screen {
 
         private double current() {
             double v = min + value * (max - min);
-            return Math.max(min, Math.min(max, Math.round(v / step) * step));
+            v = Math.round(v / step) * step;
+            v = Math.round(v * 1000) / 1000.0; // no 0.30000000000000004
+            return Math.max(min, Math.min(max, v));
         }
 
         @Override

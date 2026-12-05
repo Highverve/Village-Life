@@ -103,7 +103,13 @@ public final class Settings {
         }
     }
 
-    private static void sanitize() {
+    /** Every setting back to a fresh install's (the config screen's Reset to Defaults); saved on Done. */
+    static void reset() {
+        instance = new Settings();
+        sanitize();
+    }
+
+    static void sanitize() {
         Settings s = instance;
         s.range = Math.max(4, Math.min(64, s.range));
         s.idleMinSeconds = Math.max(3, s.idleMinSeconds);

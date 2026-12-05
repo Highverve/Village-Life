@@ -27,8 +27,11 @@ public final class ActionText {
     static final KeyMapping TOGGLE_KEY = new KeyMapping("key.action_text.toggle",
             InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), "key.categories.action_text");
 
-    public ActionText(IEventBus modBus) {
+    public ActionText(IEventBus modBus, net.neoforged.fml.ModContainer container) {
         Settings.load();
+        // the Config button in the Mods list
+        container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+                (mod, parent) -> new ActionTextConfigScreen(parent));
         modBus.addListener(EventPriority.NORMAL, false, RegisterClientReloadListenersEvent.class,
                 e -> e.registerReloadListener(LineBank.INSTANCE));
         modBus.addListener(EventPriority.NORMAL, false, RegisterKeyMappingsEvent.class,
