@@ -95,6 +95,17 @@ public class BoardScreen extends UiScreen {
         return 0;
     }
 
+    /**
+     * The line under the title: on a board of several pages (the Ledger), the page open, its first page keeping the
+     * board's own line ("Hamlet Ledger"); a board of one page keeps its own.
+     */
+    private String subtitle() {
+        if (board.pages().size() > 1 && page > 0 && cur().name() != null && !cur().name().isEmpty()) {
+            return cur().name();
+        }
+        return board.subtitle();
+    }
+
     private boolean onHome() {
         return !grid().isEmpty();
     }
@@ -363,8 +374,8 @@ public class BoardScreen extends UiScreen {
 
     @Override
     protected void extras(GuiGraphics g, int mouseX, int mouseY) {
-        if (!board.subtitle().isEmpty()) {
-            g.drawCenteredString(font, board.subtitle(), left + panelW / 2, top + 20, DIM);
+        if (!subtitle().isEmpty()) {
+            g.drawCenteredString(font, subtitle(), left + panelW / 2, top + 20, DIM);
         }
         int y = rowsY;
         ItemStack tip = null;
@@ -552,9 +563,10 @@ public class BoardScreen extends UiScreen {
                 textTip = "Testing (creative)";
             }
         }
-        if (onHome() && cur().icon() != null && cur().icon().startsWith("banner:")) {
-            // the village's seal, just right of its name
-            ItemStack seal = banner(cur().icon());
+        String sealSpec = board.pages().isEmpty() ? null : board.pages().get(0).icon();
+        if (sealSpec != null && sealSpec.startsWith("banner:")) {
+            // the village's seal, just right of its name (on every page of its Ledger)
+            ItemStack seal = banner(sealSpec);
             int sx = left + panelW / 2 + font.width(title) / 2 + 4, sy = top + 3;
             g.renderItem(seal, sx, sy);
             if (mouseX >= sx && mouseX < sx + 16 && mouseY >= sy && mouseY < sy + 16 && textTip == null) {

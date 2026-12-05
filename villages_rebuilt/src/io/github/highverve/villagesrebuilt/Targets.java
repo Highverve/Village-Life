@@ -289,13 +289,15 @@ final class Targets {
 
     // ---------------------------------------------------------------- the Targets page
 
-    private record Edit(String dim, BlockPos main) {
+    /** Who's editing the targets, where; {@code vote}: putting them to the village's vote rather than setting them. */
+    private record Edit(String dim, BlockPos main, boolean vote) {
     }
 
     private static final Map<UUID, Edit> EDITING = new HashMap<>();
 
     static void init() {
         Net.on("targetsave", (p, choice, text, t) -> saved(p, choice));
+        Net.on("targetvote", (p, choice, text, t) -> proposed(p, choice));
     }
 
     /** Spawn egg item id -> the entity type it hatches, and back; built once from the item registry. */
@@ -345,8 +347,13 @@ final class Targets {
 
     /** Threats → Targets: the nine slots, and every spawn egg in the game to drag onto them. */
     static void open(ServerPlayer p, ServerLevel level, BlockPos bell) {
+        open(p, level, bell, false);
+    }
+
+    /** Call a Vote → Change the Targets: the same screen, set as you'd have them, then put to the vote. */
+    static void open(ServerPlayer p, ServerLevel level, BlockPos bell, boolean vote) {
         BlockPos main = Crimes.main(level, bell);
-        EDITING.put(p.getUUID(), new Edit(level.dimension().location().toString(), main));
+        EDITING.put(p.getUUID(), new Edit(level.dimension().location().toString(), main, vote));
         Book b = of(Builds.vkey(level, main));
         List<String> data = new ArrayList<>(), none = new ArrayList<>();
         for (int i = 0; i < SLOTS; i++) {
@@ -362,24 +369,16 @@ final class Targets {
         }
         eggs.sort((a, c) -> name(typeOfEgg(a)).compareToIgnoreCase(name(typeOfEgg(c))));
         // selected = 1: read-only, for anyone who can't set the targets
-        Net.edit(p, new Net.Profiles(Standing.placeName(level, main) + ": Targets",
-                Roles.can(level, main, p, Roles.MARSHAL) ? 0 : 1, data, none, eggs, List.of()));
+        Net.edit(p, new Net.Profiles(Standing.placeName(level, main) + (vote ? ": Targets, for a Vote" : ": Targets"),
+                vote ? 2 : Roles.can(level, main, p, Roles.MARSHAL) ? 0 : 1, data, none, eggs, List.of()));
     }
 
     private static String typeOfEgg(String egg) {
         return egg == null ? "" : eggs().getOrDefault(egg, "");
     }
 
-    private static void saved(ServerPlayer p, String choice) {
-        Edit e = EDITING.get(p.getUUID());
-        ServerLevel level = p.serverLevel();
-        if (e == null || !e.dim().equals(level.dimension().location().toString())) {
-            return;
-        }
-        if (!Roles.can(level, e.main(), p, Roles.MARSHAL)) {
-            Works.say(p, "Only the Marshal, an Advisor or the Elder may set the village's targets.", ChatFormatting.RED);
-            return;
-        }
+    /** The kinds of mob a saved Targets screen holds, in order, at most nine. */
+    private static List<String> typesOf(String choice) {
         List<String> types = new ArrayList<>();
         for (String egg : choice.split("\n", -1)) {
             String t = egg.isEmpty() ? "" : typeOfEgg(egg);
@@ -387,6 +386,29 @@ final class Targets {
                 types.add(t);
             }
         }
+        return types;
+    }
+
+    private static void proposed(ServerPlayer p, String choice) {
+        Edit e = EDITING.get(p.getUUID());
+        ServerLevel level = p.serverLevel();
+        if (e == null || !e.vote() || !e.dim().equals(level.dimension().location().toString())) {
+            return;
+        }
+        Votes.proposeTargets(level, e.main(), p, String.join(",", typesOf(choice)));
+    }
+
+    private static void saved(ServerPlayer p, String choice) {
+        Edit e = EDITING.get(p.getUUID());
+        ServerLevel level = p.serverLevel();
+        if (e == null || e.vote() || !e.dim().equals(level.dimension().location().toString())) {
+            return;
+        }
+        if (!Roles.can(level, e.main(), p, Roles.MARSHAL)) {
+            Works.say(p, "Only the Marshal, an Advisor or the Elder may set the village's targets.", ChatFormatting.RED);
+            return;
+        }
+        List<String> types = typesOf(choice);
         Book b = of(Builds.vkey(level, e.main()));
         b.types = types;
         if (!types.contains(b.pest)) {
@@ -414,12 +436,19 @@ final class Targets {
             if (b.types.contains(type) || b.types.size() >= SLOTS) {
                 return -60;
             }
-            return -15 + Math.min(45, kills * 15) + (monster ? 15 : 0) + (type.equals(b.pest) ? 10 : 0) + (ago <= 1 ? 5 : 0);
+            return addNeed(level, main, b, type);
         }
         if (!b.types.contains(type)) {
             return -60;
         }
         return (ago >= 7 ? 20 : -10) - Math.min(30, kills * 10) - (type.equals(b.pest) ? 10 : 0);
+    }
+
+    private static int addNeed(ServerLevel level, BlockPos main, Book b, String type) {
+        int kills = killsBy(level, main, type);
+        boolean monster = EntityType.byString(type).map(t -> t.getCategory() == MobCategory.MONSTER).orElse(false);
+        long ago = level.getDayTime() / 24000L - b.seen.getOrDefault(type, -100L);
+        return -15 + Math.min(45, kills * 15) + (monster ? 15 : 0) + (type.equals(b.pest) ? 10 : 0) + (ago <= 1 ? 5 : 0);
     }
 
     /** Uncommonly a villager wants a kind seen here targeted (most of all a killer), or an old one dropped. */
@@ -472,6 +501,59 @@ final class Targets {
             out.add(item(t, false));
         }
         return out;
+    }
+
+    /** The village's targets now. */
+    static List<String> current(ServerLevel level, BlockPos bell) {
+        return new ArrayList<>(of(level, bell).types);
+    }
+
+    /** A whole new list of targets ("a,b,c" type ids), as a vote proposes it. */
+    static List<String> listOf(String arg) {
+        List<String> out = new ArrayList<>();
+        for (String t : arg == null ? new String[0] : arg.split(",")) {
+            if (!t.isBlank() && !out.contains(t) && out.size() < SLOTS) {
+                out.add(t.trim());
+            }
+        }
+        return out;
+    }
+
+    /** "Set the targets: zombies, skeletons", or clear them, for a vote's item. */
+    static String listLabel(String arg) {
+        List<String> l = listOf(arg);
+        return l.isEmpty() ? "Clear the targets" : "Set the targets: " + String.join(", ", l.stream().map(Targets::plural).toList());
+    }
+
+    /** How much the village wants the targets set this way: each kind added or dropped, on average (-60 if no change). */
+    static int listNeed(ServerLevel level, BlockPos bell, String arg) {
+        BlockPos main = Crimes.main(level, bell);
+        Book b = of(Builds.vkey(level, main));
+        List<String> want = listOf(arg);
+        int sum = 0, n = 0;
+        for (String t : want) {
+            if (!b.types.contains(t)) {
+                sum += addNeed(level, main, b, t);
+                n++;
+            }
+        }
+        for (String t : b.types) {
+            if (!want.contains(t)) {
+                sum += voteNeed(level, bell, t, false);
+                n++;
+            }
+        }
+        return n == 0 ? -60 : sum / n;
+    }
+
+    /** A vote on the whole list passed. */
+    static void applyList(ServerLevel level, BlockPos bell, String arg) {
+        Book b = of(level, bell);
+        b.types = listOf(arg);
+        if (!b.types.contains(b.pest)) {
+            b.pest = "";
+        }
+        LifeState.save();
     }
 
     /** A target vote passed. */

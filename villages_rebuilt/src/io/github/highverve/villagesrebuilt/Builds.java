@@ -3326,17 +3326,26 @@ final class Builds {
         }
         String style = styleOf(level, bell);
         Plans plans = plans(level, style);
+        String exact = null;
+        if (role.startsWith("tpl:")) { // an exact plan, chosen on the Call a Vote page: "tpl:home:<plan>"
+            String[] f = role.split(":", 3);
+            if (f.length < 3) {
+                return;
+            }
+            role = f[1];
+            exact = f[2];
+        }
         List<String> from = switch (role) {
             case "home" -> plans.homes();
             case "farm" -> plans.farms();
             default -> plans.jobs();
         };
-        if (from.isEmpty()) {
+        if (from.isEmpty() || exact != null && !from.contains(exact)) {
             return;
         }
         Wish wish = new Wish();
         wish.role = role;
-        wish.id = pickOf(from);
+        wish.id = exact != null ? exact : pickOf(from);
         wish.what = "a " + plainName(wish.id, style);
         wish.by = "";
         wish.byName = byName;

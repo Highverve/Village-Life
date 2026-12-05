@@ -46,7 +46,10 @@ final class Ledger {
         return r != null && r.distSqr(bell) < 200 * 200 ? r : bell;
     }
     /** Page numbers, for coming back to a page. */
-    static final int PATHWAYS = 6, PALISADES = 7, DECONSTRUCTION = 8, RECRUITS = 9, RECRUIT = 10, POLITICS = 11, LAWS = 12, TRIBUTE = 13, ROLES = 14, APPOINT = 15, VOTES = 16, PROPOSE = 17, RECORD = 18, CALENDAR = 19, EXPEDITIONS = 20, EXPEDITION = 21, REALM = 22, DETAILS = 23, SIGNAGE = 24, PAL_HISTORY = 25, TESTING = 26, SIGN_STYLE = 27, AUXILIARY = 28, WATCH = 29, VILLAGERS = 1;
+    static final int BUILDINGS = 5, PATHWAYS = 6, PALISADES = 7, DECONSTRUCTION = 8, RECRUITS = 9, RECRUIT = 10, POLITICS = 11, LAWS = 12, TRIBUTE = 13, ROLES = 14, APPOINT = 15, VOTES = 16, PROPOSE = 17, RECORD = 18, CALENDAR = 19, EXPEDITIONS = 20, EXPEDITION = 21, REALM = 22, DETAILS = 23, SIGNAGE = 24, PAL_HISTORY = 25, TESTING = 26, SIGN_STYLE = 27, AUXILIARY = 28, WATCH = 29, VILLAGERS = 1;
+    /** Call a Vote's own pages. */
+    static final int PROPOSE_ALLY = 30, PROPOSE_BUILD = 31, PROPOSE_PARDON = 32, PROPOSE_NAME = 33, PROPOSE_TITLE = 34,
+            PROPOSE_HOLDER = 35, PROPOSE_BANISH = 36, PAST_VOTES = 37;
     /** Villagers called to the bell (from the Ledger), so a ring sending everyone home can let them go. */
     private static final java.util.Set<UUID> CALLED = new java.util.HashSet<>();
 
@@ -183,10 +186,11 @@ final class Ledger {
                 out.computeIfAbsent((long) ex[0], x -> new ArrayList<>()).add(new String[] {(String) ex[1], (String) ex[2]});
             }
         }
-        Votes.Proposal v = Votes.book(level, bell).next;
-        if (v != null && "scheduled".equals(v.state) && v.day >= today && v.day <= today + ahead) {
-            out.computeIfAbsent(v.day, x -> new ArrayList<>()).add(new String[] {"Vote at " + Laws.clock(
-                    Votes.voteTime(level, bell)), v.byName + " proposes to " + Votes.kindName(v.kind)});
+        for (Votes.Proposal v : Votes.scheduled(Votes.book(level, bell))) {
+            if (v.day >= today && v.day <= today + ahead) {
+                out.computeIfAbsent(v.day, x -> new ArrayList<>()).add(new String[] {"Vote at " + Laws.clock(
+                        Votes.voteTime(level, bell)), v.byName + " proposes to " + Votes.kindName(v.kind)});
+            }
         }
         return out;
     }
@@ -378,7 +382,23 @@ final class Ledger {
                         .withBack(SIGNAGE),
                 new Net.Page("Auxiliary", Auxiliary.rows(level, bell, p), Auxiliary.buttons()).withIcon("villages_rebuilt:aux_builder"),
                 new Net.Page("Night Watch", Watch.rows(level, bell, p), Watch.buttons(Roles.can(level, bell, p, Roles.MARSHAL)))
-                        .withIcon("minecraft:lantern").withFixed(Watch.FIXED).withBack(RECRUITS))),
+                        .withIcon("minecraft:lantern").withFixed(Watch.FIXED).withBack(RECRUITS),
+                new Net.Page("Recruit an Ally", Recruits.voteOffers(level, bell), List.of(), true).withIcon("minecraft:emerald")
+                        .withFixed(1).withBack(PROPOSE),
+                new Net.Page("Construct a Building", Votes.buildOptions(level, bell), List.of(), true).withIcon("minecraft:bricks")
+                        .withFixed(1).withBack(PROPOSE),
+                new Net.Page("Pardon a Prisoner", Votes.pardonOptions(level, bell), List.of()).withIcon("minecraft:iron_bars")
+                        .withFixed(1).withBack(PROPOSE),
+                new Net.Page("Propose a New Name", Votes.nameOptions(level, bell), List.of()).withIcon("minecraft:name_tag")
+                        .withFixed(1).withBack(PROPOSE),
+                new Net.Page("Propose a Title", Roles.titleRows(level, bell, p, Votes.titlePick(p)), List.of())
+                        .withIcon("minecraft:golden_helmet").withFixed(1).withBack(PROPOSE),
+                new Net.Page("Propose a " + Roles.name(Votes.titlePick(p)), Votes.holderOptions(level, bell, p), List.of(), true)
+                        .withIcon(Roles.icon(Votes.titlePick(p))).withFixed(1).withBack(PROPOSE_TITLE),
+                new Net.Page("Banish a Villager", Votes.banishOptions(level, bell, p), List.of(), true)
+                        .withIcon("minecraft:barrier").withFixed(1).withBack(PROPOSE),
+                new Net.Page("Past Votes", Votes.past(level, bell), List.of(), true).withIcon("minecraft:bell")
+                        .withBack(VOTES))),
                 page));
     }
 

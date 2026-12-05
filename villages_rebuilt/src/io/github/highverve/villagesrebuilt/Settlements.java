@@ -317,6 +317,11 @@ final class Settlements {
 
     private static void onBuildingChosen(ServerPlayer p, String choice, String text, boolean toggled) {
         BuildAsk a = BUILD_ASKS.remove(p.getUUID());
+        if (a != null && choice.isEmpty() && p.level() instanceof ServerLevel lv
+                && lv.dimension().location().toString().equals(a.dim())) {
+            Ledger.show(lv, a.bell(), p, Ledger.BUILDINGS); // cancelled: back to the Buildings page
+            return;
+        }
         if (a == null || choice.isEmpty() || !(p.level() instanceof ServerLevel level)
                 || !level.dimension().location().toString().equals(a.dim()) || !Roles.can(level, a.bell(), p, Roles.PLANNER)) {
             return;

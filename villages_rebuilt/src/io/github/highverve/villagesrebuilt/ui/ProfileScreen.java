@@ -22,7 +22,8 @@ public class ProfileScreen extends UiScreen {
     private static final int PAD = 10, CELL = 18, SLOT = 20, LEFT_W = 100, DARK = 0x60000000, SLOT_BG = 0x45000000,
             HOVER = 0x40FFFFFF, PICKED = 0xA0E8C170, STOCK = 0x70B06A20,
             NONE = 0x50202020;
-    private static final String[] LAYER = {"Bottom", "Second", "Third", "Fourth", "Top"}, SIGN = {"Business", "Resident"};
+    private static final String[] LAYER = {"Bottom", "Second", "Third", "Fourth", "Top"}, SIGN = {"Business", "Resident"},
+            PATH = {"Path", "Slope"};
     /** A profile's name and its five blocks. */
     private static final int STRIDE = 6;
 
@@ -43,26 +44,32 @@ public class ProfileScreen extends UiScreen {
     private int gridX, gridY, cols, rows, pages;
     /** The signage picker: two slots (business, resident sign), no profiles. */
     private final boolean signs;
+    /** The path picker: two slots (the path block, the slope block), no profiles (sent with selected = 2). */
+    private final boolean paths;
     /** The Targets page: nine slots of spawn eggs, in a 3x3 grid. */
     private final boolean targets;
     /** Targets, read-only: this player can't set the village's targets. */
     private final boolean locked;
+    /** Targets put to the village's vote (selected == 2): Save proposes them instead. */
+    private final boolean vote;
     private final int slots;
 
     public ProfileScreen(Net.Profiles data, Screen parent) {
         super(Component.literal(data.title()));
         this.data = data;
         this.parent = parent;
-        signs = data.data().size() == 2;
+        paths = data.data().size() == 2 && data.selected() == 2;
+        signs = data.data().size() == 2 && !paths;
         targets = data.data().size() == 9;
-        slots = signs ? 2 : targets ? 9 : STRIDE - 1;
+        slots = signs || paths ? 2 : targets ? 9 : STRIDE - 1;
         for (int p = 0; p < 6; p++) {
             for (int i = 0; i < 10; i++) {
-                work[p][i] = signs || targets ? (p == 0 && i >= 1 && i <= slots ? data.data().get(i - 1) : "")
+                work[p][i] = signs || paths || targets ? (p == 0 && i >= 1 && i <= slots ? data.data().get(i - 1) : "")
                         : i < STRIDE && p * STRIDE + i < data.data().size() ? data.data().get(p * STRIDE + i) : "";
             }
         }
         locked = targets && data.selected() == 1;
+        vote = targets && data.selected() == 2;
         sel = targets ? 0 : Math.max(0, Math.min(5, data.selected()));
         for (String id : data.free()) {
             ItemStack s = stack(id);
@@ -96,6 +103,28 @@ public class ProfileScreen extends UiScreen {
         return it == null || it == Items.AIR ? ItemStack.EMPTY : new ItemStack(it);
     }
 
+    /** What a slot shows when empty. */
+    private String nameOf(String id, int f) {
+        return paths && (id == null || id.isEmpty()) ? (f == 1 ? "Village's own: " + nameOf(data.defaults().get(0)) : "None") : nameOf(id);
+    }
+
+    /** Puts a block in a slot (paths: stairs or slabs only on the slope, never on the path); false if it can't go. */
+    private boolean place(int f, String id) {
+        if (paths && id != null && !id.isEmpty()) {
+            boolean stepped = id.contains("stairs") || id.contains("slab");
+            if (f == 2 && !stepped) {
+                say("Slopes take stairs or slabs.");
+                return false;
+            }
+            if (f == 1 && stepped) {
+                say("Paths take whole blocks: stairs and slabs go on the slope.");
+                return false;
+            }
+        }
+        work[sel][f] = id;
+        return true;
+    }
+
     private String nameOf(String id) {
         ItemStack s = stack(id);
         return s.isEmpty() ? (signs || targets ? "None" : "Open") : s.getHoverName().getString().replace(" Spawn Egg", "");
@@ -103,11 +132,11 @@ public class ProfileScreen extends UiScreen {
 
     /** The field (1..) a slot shows: top to bottom, the column's top block first; for signs, in order. */
     private int field(int k) {
-        return signs || targets ? k + 1 : slots - k;
+        return signs || paths || targets ? k + 1 : slots - k;
     }
 
     private String label(int f) {
-        return targets ? "Target " + f : signs ? SIGN[f - 1] : LAYER[f - 1];
+        return targets ? "Target " + f : signs ? SIGN[f - 1] : paths ? PATH[f - 1] : LAYER[f - 1];
     }
 
     private void filter() {
@@ -138,7 +167,7 @@ public class ProfileScreen extends UiScreen {
     protected void build() {
         int inner = panelW - 2 * PAD;
         int tw = (inner - 20) / 6;
-        for (int i = 0; i < (signs || targets ? 0 : 6); i++) {
+        for (int i = 0; i < (signs || paths || targets ? 0 : 6); i++) {
             final int to = i;
             String n = work[i][0].isEmpty() ? "Profile " + (i + 1) : work[i][0];
             button(n, PAD + i * (tw + 4), 24, tw, 20, () -> {
@@ -167,12 +196,12 @@ public class ProfileScreen extends UiScreen {
         button("<", gridX, py, 20, 16, () -> page = (page + pages - 1) % pages);
         button(">", panelW - PAD - 20, py, 20, 16, () -> page = (page + 1) % pages);
         int bw = 70, rw = 96;
-        if (!signs && !targets) {
+        if (!signs && !paths && !targets) {
             EditBox name = textField(PAD, bottom + 4, inner - bw - rw - 8, work[sel][0], 24);
             name.setHint(Component.literal("Profile name"));
             name.setResponder(v -> work[sel][0] = v);
         }
-        button("Save", panelW - PAD - rw - 4 - bw, bottom + 3, bw, 20, this::save).active = !locked;
+        button(vote ? "Propose" : "Save", panelW - PAD - rw - 4 - bw, bottom + 3, bw, 20, this::save).active = !locked;
         button(targets ? "Clear All" : "Reset to Default", panelW - PAD - rw, bottom + 3, rw, 20, () -> {
             if (targets) {
                 for (int i = 1; i <= slots; i++) {
@@ -183,7 +212,7 @@ public class ProfileScreen extends UiScreen {
                 return;
             }
             for (int i = 0; i < STRIDE; i++) {
-                work[sel][i] = signs ? (i >= 1 && i <= 2 ? data.defaults().get(i - 1) : "") : data.defaults().get(sel * STRIDE + i);
+                work[sel][i] = paths ? "" : signs ? (i >= 1 && i <= 2 ? data.defaults().get(i - 1) : "") : data.defaults().get(sel * STRIDE + i);
             }
             say("Reset: Save to keep it.");
             rebuildWidgets();
@@ -196,7 +225,13 @@ public class ProfileScreen extends UiScreen {
             for (int i = 1; i <= slots; i++) {
                 t.add(work[0][i]);
             }
-            Net.answer(new Net.Chosen("targetsave", String.join("\n", t), "", false));
+            Net.answer(new Net.Chosen(vote ? "targetvote" : "targetsave", String.join("\n", t), "", false));
+            say(vote ? "Proposed." : "Saved.");
+            rebuildWidgets();
+            return;
+        }
+        if (paths) {
+            Net.answer(new Net.Chosen("pathsave", work[0][1] + "\n" + work[0][2], "", false));
             say("Saved.");
             rebuildWidgets();
             return;
@@ -266,7 +301,7 @@ public class ProfileScreen extends UiScreen {
             if (button == 1) {
                 work[sel][s] = "";
             } else if (carried != null) {
-                work[sel][s] = carried;
+                place(s, carried);
                 carried = null;
             } else if (!work[sel][s].isEmpty()) {
                 carried = work[sel][s];
@@ -293,7 +328,7 @@ public class ProfileScreen extends UiScreen {
             dragging = false;
             int s = slotAt(mx, my);
             if (s > 0 && carried != null) {
-                work[sel][s] = carried;
+                place(s, carried);
                 carried = null;
             }
             return true;
@@ -324,13 +359,13 @@ public class ProfileScreen extends UiScreen {
             int x = left + slotX(k), y = top + slotY(k);
             boolean over = mouseX >= x && mouseX < x + SLOT && mouseY >= y && mouseY < y + SLOT;
             g.fill(x, y, x + SLOT, y + SLOT, over && carried != null ? PICKED : SLOT_BG);
-            ItemStack s = stack(work[sel][f]);
+            ItemStack s = stack(paths && f == 1 && work[sel][f].isEmpty() ? data.defaults().get(0) : work[sel][f]);
             if (!s.isEmpty()) {
                 g.renderItem(s, x + 2, y + 2);
             }
             if (!targets) {
                 g.drawString(font, label(f), x + SLOT + 5, y + 2, TEXT);
-                g.drawString(font, font.plainSubstrByWidth(nameOf(work[sel][f]), LEFT_W - SLOT - 14),
+                g.drawString(font, font.plainSubstrByWidth(nameOf(work[sel][f], f), LEFT_W - SLOT - 14),
                         x + SLOT + 5, y + 11, DIM);
             }
         }
@@ -357,7 +392,8 @@ public class ProfileScreen extends UiScreen {
         if (System.currentTimeMillis() < noteUntil) {
             text(g, note, PAD, panelH - 46, TITLE);
         } else {
-            text(g, locked ? "Only the Marshal, an Advisor or the Elder can change these" : targets ? "Drag a spawn egg onto a slot: guards kill them on sight · right-click to clear" : signs ? "Drag a sign onto Business or Resident · right-click for none" : "Drag blocks onto the column · right-click to leave one open · amber: from Supplies", PAD, panelH - 46, DIM);
+            text(g, locked ? "Only the Marshal, an Advisor or the Elder can change these" : paths
+                    ? "Drag a block onto Path, stairs or slabs onto Slope · right-click to clear · amber: from Supplies" : vote ? "Set the targets as you'd have them, then Propose: the village votes on the whole list" : targets ? "Drag a spawn egg onto a slot: guards kill them on sight · right-click to clear" : signs ? "Drag a sign onto Business or Resident · right-click for none" : "Drag blocks onto the column · right-click to leave one open · amber: from Supplies", PAD, panelH - 46, DIM);
         }
         if (carried != null) {
             g.pose().pushPose();
@@ -375,8 +411,9 @@ public class ProfileScreen extends UiScreen {
         }
         int s = slotAt(mouseX, mouseY);
         if (s > 0) {
-            g.renderTooltip(font, Component.literal(label(s) + ": " + nameOf(work[sel][s])
-                    + (work[sel][s].isEmpty() || locked ? "" : signs || targets ? " · right-click for none" : " · right-click to leave it open")), mouseX, mouseY);
+            g.renderTooltip(font, Component.literal(label(s) + ": " + nameOf(work[sel][s], s)
+                    + (work[sel][s].isEmpty() || locked ? "" : paths ? (s == 1 ? " · right-click for the village's own"
+                    : " · right-click for none") : signs || targets ? " · right-click for none" : " · right-click to leave it open")), mouseX, mouseY);
         }
     }
 

@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -37,6 +39,10 @@ final class Stuck {
     private static final List<Hole> HOLES = new ArrayList<>();
     /** How long stuck before digging, and before being found back at the bell (ticks). */
     private static final int DIG_AFTER = 100, HOME_AFTER = 600;
+    /** Villagers perched on a block that won't step down: {first seen there (game time), where (packed)}. */
+    private static final Map<UUID, long[]> PERCHED = new HashMap<>();
+    /** How long a villager who wants to be somewhere stands still on a perch before being helped down (ticks). */
+    private static final int PERCH_AFTER = 200;
 
     private record Hole(String dim, BlockPos feet, BlockState fill, Map<BlockPos, BlockState> dug, long at) {
     }
@@ -58,10 +64,14 @@ final class Stuck {
             }
         }
         SINCE.keySet().removeIf(id -> seen.stream().noneMatch(m -> m.getUUID().equals(id)));
+        PERCHED.keySet().removeIf(id -> seen.stream().noneMatch(m -> m.getUUID().equals(id)));
         fillHoles(srv);
     }
 
     private static void look(ServerLevel level, Mob m) {
+        if (m instanceof Villager v) {
+            perch(level, v);
+        }
         if (!m.onGround() || m.isPassenger() || m.isLeashed() || m.isSleeping() || !trapped(level, m.blockPosition())) {
             SINCE.remove(m.getUUID());
             return;
@@ -94,6 +104,67 @@ final class Stuck {
             }
         }
         return true;
+    }
+
+    /**
+     * A villager standing on a block (a raised block indoors, say) who wants to go somewhere but hasn't moved in 10
+     * seconds, with no way out on the level and a one-block step down beside them: their pathfinding sometimes won't
+     * take that step, so they're helped down it (toward where they're going), and walk on from there.
+     */
+    private static void perch(ServerLevel level, Villager v) {
+        BlockPos f = v.blockPosition();
+        var brain = v.getBrain();
+        var walk = brain.getMemory(MemoryModuleType.WALK_TARGET);
+        BlockPos to = walk.isPresent() ? walk.get().getTarget().currentBlockPosition() : null;
+        boolean wants = to != null && to.distSqr(f) > 3 * 3 || brain.hasMemoryValue(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+        BlockPos down = wants && v.onGround() && !v.isSleeping() && !v.isPassenger() && !v.isLeashed() && !v.isTrading()
+                ? stepDown(level, f, to) : null;
+        if (down == null) {
+            PERCHED.remove(v.getUUID());
+            return;
+        }
+        long now = level.getGameTime();
+        long[] s = PERCHED.get(v.getUUID());
+        if (s == null || s[1] != f.asLong()) {
+            PERCHED.put(v.getUUID(), new long[] {now, f.asLong()});
+            return;
+        }
+        if (now - s[0] < PERCH_AFTER) {
+            return;
+        }
+        PERCHED.remove(v.getUUID());
+        v.getNavigation().stop();
+        v.teleportTo(down.getX() + 0.5, down.getY(), down.getZ() + 0.5);
+        brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+        VillagesRebuilt.LOG.info("[villages_rebuilt] {} was stuck up on a block at {}; helped down", v.getName().getString(),
+                f.toShortString());
+    }
+
+    /**
+     * Where a villager on a perch can step down (feet and head clear, the ground a block lower), nearest the way
+     * they're going; null if there's a way out on the level (then it's not a perch) or no step down.
+     */
+    private static BlockPos stepDown(ServerLevel level, BlockPos f, BlockPos to) {
+        if (!solid(level, f.below()) || solid(level, f) || solid(level, f.above())) {
+            return null;
+        }
+        BlockPos best = null;
+        for (Direction d : SIDES) {
+            BlockPos n = f.relative(d);
+            if (solid(level, n) || solid(level, n.above())) {
+                continue;
+            }
+            if (solid(level, n.below())) {
+                return null; // they can walk off on the level
+            }
+            BlockPos landing = n.below();
+            if (!solid(level, landing) && solid(level, landing.below()) && level.getFluidState(landing).isEmpty()
+                    && level.getFluidState(landing.below()).isEmpty()
+                    && (best == null || to != null && landing.distSqr(to) < best.distSqr(to))) {
+                best = landing;
+            }
+        }
+        return best;
     }
 
     /** Digs a step out (toward the bell first) and walks them up it. */
@@ -253,6 +324,7 @@ final class Stuck {
 
     static void clear() {
         SINCE.clear();
+        PERCHED.clear();
         HOLES.clear();
     }
 }

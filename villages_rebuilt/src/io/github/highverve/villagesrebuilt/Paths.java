@@ -142,8 +142,7 @@ final class Paths {
     private static final Map<UUID, Pick> PICKS = new HashMap<>();
 
     static void init() {
-        Net.on("pathblock", (p, c, t, tg) -> picked(p, c, false));
-        Net.on("pathslope", (p, c, t, tg) -> picked(p, c, true));
+        Net.on("pathsave", (p, c, t, tg) -> saved(p, c));
     }
 
     static void clear() {
@@ -1163,18 +1162,19 @@ final class Paths {
         int have = available(level, bell, pl, pathId, false);
         if (todo > 0 && have < todo) {
             out.add(new Net.Row("Waiting for " + (todo - have) + " more " + name(pathId),
-                    "Supply more, or choose another block", List.of(pathId), "", ""));
+                    "Add more to the Supplies chest, or choose another block", List.of(pathId), "", ""));
         }
         if (slopes > 0 && !pl.slope.isEmpty() && available(level, bell, pl, pl.slope, true) < slopes) {
             out.add(new Net.Row("Waiting for " + (slopes - available(level, bell, pl, pl.slope, true)) + " more " + name(pl.slope),
-                    "Supply more, or choose another slope block", List.of(pl.slope), "", ""));
+                    "Add more to the Supplies chest, or choose another slope block", List.of(pl.slope), "", ""));
         }
-        out.add(new Net.Row("Path block: " + name(pathId), free(pathId, false) ? "Free" + (pl.block.isEmpty()
-                ? " · the village's own" : "") : have + " in stock", List.of(pathId), "Change", "path:block"));
-        out.add(new Net.Row("Slopes: " + (pl.slope.isEmpty() ? "None" : name(pl.slope)), pl.slope.isEmpty()
-                ? "Plain steps where the ground rises" : free(pl.slope, true) ? "Free"
-                : available(level, bell, pl, pl.slope, true) + " in stock", pl.slope.isEmpty() ? List.of() : List.of(pl.slope),
-                "Change", "path:slope"));
+        // the path block and the slope block, in one line: free, or from Supplies
+        List<String> icons = new ArrayList<>(List.of(pathId));
+        if (!pl.slope.isEmpty()) {
+            icons.add(pl.slope);
+        }
+        out.add(new Net.Row("Paths and slopes", "Paths: " + (free(pathId, false) ? "Free" : "Supplies")
+                + " • Slopes: " + (pl.slope.isEmpty() ? "None" : free(pl.slope, true) ? "Free" : "Supplies"), icons, "", ""));
         out.add(new Net.Row("Width: " + pl.width + (pl.width == 1 ? " block" : " blocks"), "For paths marked from now on",
                 List.of(), "Change", "path:width"));
         out.add(new Net.Row("Paths to new buildings: " + (pl.auto ? "On" : "Off"),
@@ -1260,7 +1260,7 @@ final class Paths {
 
     static List<Net.Row> buttons(ServerLevel level, BlockPos bell, boolean advisor) {
         List<Net.Row> b = new ArrayList<>();
-        b.add(new Net.Row("Supply Held Blocks", "", List.of(), "", "path:supply"));
+        b.add(new Net.Row("Change Blocks", "", List.of(), "", "path:block"));
         boolean stale = !outdated(level, bell, plan(Builds.vkey(level, bell))).isEmpty();
         b.add(new Net.Row("Refresh Pathways", "", List.of(), "", stale ? "path:refresh" : ""));
         b.add(new Net.Row("Get Pathway Spade", "", List.of(), "", "path:tool"));
@@ -1274,37 +1274,7 @@ final class Paths {
         String a = action.substring(5);
         switch (a) {
             case "block", "slope" -> {
-                boolean slope = a.equals("slope");
-                PICKS.put(p.getUUID(), new Pick(level.dimension().location().toString(), bell));
-                List<Net.Option> opts = new ArrayList<>();
-                String cur = slope ? pl.slope : pl.block;
-                if (slope) {
-                    opts.add(new Net.Option("none", "None", "Plain steps where the ground rises a block."));
-                } else {
-                    String def = itemId(Builds.roadBlock(Builds.styleOf(level, bell)).getBlock());
-                    opts.add(new Net.Option("default", "The village's own (" + name(def) + ")", "The street block of its style.",
-                            List.of(def)));
-                }
-                Set<String> seen = new HashSet<>();
-                Map<String, Integer> store = new java.util.LinkedHashMap<>(Storehouse.contents(level, bell));
-                pl.stock.forEach((k, v) -> store.merge(k, v, Integer::sum));
-                for (var en : store.entrySet()) {
-                    String id = en.getKey();
-                    if (usable(block(id), slope) && seen.add(id)) {
-                        opts.add(new Net.Option(id, name(id) + " (" + en.getValue() + " in the storehouse)",
-                                "From the storehouse: each block laid uses one.", List.of(id)));
-                    }
-                }
-                for (String id : slope ? LifeSettings.get().pathSlopeBlocks : LifeSettings.get().pathBlocks) {
-                    if (usable(block(id), slope) && seen.add(id)) {
-                        opts.add(new Net.Option(id, name(id), "Free: the village makes these itself.", List.of(id)));
-                    }
-                }
-                Net.ask(p, new Net.Ask(slope ? "pathslope" : "pathblock", slope ? "Slope Blocks" : "Path Blocks",
-                        slope ? "Stairs or slabs, laid where the path climbs a block."
-                                : "What " + Standing.placeName(level, bell) + " lays its paths with. Put other blocks in"
-                                        + " the storehouse to add them here.",
-                        "", "", opts, cur.isEmpty() ? (slope ? "none" : "default") : cur));
+                openEditor(level, bell, p);
                 return false;
             }
             case "refresh" -> {
@@ -1327,20 +1297,6 @@ final class Paths {
             case "width" -> pl.width = pl.width % 3 + 1;
             case "auto" -> pl.auto = !pl.auto;
             case "lamps" -> pl.lamps = !pl.lamps;
-            case "supply" -> {
-                ItemStack held = p.getMainHandItem();
-                Block b = held.getItem() instanceof BlockItem bi ? bi.getBlock() : null;
-                if (b == null || isTool(held) || !usable(b, false) && !usable(b, true)) {
-                    say(p, "Hold a stack of plain blocks (or stairs or slabs) to supply.", ChatFormatting.RED);
-                    return true;
-                }
-                String id = itemId(b);
-                int n = held.getCount();
-                int left = Storehouse.put(level, bell, id, n);
-                held.shrink(n - left);
-                say(p, left == n ? "The storehouse is full." : "Put " + Msg.g((n - left) + " " + name(id)) + " in the storehouse"
-                        + (left > 0 ? " (!!it's full!!)." : "."), left == n ? ChatFormatting.RED : ChatFormatting.GOLD);
-            }
             case "store" -> {
                 Storehouse.open(p, level, bell, Storehouse.SUPPLIES, Standing.placeName(level, bell) + ": Supplies");
                 return false;
@@ -1402,21 +1358,78 @@ final class Paths {
         return true;
     }
 
-    private static void picked(ServerPlayer p, String choice, boolean slope) {
-        Pick pk = PICKS.remove(p.getUUID());
+    /** The free blocks a path may be laid with here: the village's own street block, then the settings' lists. */
+    private static List<String> freeBlocks(ServerLevel level, BlockPos bell) {
+        List<String> out = new ArrayList<>();
+        out.add(itemId(Builds.roadBlock(Builds.styleOf(level, bell)).getBlock()));
+        for (String id : LifeSettings.get().pathBlocks) {
+            if (usable(block(id), false) && !out.contains(id)) {
+                out.add(id);
+            }
+        }
+        for (String id : LifeSettings.get().pathSlopeBlocks) {
+            if (usable(block(id), true) && !out.contains(id)) {
+                out.add(id);
+            }
+        }
+        return out;
+    }
+
+    /** What's in the storehouse (and supplied for paths) that could pave a path or a slope, with how many. */
+    private static Map<String, Integer> stockBlocks(ServerLevel level, BlockPos bell, Plan pl) {
+        Map<String, Integer> store = new java.util.LinkedHashMap<>(Storehouse.contents(level, bell));
+        pl.stock.forEach((k, v) -> store.merge(k, v, Integer::sum));
+        store.keySet().removeIf(id -> !usable(block(id), false) && !usable(block(id), true));
+        return store;
+    }
+
+    /** The block picker (the one Palisades and Signage use): a Path slot and a Slope slot. */
+    private static void openEditor(ServerLevel level, BlockPos bell, ServerPlayer p) {
+        PICKS.put(p.getUUID(), new Pick(level.dimension().location().toString(), bell));
+        Plan pl = plan(Builds.vkey(level, bell));
+        List<String> free = freeBlocks(level, bell), stock = new ArrayList<>();
+        for (var en : stockBlocks(level, bell, pl).entrySet()) {
+            if (!free.contains(en.getKey())) {
+                stock.add(en.getKey() + "=" + en.getValue());
+            }
+        }
+        // selected = 2 tells the picker it's for paths
+        Net.edit(p, new Net.Profiles(Standing.placeName(level, bell) + ": Path Blocks", 2, List.of(pl.block, pl.slope),
+                List.of(free.get(0), ""), free, stock)); // defaults: the village's own street block, shown when the path slot is empty
+    }
+
+    private static void saved(ServerPlayer p, String choice) {
+        Pick pk = PICKS.get(p.getUUID());
         if (pk == null || !(p.level() instanceof ServerLevel level) || !level.dimension().location().toString().equals(pk.dim())) {
             return;
         }
+        if (!Roles.can(level, pk.bell(), p, Roles.WAYMASTER)) {
+            say(p, "Only the Waymaster, an Advisor or the Elder may choose the path blocks.", ChatFormatting.RED);
+            return;
+        }
+        String[] f = choice == null ? new String[0] : choice.split("\n", -1);
+        if (f.length != 2) {
+            return;
+        }
         Plan pl = plan(Builds.vkey(level, pk.bell()));
-        if (choice != null && !choice.isEmpty()) { // empty: cancelled
-            String v = choice.equals("none") || choice.equals("default") ? "" : choice;
+        List<String> free = freeBlocks(level, pk.bell());
+        Map<String, Integer> stock = stockBlocks(level, pk.bell(), pl);
+        for (int i = 0; i < 2; i++) {
+            boolean slope = i == 1;
+            String id = f[i].trim();
+            if (!id.isEmpty() && (!usable(block(id), slope) || !free.contains(id) && !stock.containsKey(id))) {
+                say(p, name(id) + (usable(block(id), slope) ? " isn't free here and the storehouse has none."
+                        : slope ? " can't make a slope: stairs or slabs only." : " can't pave a path."), ChatFormatting.RED);
+                continue;
+            }
             if (slope) {
-                pl.slope = v;
+                pl.slope = id;
             } else {
-                pl.block = v;
+                pl.block = id.equals(free.get(0)) ? "" : id; // the village's own street block: keep it following the style
             }
         }
         LifeState.save();
+        PICKS.remove(p.getUUID());
         Ledger.show(level, pk.bell(), p, Ledger.PATHWAYS);
     }
 }

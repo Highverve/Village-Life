@@ -639,7 +639,7 @@ final class Repairs {
             }
             long now = level == null ? 0 : level.getGameTime();
             if (level == null || now > t.until || !(level.getEntity(t.worker) instanceof Villager v) || !v.isAlive()
-                    || v.isSleeping()) {
+                    || v.isSleeping() || Votes.atVote(v.getUUID())) {
                 it.remove();
                 continue;
             }

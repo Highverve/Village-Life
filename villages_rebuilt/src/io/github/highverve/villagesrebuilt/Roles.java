@@ -53,6 +53,8 @@ final class Roles {
         String kind = "";
         String id = "";
         String name = "";
+        /** A villager holder: when they were last seen (game time), so one long gone gives the title up. */
+        long seen;
     }
 
     static final class Book {
@@ -420,7 +422,7 @@ final class Roles {
 
     // ---------------------------------------------------------------- pages
 
-    static final int FIXED = 1;
+    static final int FIXED = 0;
     /** The title each player is choosing someone for. */
     private static final Map<UUID, String> PICK = new HashMap<>();
 
@@ -428,9 +430,6 @@ final class Roles {
         Book b = book(level, bell);
         boolean elder = Rank.atLeast(level, bell, p, Rank.ELDER);
         List<Net.Row> out = new ArrayList<>();
-        out.add(new Net.Row(elder ? "You appoint the village's titles" : "The Elder appoints the village's titles",
-                "A title nobody holds is the Elder's to run; a player who holds one runs it themselves",
-                List.of("minecraft:golden_helmet"), "", ""));
         for (Role r : ROLES) {
             if (r.id().equals(ADVISOR)) {
                 out.add(Net.divider("The Elder's Hand"));
@@ -498,6 +497,57 @@ final class Roles {
             out.add(new Net.Row(v.getName().getString(), job, List.of(Net.TAG + (rg > 0 ? "+" : "") + rg),
                     appoint ? "Appoint" : "Propose", appoint ? "role:give:" + v.getUUID()
                             : "vote:add:title:" + role + ":" + v.getUUID()));
+        }
+        return out;
+    }
+
+    /** Call a Vote → Propose a Title: each title, who holds it, and a button to choose it. */
+    static List<Net.Row> titleRows(ServerLevel level, BlockPos bell, ServerPlayer p, String chosen) {
+        Book b = book(level, bell);
+        List<Net.Row> out = new ArrayList<>();
+        out.add(new Net.Row(Net.CENTER, "Choose a title, then who should hold it", List.of(), "", ""));
+        for (Role r : ROLES) {
+            Holder h = b.held.get(r.id());
+            String who = h == null ? (r.id().equals(ADVISOR) ? "nobody" : "the Elder") : h.name;
+            out.add(new Net.Row(r.name(), r.runs() + " · held by " + who, List.of(r.icon()),
+                    r.id().equals(chosen) ? "Chosen" : "Choose", "vote:tpick:" + r.id()));
+        }
+        return out;
+    }
+
+    /** The title's icon, for a page header. */
+    static String icon(String role) {
+        return ROLES.stream().filter(r -> r.id().equals(role)).map(Role::icon).findFirst().orElse("minecraft:golden_helmet");
+    }
+
+    /**
+     * The village's grown villagers, by name, each with a button: for a title (those without one already) or to
+     * banish. Never the Elder.
+     */
+    static List<Net.Row> folkRows(ServerLevel level, BlockPos bell, ServerPlayer p, boolean forTitle, String button,
+            String actionPrefix) {
+        Set<String> titled = new HashSet<>();
+        for (Holder h : book(level, bell).held.values()) {
+            if (h.kind.equals("v")) {
+                titled.add(h.id);
+            }
+        }
+        Mob elder = Elder.elder(level, bell);
+        List<Villager> folk = new ArrayList<>(Laws.folk(level, bell));
+        folk.sort(java.util.Comparator.comparing(v -> v.getName().getString().toLowerCase(java.util.Locale.ROOT)));
+        List<Net.Row> out = new ArrayList<>();
+        for (Villager v : folk) {
+            if (v == elder || v.isBaby() || forTitle && titled.contains(v.getUUID().toString())) {
+                continue;
+            }
+            int rg = Regard.get(v, p);
+            String job = v.getVillagerData().getProfession() == VillagerProfession.NONE ? "Unemployed"
+                    : cap(v.getVillagerData().getProfession().name());
+            if (!forTitle && titled.contains(v.getUUID().toString())) {
+                job += " · holds a title";
+            }
+            out.add(new Net.Row(v.getName().getString(), job, List.of(Net.TAG + (rg > 0 ? "+" : "") + rg), button,
+                    actionPrefix + v.getUUID()));
         }
         return out;
     }
@@ -635,11 +685,28 @@ final class Roles {
 
     /** A villager with a title dies: it falls back to the Elder. */
     static void onDeath(LivingDeathEvent e) {
-        if (!(e.getEntity() instanceof Villager v) || !(v.level() instanceof ServerLevel level)) {
+        if (!(e.getEntity() instanceof Mob v) || !(v.level() instanceof ServerLevel level)) {
             return;
         }
-        String id = v.getUUID().toString();
+        String id;
+        if (v instanceof Villager) {
+            id = v.getUUID().toString();
+        } else if (v.getPersistentData().contains(Militia.KEY)) {
+            // out with a sword for the night: the villager they were is the one who held it
+            var saved = v.getPersistentData().getCompound(Militia.KEY);
+            if (!saved.hasUUID("UUID")) {
+                return;
+            }
+            id = saved.getUUID("UUID").toString();
+        } else {
+            return;
+        }
         BlockPos bell = Crimes.bell(level, v.blockPosition(), 96);
+        vacate(level, bell, id, ", died; the title falls to the Elder");
+    }
+
+    /** A villager's titles (in any village) fall back to the Elder, noted in the village's record. */
+    private static void vacate(ServerLevel level, BlockPos bell, String id, String why) {
         for (Book b : all().values()) {
             if (b.held == null) {
                 continue;
@@ -651,8 +718,7 @@ final class Roles {
                     it.remove();
                     LifeState.save();
                     if (bell != null) {
-                        Treasury.note(level, bell, en.getValue().name + ", the " + name(en.getKey()) + ", died; the title"
-                                + " falls to the Elder");
+                        Treasury.note(level, bell, en.getValue().name + ", the " + name(en.getKey()) + why);
                     }
                 }
             }
@@ -674,7 +740,45 @@ final class Roles {
             BlockPos bell = Crimes.main(level, near);
             if (seen.add(Builds.vkey(level, bell))) {
                 seed(level, bell);
+                missing(level, bell);
             }
+        }
+    }
+
+    /**
+     * Titles held by villagers nobody has seen for a whole day while someone was about the village (lost some way
+     * the village didn't see: turned by a zombie, wandered off for good) fall back to the Elder.
+     */
+    private static void missing(ServerLevel level, BlockPos bell) {
+        Book b = book(level, bell);
+        long now = level.getGameTime();
+        Set<String> levy = new HashSet<>();
+        for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(bell).inflate(96, 48, 96),
+                m -> m.isAlive() && m.getPersistentData().contains(Militia.KEY))) {
+            var saved = m.getPersistentData().getCompound(Militia.KEY);
+            if (saved.hasUUID("UUID")) {
+                levy.add(saved.getUUID("UUID").toString());
+            }
+        }
+        List<String> gone = new ArrayList<>();
+        for (Holder h : b.held.values()) {
+            if (!h.kind.equals("v")) {
+                continue;
+            }
+            net.minecraft.world.entity.Entity e;
+            try {
+                e = level.getEntity(UUID.fromString(h.id));
+            } catch (IllegalArgumentException ex) {
+                continue;
+            }
+            if (e != null && e.isAlive() || levy.contains(h.id) || h.seen <= 0 || now < h.seen) {
+                h.seen = now;
+            } else if (now - h.seen > 24000L) {
+                gone.add(h.id);
+            }
+        }
+        for (String id : gone) {
+            vacate(level, bell, id, ", hasn't been seen in a day; the title falls to the Elder");
         }
     }
 

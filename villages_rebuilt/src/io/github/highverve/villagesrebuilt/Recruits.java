@@ -472,18 +472,24 @@ final class Recruits {
         boolean advisor = Roles.can(level, bell, p, Roles.STEWARD);
         Village vl = of(Builds.vkey(level, Crimes.main(level, bell)));
         List<Net.Row> out = new ArrayList<>();
-        boolean elder = Rank.atLeast(level, bell, p, Rank.ELDER);
-        out.add(new Net.Row(advisor ? "Recruiting for " + Standing.placeName(level, bell) : "Only Advisors may recruit here",
+        boolean elder = advisor; // the Steward, an Advisor or the Elder: they recruit with the treasury's emeralds
+        out.add(new Net.Row(advisor ? "Recruiting for " + Standing.placeName(level, bell)
+                : "Only the Steward, an Advisor or the Elder may recruit here",
                 elder ? "Paid from the treasury" : "Paid in emeralds from your inventory"));
         for (int i = 0; i < 3; i++) {
             int[] at = spotOf(vl, i);
             out.add(new Net.Row(spot(bell, at, SPOTS[i]), "", List.of(SPOT_ICONS[i]), advisor && at != null ? "Reset" : "",
                     "rec:reset:" + SPOT_KEYS[i]));
         }
-        long em = elder ? Treasury.balance(level, bell) : p.getInventory().countItem(Items.EMERALD);
-        out.add(new Net.Row(Net.CENTER, p.getAbilities().instabuild ? em + "  (free in creative)" : elder ? em + " in the treasury"
-                : String.valueOf(em),
-                List.of("minecraft:emerald"), "", ""));
+        // what's in hand, what the treasury holds (for those who recruit with it), and creative's free hand
+        StringBuilder em = new StringBuilder(p.getInventory().countItem(Items.EMERALD) + " (personal)");
+        if (elder) {
+            em.append(", ").append(Treasury.balance(level, bell)).append(" (treasury)");
+        }
+        if (p.getAbilities().instabuild) {
+            em.append(", free in creative");
+        }
+        out.add(new Net.Row(Net.CENTER, em.toString(), List.of("minecraft:emerald"), "", ""));
         boolean yardBusy = false;
         for (Order o : vl.orders) {
             boolean queued = o.kind.equals("golem") && yardBusy;
@@ -535,6 +541,61 @@ final class Recruits {
                 "minecraft:wandering_trader_spawn_egg", limit(level, bell, vl, "trader", ""),
                 price(level, bell, p, "trader", cfg.recruitTrader), "rec:trader", advisor, "Visit"));
         return out;
+    }
+
+    /** An ally's name for a vote ("an Iron Golem"), or null when there's no such ally to vote for. */
+    static String allyLabel(ServerLevel level, String kind, String type) {
+        String n = switch (kind) {
+            case "villager" -> "Villager";
+            case "guard" -> GuardCompat.type() != null ? "Guard" : null;
+            case "cat" -> "Cat";
+            case "bees" -> "Beehive";
+            case "trader" -> "Wandering Trader";
+            case "golem" -> golems(level).stream().filter(g -> g.id().equals(type)).map(Golem::name).findFirst().orElse(null);
+            case "animal" -> beasts(level).stream().filter(b -> b.id().equals(type)).map(Beast::name).findFirst().orElse(null);
+            default -> null;
+        };
+        return n == null ? null : ("AEIOUaeiou".indexOf(n.charAt(0)) >= 0 ? "an " : "a ") + n;
+    }
+
+    /** Call a Vote → Recruit an Ally: everything the Recruit page offers (but a wolf, a player's own), paid from the treasury. */
+    static List<Net.Row> voteOffers(ServerLevel level, BlockPos bell) {
+        List<Net.Row> out = new ArrayList<>();
+        out.add(new Net.Row(Net.CENTER, "Paid from the treasury: " + Treasury.balance(level, bell) + " emeralds",
+                List.of("minecraft:emerald"), "", ""));
+        out.add(Net.divider("Villagers"));
+        out.add(voteOffer(level, bell, "villager", "", "minecraft:villager_spawn_egg", "a migrant, any trade"));
+        if (GuardCompat.type() != null) {
+            out.add(voteOffer(level, bell, "guard", "", eggOf(GuardCompat.type(), "minecraft:iron_sword"), "keeps the village safe"));
+        }
+        out.add(Net.divider("Golems"));
+        for (Golem g : golems(level)) {
+            out.add(voteOffer(level, bell, "golem", g.id(), g.icon(), "created at the golem yard" + (g.guardian() ? " · a guardian" : "")));
+        }
+        out.add(Net.divider("Livestock"));
+        for (Beast b : beasts(level)) {
+            out.add(voteOffer(level, bell, "animal", b.id(), b.icon(), "brought to the livestock pen"));
+        }
+        out.add(Net.divider("Others"));
+        out.add(voteOffer(level, bell, "cat", "", "minecraft:cat_spawn_egg", "keeps phantoms and creepers away"));
+        out.add(voteOffer(level, bell, "bees", "", "minecraft:beehive", "three bees, left in the Supplies chest"));
+        out.add(voteOffer(level, bell, "trader", "", "minecraft:wandering_trader_spawn_egg", "comes to trade for a couple of days"));
+        return out;
+    }
+
+    private static Net.Row voteOffer(ServerLevel level, BlockPos bell, String kind, String type, String icon, String sub) {
+        Village vl = of(Builds.vkey(level, Crimes.main(level, bell)));
+        String label = allyLabel(level, kind, type);
+        int price = basePrice(level, kind, type);
+        String why = limit(level, bell, vl, kind, type);
+        if (why == null && Treasury.balance(level, bell) < price) {
+            why = "The treasury can't pay";
+        }
+        int n = why != null ? -60 : voteNeed(level, bell, kind, type);
+        String title = label == null ? kind : label.replaceFirst("^an? ", "");
+        return new Net.Row(title, price + " emeralds · " + sub + " · " + (why != null ? why.toLowerCase(Locale.ROOT)
+                : n >= 15 ? "the village needs one" : "not much needed"), icon == null ? List.of() : List.of(icon), "Propose",
+                why != null ? Net.TIP + why : "vote:add:ally:" + kind + "|" + type);
     }
 
     static List<Net.Row> buttons(boolean advisor) {
@@ -797,13 +858,33 @@ final class Recruits {
             case "guard" -> {
                 return cfg.recruitGuard;
             }
-            default -> {
+            case "cat" -> {
+                return cfg.recruitCat;
+            }
+            case "bees" -> {
+                return cfg.recruitBees;
+            }
+            case "trader" -> {
+                return cfg.recruitTrader;
+            }
+            case "animal" -> {
+                for (Beast b : beasts(level)) {
+                    if (b.id().equals(type)) {
+                        return b.price();
+                    }
+                }
+                return -1;
+            }
+            case "golem" -> {
                 for (Golem g : golems(level)) {
                     if (g.id().equals(type)) {
                         return g.price();
                     }
                 }
                 return -1;
+            }
+            default -> {
+                return -1; // a wolf is a player's own: not the village's to vote for
             }
         }
     }
@@ -819,6 +900,9 @@ final class Recruits {
         return switch (kind) {
             case "guard" -> threat ? 25 : 5;
             case "villager" -> 8;
+            case "cat", "animal" -> 4;
+            case "bees" -> 6;
+            case "trader" -> 3;
             default -> type.equals("minecraft:iron_golem") ? (memoGolems(level, bell) == 0 ? 30 : 10) : 5;
         };
     }
@@ -853,7 +937,9 @@ final class Recruits {
         o.due = switch (kind) {
             case "villager" -> now + (tod < 5800 ? 6000 - tod : 30000 - tod);
             case "guard" -> now + 400 + RNG.nextInt(800);
-            default -> now + 100;
+            case "golem" -> now + 100;
+            case "trader" -> now + 400 + RNG.nextInt(800);
+            default -> now + 600 + RNG.nextInt(1200);
         };
         vl.orders.add(o);
         LifeState.save();
@@ -867,7 +953,7 @@ final class Recruits {
             Works.say(p, why + ".", ChatFormatting.RED);
             return;
         }
-        boolean fromTreasury = Rank.atLeast(level, bell, p, Rank.ELDER) && !p.getAbilities().instabuild;
+        boolean fromTreasury = Roles.can(level, bell, p, Roles.STEWARD) && !p.getAbilities().instabuild;
         if (fromTreasury) {
             if (Treasury.balance(level, bell) < cost) {
                 Works.say(p, "The treasury has only " + Treasury.balance(level, bell) + " emeralds.", ChatFormatting.RED);

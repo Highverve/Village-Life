@@ -93,7 +93,8 @@ final class Tribute {
         int left = Math.max(0, cfg.donationCap - donatedToday(level, bell, p));
         out.add(new Net.Row("Donate " + n + (n == 1 ? " emerald" : " emeralds"), left == 0
                 ? "No more regard can be earned today"
-                : "Warms every villager to you · " + left + " more today will count", List.of("minecraft:emerald"),
+                : "Warms every villager to you · " + left + " more today will count"
+                        + (p.getAbilities().instabuild ? " · free in creative" : ""), List.of("minecraft:emerald"),
                 "Donate", "tri:donate"));
         out.add(Net.divider("Tribute"));
         long week = lastWeek(level, bell), spare = allowance(level, bell);
@@ -134,11 +135,12 @@ final class Tribute {
 
     private static boolean donate(ServerLevel level, BlockPos bell, ServerPlayer p, int n) {
         var inv = p.getInventory();
-        if (inv.countItem(Items.EMERALD) < n) {
+        boolean free = p.getAbilities().instabuild; // creative: the emeralds come from nowhere
+        if (!free && inv.countItem(Items.EMERALD) < n) {
             Works.say(p, "You haven't " + n + " emeralds to give.", ChatFormatting.RED);
             return false;
         }
-        int left = n;
+        int left = free ? 0 : n;
         for (int s = 0; s < inv.getContainerSize() && left > 0; s++) {
             ItemStack st = inv.getItem(s);
             if (st.is(Items.EMERALD) && st.getComponentsPatch().isEmpty()) {

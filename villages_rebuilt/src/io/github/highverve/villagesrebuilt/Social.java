@@ -61,7 +61,7 @@ final class Social {
     // ---- helpers
 
     static boolean busy(Villager v) {
-        return v.isSleeping() || v.isTrading() || Orders.has(v.getUUID()) || Kids.active(v.getUUID())
+        return v.isSleeping() || v.isTrading() || Orders.has(v.getUUID()) || Kids.active(v.getUUID()) || Votes.atVote(v.getUUID())
                 || Escort.active(v.getUUID()) || Threats.hiding(v);
     }
 

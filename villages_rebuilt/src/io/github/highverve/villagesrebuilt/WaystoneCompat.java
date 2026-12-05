@@ -149,7 +149,7 @@ final class WaystoneCompat {
         static void rename(ServerLevel level, BlockPos main, String old, String name) {
             var srv = level.getServer();
             var manager = net.blay09.mods.waystones.core.WaystoneManagerImpl.get(srv);
-            java.util.regex.Pattern word = java.util.regex.Pattern.compile("\b" + java.util.regex.Pattern.quote(old) + "\b");
+            java.util.regex.Pattern word = java.util.regex.Pattern.compile("\\b" + java.util.regex.Pattern.quote(old) + "\\b");
             for (Waystone w : (Iterable<Waystone>) WaystonesAPI.getAllWaystones(srv)::iterator) {
                 if (!w.getDimension().equals(level.dimension()) || !w.hasName() || w.getPos().distSqr(main) > 128 * 128) {
                     continue;
