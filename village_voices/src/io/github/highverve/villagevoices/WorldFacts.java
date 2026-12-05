@@ -185,7 +185,7 @@ final class WorldFacts {
             for (Place pl : found) {
                 if (pl.name().contains("village")) {
                     int r = Math.max(pl.maxX() - pl.minX(), pl.maxZ() - pl.minZ()) / 2 + 48;
-                    String t = io.github.highverve.villagelife.VillageLifeApi.villageName(p.serverLevel(), pl.x(), pl.z(), r);
+                    String t = io.github.highverve.villagesrebuilt.VillagesRebuiltApi.villageName(p.serverLevel(), pl.x(), pl.z(), r);
                     if (t != null) {
                         towns.put(townKey(pl), t);
                     }
@@ -461,12 +461,12 @@ final class WorldFacts {
             }
         }
         // villages founded by players have no structure of their own
-        for (String[] s : io.github.highverve.villagelife.VillageLifeApi.settlements(level)) {
+        for (String[] s : io.github.highverve.villagesrebuilt.VillagesRebuiltApi.settlements(level)) {
             int x = Integer.parseInt(s[2]), y = Integer.parseInt(s[3]), z = Integer.parseInt(s[4]);
             int rad = Integer.parseInt(s[5]);
             if (Math.abs(x - px) <= VoicesSettings.get().aiStructureRange + rad
                     && Math.abs(z - pz) <= VoicesSettings.get().aiStructureRange + rad) {
-                out.add(new Place(s[1] + " village", "village_life:settlement", dim, x, y, z, x - rad, z - rad,
+                out.add(new Place(s[1] + " village", "villages_rebuilt:settlement", dim, x, y, z, x - rad, z - rad,
                         x + rad, z + rad));
             }
         }

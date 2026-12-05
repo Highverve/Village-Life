@@ -1,6 +1,6 @@
 package io.github.highverve.villagevoices;
 
-import io.github.highverve.villagelife.VillageLifeApi;
+import io.github.highverve.villagesrebuilt.VillagesRebuiltApi;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -40,6 +40,6 @@ public final class VillageVoices {
         bus.addListener(EventPriority.NORMAL, false, ServerStartedEvent.class, WorldFacts::onServerStarted);
         bus.addListener(EventPriority.NORMAL, false, ServerStoppedEvent.class, WorldFacts::onServerStopped);
         bus.addListener(EventPriority.NORMAL, false, ServerTickEvent.Post.class, WorldFacts::onServerTick);
-        VillageLifeApi.setListener(Reactions::onEvent);
+        VillagesRebuiltApi.setListener(Reactions::onEvent);
     }
 }

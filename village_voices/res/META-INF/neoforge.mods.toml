@@ -25,7 +25,7 @@ versionRange="[1.0.0,)"
 ordering="AFTER"
 side="CLIENT"
 [[dependencies.village_voices]]
-modId="village_life"
+modId="villages_rebuilt"
 type="required"
 versionRange="[1.0.0,)"
 ordering="AFTER"

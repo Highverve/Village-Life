@@ -56,7 +56,7 @@ Three interlinked NeoForge mods for Minecraft 1.21.1.
 | Mod                | Folder            | What it does                                                                                                |
 | ------------------ | ----------------- | ----------------------------------------------------------------------------------------------------------- |
 | **Action Text**    | `action_text/`    | Speech bubbles over mobs and blocks, with scripted lines for vanilla and many popular mods.                 |
-| **Villages: Rebuilt**   | `village_life/`   | Villages that grow, build, hold votes, keep records, and defend themselves, with a Ledger to manage it all. |
+| **Villages: Rebuilt**   | `villages_rebuilt/`   | Villages that grow, build, hold votes, keep records, and defend themselves, with a Ledger to manage it all. |
 | **Village Voices** | `village_voices/` | Conversations and reactions for villagers. Needs Action Text and Villages: Rebuilt.                              |
 
 ## Requirements
@@ -114,7 +114,7 @@ Build Action Text and Villages: Rebuilt before Village Voices, which compiles ag
 
 ```bash
 (cd action_text && ./build.sh)
-(cd village_life && ./build.sh)
+(cd villages_rebuilt && ./build.sh)
 (cd village_voices && ./build.sh)
 ```
 

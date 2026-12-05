@@ -1,7 +1,7 @@
 package io.github.highverve.villagevoices;
 
 import io.github.highverve.actiontext.ActionTextApi;
-import io.github.highverve.villagelife.VillageLifeApi;
+import io.github.highverve.villagesrebuilt.VillagesRebuiltApi;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
@@ -107,9 +107,9 @@ final class Moods {
                 return;
             }
             for (Mob m : l.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(10), Life::acts)) {
-                REGARD.put(m.getUUID(), VillageLifeApi.regard(m, p));
+                REGARD.put(m.getUUID(), VillagesRebuiltApi.regard(m, p));
             }
-            String t = VillageLifeApi.address(p);
+            String t = VillagesRebuiltApi.address(p);
             title = t == null ? "" : t;
             if (REGARD.size() > 400) {
                 REGARD.clear();

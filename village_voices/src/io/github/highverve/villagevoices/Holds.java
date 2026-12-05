@@ -1,6 +1,6 @@
 package io.github.highverve.villagevoices;
 
-import io.github.highverve.villagelife.VillageLifeApi;
+import io.github.highverve.villagesrebuilt.VillagesRebuiltApi;
 import java.util.UUID;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.world.entity.Entity;
@@ -17,7 +17,7 @@ final class Holds {
             return;
         }
         UUID m = mob.getUUID(), t = target.getUUID();
-        srv.execute(() -> VillageLifeApi.hold(srv, m, t, ticks));
+        srv.execute(() -> VillagesRebuiltApi.hold(srv, m, t, ticks));
     }
 
     static void release(Mob mob) {
@@ -26,6 +26,6 @@ final class Holds {
             return;
         }
         UUID m = mob.getUUID();
-        srv.execute(() -> VillageLifeApi.release(srv, m));
+        srv.execute(() -> VillagesRebuiltApi.release(srv, m));
     }
 }

@@ -1,6 +1,6 @@
 package io.github.highverve.villagevoices;
 
-import io.github.highverve.villagelife.VillageLifeApi;
+import io.github.highverve.villagesrebuilt.VillagesRebuiltApi;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -92,14 +92,14 @@ final class VoteSpeech {
             srv.execute(() -> {
                 ServerPlayer p = srv.getPlayerList().getPlayer(id);
                 if (p != null) {
-                    VillageLifeApi.voteThinking(p);
+                    VillagesRebuiltApi.voteThinking(p);
                 }
             });
         }
         read(said, v -> {
             ServerPlayer p = srv.getPlayerList().getPlayer(id);
             if (p != null) {
-                tell(VillageLifeApi.vote(p, v), v == 0 ? ChatFormatting.GRAY : ChatFormatting.YELLOW);
+                tell(VillagesRebuiltApi.vote(p, v), v == 0 ? ChatFormatting.GRAY : ChatFormatting.YELLOW);
             }
         });
     }
@@ -116,7 +116,7 @@ final class VoteSpeech {
         java.util.function.IntConsumer then = v -> {
             ServerPlayer p = srv.getPlayerList().getPlayer(id);
             if (p != null) {
-                tell(VillageLifeApi.jail(p, v), ChatFormatting.GRAY);
+                tell(VillagesRebuiltApi.jail(p, v), ChatFormatting.GRAY);
             }
         };
         if (s.matches(".*\\b(wait|waiting|later|not yet|hold on|give me (a )?(minute|moment|time)|need time|let me think|think about it"
@@ -142,7 +142,7 @@ final class VoteSpeech {
         read(said, v -> {
             ServerPlayer p = srv.getPlayerList().getPlayer(id);
             if (p != null && v != 0) {
-                tell(VillageLifeApi.answerVote(p, mob, v), ChatFormatting.YELLOW);
+                tell(VillagesRebuiltApi.answerVote(p, mob, v), ChatFormatting.YELLOW);
             }
         });
     }

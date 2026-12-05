@@ -1,7 +1,7 @@
 package io.github.highverve.villagevoices;
 
 import io.github.highverve.actiontext.ActionTextApi;
-import io.github.highverve.villagelife.VillageLifeApi;
+import io.github.highverve.villagesrebuilt.VillagesRebuiltApi;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -62,8 +62,8 @@ final class Talk {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
-        boolean jailed = mc.player != null && VillageLifeApi.jailAsked(mc.player.getUUID());
-        boolean voting = !jailed && mc.player != null && VillageLifeApi.voteNear(mc.player.getUUID());
+        boolean jailed = mc.player != null && VillagesRebuiltApi.jailAsked(mc.player.getUUID());
+        boolean voting = !jailed && mc.player != null && VillagesRebuiltApi.voteNear(mc.player.getUUID());
         if (!voting && !jailed && !Ai.enabled()) {
             return;
         }
@@ -250,7 +250,7 @@ final class Talk {
         if (Life.isGuard(target) && JAIL_ASK.matcher(said.toLowerCase(Locale.ROOT)).find() && askJail(target, p, said)) {
             return; // a guard asked to take them to jail, and did
         }
-        if (VillageLifeApi.voteAsked(target.getUUID(), mc.player.getUUID())) {
+        if (VillagesRebuiltApi.voteAsked(target.getUUID(), mc.player.getUUID())) {
             VoteSpeech.answer(target.getUUID(), said); // they asked the Elder for a vote: this may be the answer
         }
         say(target, p, said, null);
@@ -278,7 +278,7 @@ final class Talk {
             why = srv.submit(() -> {
                 var sp = srv.getPlayerList().getPlayer(pid);
                 Entity g = sp == null ? null : sp.serverLevel().getEntity(gid);
-                return g instanceof Mob gm ? VillageLifeApi.jailMe(gm, sp) : "no_cell";
+                return g instanceof Mob gm ? VillagesRebuiltApi.jailMe(gm, sp) : "no_cell";
             }).get(2, java.util.concurrent.TimeUnit.SECONDS);
         } catch (Exception ex) {
             return false;

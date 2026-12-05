@@ -1,0 +1,15 @@
+{
+  "config.jade.plugin_villages_rebuilt.regard": "Villager regard",
+  "item.villages_rebuilt.pathway_tool": "Pathway Spade",
+  "item.villages_rebuilt.palisade_tool": "Palisade Framer",
+  "item.villages_rebuilt.deconstruction_tool": "Deconstruction Marker",
+  "item.villages_rebuilt.village_hammer": "Village Hammer",
+  "item.villages_rebuilt.village_charter": "Village Charter",
+  "item.villages_rebuilt.builders_stake": "Builder's Stake",
+  "item.villages_rebuilt.rallying_tool": "Rallying Flag",
+  "item.villages_rebuilt.supplies_key": "Supplies Key",
+  "item.villages_rebuilt.expedition_key": "Expedition Key",
+  "item.villages_rebuilt.treasury_key": "Treasury Key",
+  "item.villages_rebuilt.aux_marker": "Auxiliary Measurer",
+  "item.villages_rebuilt.aux_builder": "Auxiliary Marker"
+}

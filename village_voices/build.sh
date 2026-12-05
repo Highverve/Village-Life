@@ -12,7 +12,7 @@ for j in $(cd "$LB" && find . -name '*.jar' | grep -vE "net/neoforged/neoforge/|
   CP="$CP;$LW/$j"
 done
 
-CP="$CP;$HERE/../action_text/build/action_text-1.0.0.jar;$HERE/../village_life/build/village_life-1.0.0.jar"
+CP="$CP;$HERE/../action_text/build/action_text-1.0.0.jar;$HERE/../villages_rebuilt/build/villages_rebuilt-1.0.0.jar"
 OUT="$HERE/build"
 rm -rf "$OUT"; mkdir -p "$OUT/classes"
 "$JDK/javac" --release 21 -encoding UTF-8 -nowarn -proc:none -d "$OUT/classes" -cp "$CP" "$HERE"/src/io/github/highverve/villagevoices/*.java

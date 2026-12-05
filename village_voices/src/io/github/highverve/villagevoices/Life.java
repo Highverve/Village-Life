@@ -1,6 +1,6 @@
 package io.github.highverve.villagevoices;
 
-import io.github.highverve.villagelife.VillageLifeApi;
+import io.github.highverve.villagesrebuilt.VillagesRebuiltApi;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -81,8 +81,8 @@ final class Life {
                 if (m == null || p == null) {
                     return null;
                 }
-                return new Snapshot(VillageLifeApi.regard(m, p), VillageLifeApi.status(m, p, topic),
-                        VillageLifeApi.hasGifts(m), VillageLifeApi.busy(id));
+                return new Snapshot(VillagesRebuiltApi.regard(m, p), VillagesRebuiltApi.status(m, p, topic),
+                        VillagesRebuiltApi.hasGifts(m), VillagesRebuiltApi.busy(id));
             }).get(150, TimeUnit.MILLISECONDS);
         } catch (Exception e) {
             return null;
@@ -95,7 +95,7 @@ final class Life {
             return null;
         }
         StringBuilder sb = new StringBuilder();
-        sb.append("How you feel about ").append(you).append(": ").append(VillageLifeApi.regardWords(s.regard()))
+        sb.append("How you feel about ").append(you).append(": ").append(VillagesRebuiltApi.regardWords(s.regard()))
                 .append(". Let it show in how you talk and what you agree to.\n");
         if (!s.status().isEmpty()) {
             sb.append(s.status()).append("\n");
@@ -421,7 +421,7 @@ final class Life {
             if (m == null || p == null) {
                 return;
             }
-            int regard = VillageLifeApi.regard(m, p);
+            int regard = VillagesRebuiltApi.regard(m, p);
             int price = 0;
             for (Action a : acts) {
                 if (a.verb().equals("PRICE")) {
@@ -437,25 +437,25 @@ final class Life {
                 switch (a.verb()) {
                     case "MOOD" -> {
                         try {
-                            VillageLifeApi.mood(m, p, Integer.parseInt(a.arg().replaceAll("[^0-9-]", "")));
+                            VillagesRebuiltApi.mood(m, p, Integer.parseInt(a.arg().replaceAll("[^0-9-]", "")));
                         } catch (NumberFormatException ignored) {
                             // no mood
                         }
                     }
-                    case "FOLLOW" -> why = VillageLifeApi.order(m, p, "follow", null);
-                    case "STAY" -> why = VillageLifeApi.order(m, p, "stay", null);
-                    case "GO_HOME" -> why = VillageLifeApi.order(m, p, "home", null);
-                    case "STOP" -> why = VillageLifeApi.order(m, p, "stop", null);
+                    case "FOLLOW" -> why = VillagesRebuiltApi.order(m, p, "follow", null);
+                    case "STAY" -> why = VillagesRebuiltApi.order(m, p, "stay", null);
+                    case "GO_HOME" -> why = VillagesRebuiltApi.order(m, p, "home", null);
+                    case "STOP" -> why = VillagesRebuiltApi.order(m, p, "stop", null);
                     case "PAY" -> {
                         try {
-                            why = VillageLifeApi.pay(m, p, Integer.parseInt(a.arg().replaceAll("[^0-9]", "")));
+                            why = VillagesRebuiltApi.pay(m, p, Integer.parseInt(a.arg().replaceAll("[^0-9]", "")));
                         } catch (NumberFormatException ignored) {
                             why = "cannot";
                         }
                     }
                     case "PAYS_OUT" -> {
                         try {
-                            String did = VillageLifeApi.paysOut(m, p, Integer.parseInt(a.arg()));
+                            String did = VillagesRebuiltApi.paysOut(m, p, Integer.parseInt(a.arg()));
                             VillageVoices.LOG.info("[village_voices] {} said they'd pay {}: {}", m.getName().getString(),
                                     a.arg(), did == null ? "nothing owed, nothing given" : did);
                         } catch (NumberFormatException ignored) {
@@ -464,51 +464,51 @@ final class Life {
                     }
                     case "LEND" -> {
                         try {
-                            why = VillageLifeApi.lend(m, p, Integer.parseInt(a.arg().replaceAll("[^0-9]", "")));
+                            why = VillagesRebuiltApi.lend(m, p, Integer.parseInt(a.arg().replaceAll("[^0-9]", "")));
                         } catch (NumberFormatException ignored) {
-                            why = VillageLifeApi.lend(m, p, 2);
+                            why = VillagesRebuiltApi.lend(m, p, 2);
                         }
                     }
-                    case "INTRODUCE" -> why = VillageLifeApi.order(m, p, "introduce", a.arg());
-                    case "CALL_GUARDS" -> why = VillageLifeApi.callGuards(m, p, a.arg());
-                    case "CONFESS" -> why = VillageLifeApi.confess(m, p);
-                    case "CORRECT" -> why = VillageLifeApi.riddle(m, p);
-                    case "HIDE_AND_SEEK" -> why = VillageLifeApi.hideAndSeek(m, p);
-                    case "VERDICT" -> why = VillageLifeApi.verdict(m, p, a.arg());
-                    case "REMEDY" -> why = VillageLifeApi.remedy(m, p);
-                    case "SERVICE" -> why = VillageLifeApi.service(m, p);
-                    case "JAIL" -> why = VillageLifeApi.jailMe(m, p);
-                    case "COMMISSION" -> why = VillageLifeApi.commission(m, p, a.arg());
-                    case "CHARTER" -> why = VillageLifeApi.charter(m, p);
-                    case "TITLE" -> why = VillageLifeApi.title(m, p, a.arg());
-                    case "BUILD" -> why = VillageLifeApi.build(m, p, a.arg());
-                    case "BUY_HOUSE", "BUYHOUSE", "BUY HOUSE" -> why = VillageLifeApi.buyHouse(m, p, a.arg());
-                    case "SELL_HOUSE", "SELLHOUSE", "SELL HOUSE" -> why = VillageLifeApi.sellHouse(m, p);
-                    case "SELL" -> why = VillageLifeApi.sell(m, p, a.arg());
+                    case "INTRODUCE" -> why = VillagesRebuiltApi.order(m, p, "introduce", a.arg());
+                    case "CALL_GUARDS" -> why = VillagesRebuiltApi.callGuards(m, p, a.arg());
+                    case "CONFESS" -> why = VillagesRebuiltApi.confess(m, p);
+                    case "CORRECT" -> why = VillagesRebuiltApi.riddle(m, p);
+                    case "HIDE_AND_SEEK" -> why = VillagesRebuiltApi.hideAndSeek(m, p);
+                    case "VERDICT" -> why = VillagesRebuiltApi.verdict(m, p, a.arg());
+                    case "REMEDY" -> why = VillagesRebuiltApi.remedy(m, p);
+                    case "SERVICE" -> why = VillagesRebuiltApi.service(m, p);
+                    case "JAIL" -> why = VillagesRebuiltApi.jailMe(m, p);
+                    case "COMMISSION" -> why = VillagesRebuiltApi.commission(m, p, a.arg());
+                    case "CHARTER" -> why = VillagesRebuiltApi.charter(m, p);
+                    case "TITLE" -> why = VillagesRebuiltApi.title(m, p, a.arg());
+                    case "BUILD" -> why = VillagesRebuiltApi.build(m, p, a.arg());
+                    case "BUY_HOUSE", "BUYHOUSE", "BUY HOUSE" -> why = VillagesRebuiltApi.buyHouse(m, p, a.arg());
+                    case "SELL_HOUSE", "SELLHOUSE", "SELL HOUSE" -> why = VillagesRebuiltApi.sellHouse(m, p);
+                    case "SELL" -> why = VillagesRebuiltApi.sell(m, p, a.arg());
                     case "HAND_OVER" -> {
                         try {
-                            why = VillageLifeApi.handOver(m, p, Integer.parseInt(a.arg().replaceAll("[^0-9]", "")));
+                            why = VillagesRebuiltApi.handOver(m, p, Integer.parseInt(a.arg().replaceAll("[^0-9]", "")));
                         } catch (NumberFormatException ignored) {
-                            why = VillageLifeApi.handOver(m, p, 99);
+                            why = VillagesRebuiltApi.handOver(m, p, 99);
                         }
                     }
                     case "GIVE_BACK" -> {
                         if (regard >= -10) {
-                            VillageLifeApi.giveBack(m, p, a.arg());
+                            VillagesRebuiltApi.giveBack(m, p, a.arg());
                         }
                     }
                     case "GUIDE" -> {
                         if (guide == null) {
                             why = "unknown_place";
                         } else if (price > 0 && regard < 0) {
-                            VillageLifeApi.offerDeal(m, p, "guide", guide, price); // pay first
+                            VillagesRebuiltApi.offerDeal(m, p, "guide", guide, price); // pay first
                         } else if (price > 0) {
-                            why = VillageLifeApi.order(m, p, "guide", guide); // pay on arrival
+                            why = VillagesRebuiltApi.order(m, p, "guide", guide); // pay on arrival
                             if (why == null) {
-                                VillageLifeApi.owe(m, p, price);
+                                VillagesRebuiltApi.owe(m, p, price);
                             }
                         } else {
-                            why = VillageLifeApi.order(m, p, "guide", guide);
+                            why = VillagesRebuiltApi.order(m, p, "guide", guide);
                         }
                     }
                     default -> {
@@ -570,7 +570,7 @@ final class Life {
             Mob m = serverMob(srv, id, dim);
             ServerPlayer p = srv.getPlayerList().getPlayer(pid);
             if (m != null && p != null) {
-                VillageLifeApi.buildingScreen(m, p);
+                VillagesRebuiltApi.buildingScreen(m, p);
             }
         });
     }
@@ -588,7 +588,7 @@ final class Life {
             Mob m = serverMob(srv, id, dim);
             ServerPlayer p = srv.getPlayerList().getPlayer(pid);
             if (m != null && p != null) {
-                VillageLifeApi.threaten(m, p);
+                VillagesRebuiltApi.threaten(m, p);
             }
         });
     }
@@ -606,7 +606,7 @@ final class Life {
             Mob m = serverMob(srv, id, dim);
             ServerPlayer p = srv.getPlayerList().getPlayer(pid);
             if (m != null && p != null) {
-                VillageLifeApi.rude(m, p, amount);
+                VillagesRebuiltApi.rude(m, p, amount);
             }
         });
     }
@@ -624,13 +624,13 @@ final class Life {
             Mob ma = serverMob(srv, ia, dim), mb = serverMob(srv, ib, dim);
             ServerPlayer p = srv.getPlayerList().getPlayer(pid);
             if (ma != null && mb != null && p != null) {
-                VillageLifeApi.spreadRegard(ma, mb, p);
+                VillagesRebuiltApi.spreadRegard(ma, mb, p);
             }
         });
     }
 
     static boolean busy(Mob mob) {
-        return VillageLifeApi.busy(mob.getUUID());
+        return VillagesRebuiltApi.busy(mob.getUUID());
     }
 
     static boolean trader(Mob mob) {

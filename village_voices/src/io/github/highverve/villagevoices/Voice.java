@@ -1,6 +1,6 @@
 package io.github.highverve.villagevoices;
 
-import io.github.highverve.villagelife.VillageLifeApi;
+import io.github.highverve.villagesrebuilt.VillagesRebuiltApi;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -95,7 +95,7 @@ final class Voice {
             try {
                 List<UUID> ps = srv.submit(() -> {
                     Mob m = Life.serverMob(srv, id, dim);
-                    return m == null ? List.<UUID>of() : VillageLifeApi.parents(m);
+                    return m == null ? List.<UUID>of() : VillagesRebuiltApi.parents(m);
                 }).get(120, TimeUnit.MILLISECONDS);
                 if (!ps.isEmpty()) {
                     pick = ps.get((int) Math.floorMod(id.getLeastSignificantBits(), (long) ps.size()));

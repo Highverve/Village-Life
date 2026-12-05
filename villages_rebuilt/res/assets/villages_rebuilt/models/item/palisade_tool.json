@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "villages_rebuilt:item/palisade_tool"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "villages_rebuilt:profile": 0.19
+      },
+      "model": "villages_rebuilt:item/palisade_tool_2"
+    },
+    {
+      "predicate": {
+        "villages_rebuilt:profile": 0.39
+      },
+      "model": "villages_rebuilt:item/palisade_tool_3"
+    },
+    {
+      "predicate": {
+        "villages_rebuilt:profile": 0.59
+      },
+      "model": "villages_rebuilt:item/palisade_tool_4"
+    },
+    {
+      "predicate": {
+        "villages_rebuilt:profile": 0.79
+      },
+      "model": "villages_rebuilt:item/palisade_tool_5"
+    },
+    {
+      "predicate": {
+        "villages_rebuilt:profile": 0.99
+      },
+      "model": "villages_rebuilt:item/palisade_tool_6"
+    }
+  ]
+}

@@ -87,7 +87,7 @@ final class Chatter {
             return false;
         }
         // no idle AI gossip during a funeral or wedding: the scripted crowd lines speak for the crowd then
-        if (io.github.highverve.villagelife.VillageLifeApi.gatheringNear(player)) {
+        if (io.github.highverve.villagesrebuilt.VillagesRebuiltApi.gatheringNear(player)) {
             return false;
         }
         List<Mob> cands = mc.level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(14), m ->
@@ -175,8 +175,8 @@ final class Chatter {
                 if (a == null || b == null) {
                     return null;
                 }
-                String kin = io.github.highverve.villagelife.VillageLifeApi.kin(a, b);
-                return kin != null ? kin : io.github.highverve.villagelife.VillageLifeApi.bond(a, b);
+                String kin = io.github.highverve.villagesrebuilt.VillagesRebuiltApi.kin(a, b);
+                return kin != null ? kin : io.github.highverve.villagesrebuilt.VillagesRebuiltApi.bond(a, b);
             }).get(150, java.util.concurrent.TimeUnit.MILLISECONDS);
             if (k == null) {
                 return null;
