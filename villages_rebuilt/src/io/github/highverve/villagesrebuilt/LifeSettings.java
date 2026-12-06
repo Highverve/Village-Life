@@ -58,7 +58,9 @@ public final class LifeSettings {
     /** Breaking out of jail (or someone else out). */
     public int jailBreakFine = 10;
     /** Jails: the chance (percent) a guard takes a beaten monster (a tenth of its health left) prisoner. */
-    public int captureChance = 50;
+    public int captureChance = 10;
+    /** Jails: the same for a beaten zombie villager (who can then be cured by the village's cleric). */
+    public int zombieCaptureChance = 50;
     /** Targets: the chance (percent) one of the world's own villages counts its commonest animal a pest. */
     public int pestChance = 20;
     /** Writing on (or wiping) a sign in a village, outside your own house; and one of the village's own signs. */
@@ -211,8 +213,8 @@ public final class LifeSettings {
     public boolean palisadeFreeDecor = true;
     /** Unpaid fines, or a village that dislikes you this much on average, get you banished for a while. */
     public boolean banishment = true;
-    public int banishRegard = -50;
-    /** How far from the village bell guards shove a banished player (no damage). */
+    public int banishRegard = -70;
+    /** How far from the village bell guards push a banished player (no damage), or past its palisade if that's farther. */
     public int banishRadius = 64;
     public int violenceMemoryMinutes = 5;
     public int killMemoryDays = 3;
@@ -224,8 +226,8 @@ public final class LifeSettings {
     /** What a village's Elder pays for a key (from its treasury). */
     public int keyPrice = 10;
     /** Regard from the Elder, and from everyone else, for a key sold (once a day per village). */
-    public int keySaleRegard = 10;
-    public int keySaleStanding = 2;
+    public int keySaleRegard = 3;
+    public int keySaleStanding = 1;
     /** The Burglary fine, and the regard lost with every villager when caught. */
     public int burglaryFine = 30;
     public int burglaryRegard = 40;
@@ -356,7 +358,7 @@ public final class LifeSettings {
     /** Regard a title given (or taken) is worth with its holder, and with their family and friends. */
     public int titleRegard = 8, titleRegardKin = 2;
     public int hammerHelpRegard = 12;
-    public int hammerHelpStanding = 5;
+    public int hammerHelpStanding = 1;
     /** A walled village outgrowing its palisade walls in more land: lobes this big, at most this many. */
     public int palisadeLobeRadius = 24;
     public int palisadeLobes = 8;
@@ -396,7 +398,7 @@ public final class LifeSettings {
             "minecraft:rabbit"));
     public java.util.List<String> recruitHidden = new java.util.ArrayList<>(java.util.List.of("minecraft:strider"));
     /** Columns a bought Wall, Window or Gate Tool can mark before it wears out (the Advisor's never does). */
-    public int palisadeToolUses = 32;
+    public int palisadeToolUses = 64;
     /** Emeralds the elder asks for each palisade tool. */
     public int palisadeToolPrice = 6;
     /** Blocks a bought Deconstruction Marker can mark before it wears out. */
@@ -416,6 +418,11 @@ public final class LifeSettings {
         return instance;
     }
 
+    /** The config folder (the settings screen's Open Config Folder). */
+    public static Path folder() {
+        return dir();
+    }
+
     static Path dir() {
         return Migrate.folder(FMLPaths.CONFIGDIR.get().resolve(VillagesRebuilt.MODID));
     }
@@ -431,7 +438,24 @@ public final class LifeSettings {
                     }
                 }
             }
-            LifeSettings s = instance;
+            sanitize();
+            save();
+        } catch (Exception e) {
+            VillagesRebuilt.LOG.warn("[villages_rebuilt] Could not read settings.json, using defaults", e);
+            instance = new LifeSettings();
+        }
+    }
+
+    /** Every setting back to a fresh install's (the settings screen's Reset to Defaults); saved on Done. */
+    public static void reset() {
+        instance = new LifeSettings();
+        sanitize();
+    }
+
+    /** Missing lists filled in, and numbers kept within what makes sense. */
+    public static void sanitize() {
+        LifeSettings s = instance;
+        {
             if (s.friendlyMobs == null) {
                 s.friendlyMobs = new ArrayList<>();
             }
@@ -454,13 +478,29 @@ public final class LifeSettings {
             s.birthMaxDays = Math.max(s.birthMinDays, s.birthMaxDays);
             s.maxVillagers = Math.max(2, s.maxVillagers);
             s.villageRadius = Math.max(24, Math.min(160, s.villageRadius));
+            if (s.recruitAnimalsAllowed == null) {
+                s.recruitAnimalsAllowed = new ArrayList<>();
+            }
+            if (s.recruitHidden == null) {
+                s.recruitHidden = new ArrayList<>();
+            }
+            if (s.recruitGolemPrices == null) {
+                s.recruitGolemPrices = new LifeSettings().recruitGolemPrices;
+            }
+            if (s.volunteerWeapon == null || s.volunteerWeapon.isBlank()) {
+                s.volunteerWeapon = "minecraft:iron_sword";
+            }
+        }
+    }
+
+    public static void save() {
+        try {
             Files.createDirectories(dir());
-            try (Writer w = Files.newBufferedWriter(f, StandardCharsets.UTF_8)) {
+            try (Writer w = Files.newBufferedWriter(dir().resolve("settings.json"), StandardCharsets.UTF_8)) {
                 GSON.toJson(instance, w);
             }
         } catch (Exception e) {
-            VillagesRebuilt.LOG.warn("[villages_rebuilt] Could not read settings.json, using defaults", e);
-            instance = new LifeSettings();
+            VillagesRebuilt.LOG.warn("[villages_rebuilt] Could not write settings.json", e);
         }
     }
 }

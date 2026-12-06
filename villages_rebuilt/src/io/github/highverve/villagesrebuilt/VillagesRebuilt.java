@@ -25,7 +25,7 @@ public final class VillagesRebuilt {
     public static final String MODID = "villages_rebuilt";
     public static final Logger LOG = LoggerFactory.getLogger(MODID);
 
-    public VillagesRebuilt(IEventBus modBus) {
+    public VillagesRebuilt(IEventBus modBus, net.neoforged.fml.ModContainer container) {
         LifeSettings.load();
         ModItems.register(modBus);
         modBus.addListener(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent.class,
@@ -41,6 +41,7 @@ public final class VillagesRebuilt {
         Targets.init();
         if (net.neoforged.fml.loading.FMLEnvironment.dist.isClient()) {
             io.github.highverve.villagesrebuilt.ui.Net.clientSetup();
+            io.github.highverve.villagesrebuilt.ui.SettingsScreen.register(container); // the Mods list's Config button
             modBus.addListener(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent.class,
                     e -> e.enqueueWork(io.github.highverve.villagesrebuilt.ui.Net::clientItems));
         }

@@ -159,6 +159,20 @@ final class Crimes {
      * nearest existing record still counts, so breaking the bell doesn't wipe the slate. With {@code create}, a
      * village with no bell at all is anchored where the crime happened.
      */
+    /**
+     * How far from the bell a banished player is kept: Banished To, or 16 blocks past the village's palisade if that
+     * reaches farther (guards shouldn't stop pushing at a wall the player's still inside).
+     */
+    static int banishReach(ServerLevel level, BlockPos bell) {
+        int wall = Palisades.reach(level, bell);
+        return Math.max(LifeSettings.get().banishRadius, wall > 0 ? wall + 16 : 0);
+    }
+
+    /** How far to look for the village a banished player is near: as far as any palisade might push them. */
+    private static int banishSearch() {
+        return LifeSettings.get().banishRadius + 128;
+    }
+
     static BlockPos anchor(ServerLevel level, BlockPos where, int radius, UUID p, boolean create) {
         BlockPos bell = bell(level, where, radius);
         String dim = level.dimension().location() + "|";
@@ -755,9 +769,10 @@ final class Crimes {
         for (ServerPlayer p : srv.getPlayerList().getPlayers()) {
             ServerLevel level = p.serverLevel();
             long now = level.getGameTime();
-            BlockPos bell = exempt(p) || !p.isAlive() ? null : anchor(level, p.blockPosition(), s.banishRadius, p.getUUID(), false);
+            BlockPos bell = exempt(p) || !p.isAlive() ? null : anchor(level, p.blockPosition(), banishSearch(), p.getUUID(), false);
             LifeState.Crime c = bell == null ? null : rec(level, bell, p.getUUID(), false);
-            if (c == null || !banished(c, now) || p.blockPosition().distSqr(bell) >= (double) s.banishRadius * s.banishRadius
+            int out = bell == null ? 0 : banishReach(level, bell);
+            if (c == null || !banished(c, now) || p.blockPosition().distSqr(bell) >= (double) out * out
                     || Jails.held(p)) {
                 ESCORTS.remove(p.getUUID());
                 continue;
@@ -829,7 +844,7 @@ final class Crimes {
                     }
                 }
             }
-            BlockPos bell = anchor(level, p.blockPosition(), s.banishRadius, p.getUUID(), false);
+            BlockPos bell = anchor(level, p.blockPosition(), banishSearch(), p.getUUID(), false);
             if (bell == null) {
                 continue;
             }
@@ -872,7 +887,7 @@ final class Crimes {
                 continue;
             }
             double toBell = Math.sqrt(p.blockPosition().distSqr(bell));
-            if (banished(c, now) && s.banishment && toBell < s.banishRadius) {
+            if (banished(c, now) && s.banishment && toBell < banishReach(level, bell)) {
                 g.getNavigation().moveTo(p, 1.15);
                 if (g.distanceTo(p) < 3.5 && now - c.lastPush >= 60 && p.getVehicle() == null) {
                     c.lastPush = now;

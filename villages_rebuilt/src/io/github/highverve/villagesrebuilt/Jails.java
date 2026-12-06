@@ -1422,7 +1422,7 @@ final class Jails {
         // marched out past the edge of the village, the way the jail faces
         Vec3 dir = new Vec3(c.centre().x - main.getX(), 0, c.centre().z - main.getZ());
         dir = dir.lengthSqr() < 1 ? new Vec3(1, 0, 0) : dir.normalize();
-        double r = LifeSettings.get().banishRadius + 8;
+        double r = Crimes.banishReach(level, main) + 8;
         int x = (int) Math.floor(main.getX() + dir.x * r), z = (int) Math.floor(main.getZ() + dir.z * r);
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         p.teleportTo(level, x + 0.5, y, z + 0.5, p.getYRot(), p.getXRot());
@@ -1549,7 +1549,7 @@ final class Jails {
         // zombie villagers (someone's neighbour, maybe): half the time, by golems too
         boolean zv = m instanceof net.minecraft.world.entity.monster.ZombieVillager;
         if (!(GuardCompat.isGuard(by) || zv && by instanceof IronGolem)
-                || RNG.nextInt(100) >= (zv ? 50 : LifeSettings.get().captureChance)) {
+                || RNG.nextInt(100) >= (zv ? LifeSettings.get().zombieCaptureChance : LifeSettings.get().captureChance)) {
             return;
         }
         BlockPos bell = Crimes.bell(level, m.blockPosition(), 96);

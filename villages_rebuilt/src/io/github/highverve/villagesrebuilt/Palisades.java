@@ -85,6 +85,26 @@ final class Palisades {
         boolean ownOff;
     }
 
+    /** How far the village's palisade reaches from its bell: its farthest column, 0 with none. */
+    static int reach(ServerLevel level, BlockPos bell) {
+        BlockPos main = Crimes.main(level, bell);
+        Pal p = LifeState.data.pals.get(Builds.vkey(level, main));
+        if (p == null || p.cols.isEmpty()) {
+            return 0;
+        }
+        double far = 0;
+        for (String k : p.cols.keySet()) {
+            String[] xz = k.split(",");
+            try {
+                double dx = Integer.parseInt(xz[0]) - main.getX(), dz = Integer.parseInt(xz[1]) - main.getZ();
+                far = Math.max(far, dx * dx + dz * dz);
+            } catch (RuntimeException e) {
+                // not a column key
+            }
+        }
+        return (int) Math.ceil(Math.sqrt(far));
+    }
+
     static boolean ownOff(ServerLevel level, BlockPos bell) {
         Pal p = LifeState.data.pals.get(Builds.vkey(level, Crimes.main(level, bell)));
         return p != null && p.ownOff;
